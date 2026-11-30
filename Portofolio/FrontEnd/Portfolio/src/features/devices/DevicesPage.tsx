@@ -8,6 +8,7 @@ import EmptyState from "@/shared/components/EmptyState";
 import DeviceIcon from "@/shared/components/DeviceIcon";
 import { isAdmin } from "@/shared/lib/auth";
 import { DEVICE_TYPES, DEVICE_TYPE_LABEL } from "@/shared/lib/deviceTypes";
+import { flags } from "@/shared/lib/flags";
 import type { DeviceType } from "@/shared/lib/deviceTypes";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -123,7 +124,7 @@ export default function DevicesPage() {
 
   const subtitle = summary
     ? `${summary.active} device${summary.active === 1 ? "" : "s"}, ${summary.online} online${summary.in_transit ? `, ${summary.in_transit} on the way` : ""}`
-    : "Phones, watches, laptops and trackers";
+    : "Phones, watches, tablets and computers";
 
   return (
     <AppShell title="Devices" subtitle={subtitle}>
@@ -172,17 +173,21 @@ export default function DevicesPage() {
 
         {admin && (
           <div className="flex flex-wrap gap-2">
-            <Link
-              to="/marketplace"
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-sm font-medium hover:bg-secondary"
-            >
-              <ShoppingBag className="size-4" />
-              Buy devices
-            </Link>
-            <Button variant="outline" onClick={() => setRegisterOpen(true)}>
-              <Plus />
-              Register by serial
-            </Button>
+            {flags.marketplace && (
+              <Link
+                to="/marketplace"
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-sm font-medium hover:bg-secondary"
+              >
+                <ShoppingBag className="size-4" />
+                Buy devices
+              </Link>
+            )}
+            {flags.devices.tracker && (
+              <Button variant="outline" onClick={() => setRegisterOpen(true)}>
+                <Plus />
+                Register by serial
+              </Button>
+            )}
             <Button onClick={() => setConnectOpen(true)}>
               <QrCode />
               Connect a device
@@ -204,7 +209,7 @@ export default function DevicesPage() {
             search
               ? "Try another name, serial or model."
               : filter === "active" && !type
-                ? "Connect a phone, laptop or watch with a QR code, or buy ready-to-use devices from the marketplace."
+                ? `Connect a phone, tablet, computer or watch with a QR code${flags.marketplace ? ", or buy ready-to-use devices from the marketplace" : ""}.`
                 : undefined
           }
           action={

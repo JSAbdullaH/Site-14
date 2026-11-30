@@ -3,16 +3,19 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { LogoMark } from "@/shared/components/Logo";
 import { ArrowLeft, Building2, Cpu, LayoutDashboard, LogOut, MapPinned, Package, ShoppingCart, Users } from "lucide-react";
 import { clearPlatformSession, getPlatformAdmin } from "@/shared/lib/platformAuth";
+import { flags } from "@/shared/lib/flags";
 
-const NAV = [
+const ALL_NAV = [
   { to: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
-  { to: "/admin/orders", label: "Orders", icon: ShoppingCart },
-  { to: "/admin/products", label: "Products", icon: Package },
+  { to: "/admin/orders", label: "Orders", icon: ShoppingCart, market: true },
+  { to: "/admin/products", label: "Products", icon: Package, market: true },
   { to: "/admin/companies", label: "Companies", icon: Building2 },
   { to: "/admin/sites", label: "Sites", icon: MapPinned },
   { to: "/admin/users", label: "Users", icon: Users },
   { to: "/admin/devices", label: "All devices", icon: Cpu },
 ];
+
+const NAV = ALL_NAV.filter((n) => !n.market || flags.marketplace);
 
 type Props = { title: string; subtitle?: string; actions?: ReactNode; children: ReactNode };
 

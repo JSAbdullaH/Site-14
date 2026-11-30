@@ -8,7 +8,7 @@ export function Why() {
       <Reveal className="wrap flex flex-col items-center text-center">
         <p className="text-[12px] font-semibold tracking-[.08em] text-[#B93A07]">WHY SITE14</p>
         <h2 className="mt-3.5 font-semibold text-[clamp(30px,_3.4vw,_44px)] tracking-[-0.035em] leading-[1.08] max-w-[560px]">Built for the site, not the office</h2>
-        <p className="mt-5.5 max-w-[380px] text-[15px] leading-[1.5] text-(--l-muted)">Attendance, zones and hours recorded as they happen, and kept exactly that way.</p>
+        <p className="mt-5.5 max-w-[380px] text-[15px] leading-[1.5] text-(--l-muted)">.</p>
         <div className="flex flex-wrap justify-center gap-7 mt-16 w-full">
           {stamps.map((s, i) => (
             <Reveal key={s.title} className="stamp relative flex-[1_1_280px] max-w-[340px] bg-(--l-stamp) pt-7.5 pb-6.5 px-6.5 box-border text-left flex flex-col gap-4.5" style={{ transitionDelay: `${i * 120}ms` }}>

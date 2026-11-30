@@ -2,7 +2,7 @@ import { Hero } from "./sections/Hero";
 import { Why } from "./sections/Why";
 import { How } from "./sections/How";
 import { Features } from "./sections/Features";
-import { Devices } from "./sections/Devices";
+import { Team } from "./sections/Team";
 import { Faq } from "./sections/Faq";
 import { Cta } from "./sections/Cta";
 import { Footer } from "./sections/Footer";
@@ -15,7 +15,7 @@ export default function Landing() {
       <Why />
       <How />
       <Features />
-      <Devices />
+      <Team />
       <Faq />
       <Cta />
       <Footer />

@@ -18,6 +18,7 @@ import MarketplacePage from "@/features/marketplace/MarketplacePage";
 import AlertsPage from "@/features/alerts/AlertsPage";
 import PairPage from "@/features/pair/PairPage";
 import TrackerPage from "@/features/pair/TrackerPage";
+import { flags } from "@/shared/lib/flags";
 import AdminRoute from "@/features/admin/components/AdminRoute";
 import AdminSignin from "@/features/admin/AdminSignin";
 import OverviewPage from "@/features/admin/OverviewPage";
@@ -50,14 +51,14 @@ export default function App() {
       <Route path="/history" element={<ProtectedRoute><HistoryPage /></ProtectedRoute>} />
       <Route path="/devices" element={<ProtectedRoute><DevicesPage /></ProtectedRoute>} />
       <Route path="/alerts" element={<ProtectedRoute><AlertsPage /></ProtectedRoute>} />
-      <Route path="/marketplace" element={<ProtectedRoute><MarketplacePage /></ProtectedRoute>} />
+      <Route path="/marketplace" element={flags.marketplace ? <ProtectedRoute><MarketplacePage /></ProtectedRoute> : <Navigate to="/home" replace />} />
       <Route path="/account" element={<ProtectedRoute><Account /></ProtectedRoute>} />
       <Route path="/reports" element={<ProtectedRoute><ReportsPage /></ProtectedRoute>} />
 
       <Route path="/admin/signin" element={<AdminSignin />} />
       <Route path="/admin" element={<AdminRoute><OverviewPage /></AdminRoute>} />
-      <Route path="/admin/orders" element={<AdminRoute><OrdersPage /></AdminRoute>} />
-      <Route path="/admin/products" element={<AdminRoute><ProductsPage /></AdminRoute>} />
+      <Route path="/admin/orders" element={flags.marketplace ? <AdminRoute><OrdersPage /></AdminRoute> : <Navigate to="/admin" replace />} />
+      <Route path="/admin/products" element={flags.marketplace ? <AdminRoute><ProductsPage /></AdminRoute> : <Navigate to="/admin" replace />} />
       <Route path="/admin/companies" element={<AdminRoute><CompaniesPage /></AdminRoute>} />
       <Route path="/admin/devices" element={<AdminRoute><AllDevicesPage /></AdminRoute>} />
       <Route path="/admin/sites" element={<AdminRoute><PlatformSitesPage /></AdminRoute>} />
