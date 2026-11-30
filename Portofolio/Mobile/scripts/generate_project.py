@@ -16,9 +16,7 @@ PROJECT_SETTINGS = {
     "SITE14_API_URL": "https://site-14-back-end-testing-xaxhq7.cranl.net",
     "SITE14_IOS_BUNDLE_ID": "sa.site14.tracker",
     "SITE14_APP_DOMAIN": "",
-    # Google Maps SDK for iOS key, restricted to the iOS bundle id in Google Cloud.
-    # Empty: the app shows Apple Maps instead.
-    "GOOGLE_MAPS_API_KEY": "",
+    "GOOGLE_MAPS_API_KEY": "AIzaSyDkNnQajqPOfl6WqLHL6NKRu0vGQ10GY14",
     "DEVELOPMENT_TEAM": "",
     "MARKETING_VERSION": "1.0",
     "CURRENT_PROJECT_VERSION": "1",
