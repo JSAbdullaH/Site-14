@@ -153,3 +153,74 @@ struct SiteResponse: Decodable {
     let ready: Bool
     let reason: String?
 }
+
+// MARK: The wearer's own view: today's work and tasks
+
+/// GET /ingest/me/today. Only today, in Saudi time.
+struct MyToday: Decodable, Equatable {
+    struct ZoneRef: Decodable, Equatable {
+        let id: String
+        let name: String
+        let isOutdoor: Bool?
+    }
+
+    struct ZoneTime: Decodable, Equatable {
+        /// nil: on the site, but outside every work zone.
+        let zone: ZoneRef?
+        let minutes: Int
+    }
+
+    struct Event: Decodable, Equatable {
+        /// arrived, entered_zone, left_zone, offline, back_online, left_site
+        let type: String
+        let at: Date
+        let zone: String?
+        let minutes: Int?
+    }
+
+    struct Visit: Decodable, Equatable, Identifiable {
+        let id: String
+        let site: String
+        let startedAt: Date
+        let endedAt: Date?
+        let minutes: Int
+        let events: [Event]
+    }
+
+    let date: String
+    let onShift: Bool
+    let shiftStartedAt: Date?
+    /// "HH:MM", Saudi time. May be a manager's correction.
+    let firstSeen: String?
+    let lastSeen: String?
+    let workedMinutes: Int
+    let corrected: Bool
+    let offlineMinutes: Int
+    let minutesByZone: [ZoneTime]
+    let sessions: [Visit]
+    let alerts: Int
+}
+
+/// GET /ingest/me/tasks
+struct MyTask: Decodable, Equatable, Identifiable {
+    enum Status: String, Decodable {
+        case todo
+        case inProgress = "in_progress"
+        case done
+    }
+
+    let id: String
+    let title: String
+    let status: Status
+    /// "YYYY-MM-DD"
+    let scheduledFor: String
+    let overdue: Bool
+    let completedAt: Date?
+    let site: String
+    let assignedBy: String
+}
+
+struct MyTasks: Decodable, Equatable {
+    let date: String
+    let data: [MyTask]
+}

@@ -76,6 +76,16 @@ struct APIClient {
         let _: NoContent = try await send("DELETE", "/ingest/device", device: device)
     }
 
+    /// The wearer's work today: hours, time per zone, each visit to the site.
+    func myToday(_ device: StoredDevice) async throws -> MyToday {
+        try await send("GET", "/ingest/me/today", device: device)
+    }
+
+    /// The wearer's tasks: overdue, today and upcoming.
+    func myTasks(_ device: StoredDevice) async throws -> MyTasks {
+        try await send("GET", "/ingest/me/tasks", device: device)
+    }
+
     func site(_ device: StoredDevice) async throws -> SiteResponse {
         try await send("GET", "/ingest/site", device: device)
     }

@@ -16,6 +16,9 @@ PROJECT_SETTINGS = {
     "SITE14_API_URL": "https://site-14-back-end-testing-xaxhq7.cranl.net",
     "SITE14_IOS_BUNDLE_ID": "sa.site14.tracker",
     "SITE14_APP_DOMAIN": "",
+    # Google Maps SDK for iOS key, restricted to the iOS bundle id in Google Cloud.
+    # Empty: the app shows Apple Maps instead.
+    "GOOGLE_MAPS_API_KEY": "",
     "DEVELOPMENT_TEAM": "",
     "MARKETING_VERSION": "1.0",
     "CURRENT_PROJECT_VERSION": "1",
@@ -199,10 +202,31 @@ def phase(key, isa, refs, **extra):
                runOnlyForDeploymentPostprocessing="0", **extra)
 
 
+# ---------- Swift packages ----------
+# Google Maps for the iPhone app (it does not run on watchOS).
+PACKAGES = {
+    "ios": [("https://github.com/googlemaps/ios-maps-sdk", "9.0.0", ["GoogleMaps"])],
+    "watch": [],
+}
+package_refs = {}
+for key, packages in PACKAGES.items():
+    TARGETS[key]["package_products"] = []
+    TARGETS[key]["package_files"] = []
+    for url, minimum, products in packages:
+        if url not in package_refs:
+            package_refs[url] = add(uid("package", url), "XCRemoteSwiftPackageReference", repositoryURL=url,
+                                    requirement={"kind": "upToNextMajorVersion", "minimumVersion": minimum})
+        for product in products:
+            dep = add(uid("package-product", key, product), "XCSwiftPackageProductDependency",
+                      package=package_refs[url], productName=product)
+            TARGETS[key]["package_products"].append(dep)
+            TARGETS[key]["package_files"].append(add(uid("build", key, "package", product), "PBXBuildFile", productRef=dep))
+
 for key, t in TARGETS.items():
     t["phases"] = [
         phase(key, "PBXSourcesBuildPhase", [file_ref(p) for p in t["sources"]]),
-        phase(key, "PBXFrameworksBuildPhase", []),
+        add(uid("phase", key, "PBXFrameworksBuildPhase"), "PBXFrameworksBuildPhase", buildActionMask="2147483647",
+            files=t["package_files"], runOnlyForDeploymentPostprocessing="0"),
         phase(key, "PBXResourcesBuildPhase", [file_ref(p) for p in t["resources"]]),
     ]
 
@@ -224,6 +248,7 @@ for key, t in TARGETS.items():
         buildRules=[],
         dependencies=[watch_dependency] if key == "ios" else [],
         name=t["name"],
+        packageProductDependencies=t["package_products"],
         productName=t["name"],
         productReference=t["product_ref"],
         productType="com.apple.product-type.application")
@@ -241,6 +266,7 @@ add(PROJECT, "PBXProject",
     hasScannedForEncodings="0",
     knownRegions=["en", "Base"],
     mainGroup=MAIN,
+    packageReferences=list(package_refs.values()),
     productRefGroup=PRODUCTS,
     projectDirPath="",
     projectRoot="",

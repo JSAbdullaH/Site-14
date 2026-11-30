@@ -3,8 +3,6 @@ const turfDistance = require('@turf/distance').default;
 const { pointToPolygonDistance } = require('@turf/point-to-polygon-distance');
 
 const EPSILON = 1e-7;
-// Float noise in stored coordinates (46.6 - 0.001 is 46.599000000000004) must not move a point
-// off an edge. 2 cm is far below GPS precision.
 const EDGE_TOLERANCE_M = 0.02;
 
 const isPolygon = (polygon) =>
@@ -29,10 +27,6 @@ function boundaryDistance(longitude, latitude, polygon) {
   return pointToPolygonDistance([longitude, latitude], polygon, { units: 'meters' });
 }
 
-// GPS jitter near an edge must not flip a worker between inside and outside. A reading changes what
-// we believe only when it is past the edge by its accuracy radius, capped so that a rough fix does
-// not hold someone in place for long. Leaving needs more certainty than entering: a false exit ends
-// a session or raises an out-of-zone alert, a late entry only starts the session a few seconds late.
 const ENTER_MARGIN_CAP_M = 10;
 const EXIT_MARGIN_CAP_M = 25;
 
@@ -41,8 +35,6 @@ function margin(accuracy, wasInside) {
   return Math.min(Math.max(accuracy, 0), wasInside ? EXIT_MARGIN_CAP_M : ENTER_MARGIN_CAP_M);
 }
 
-// Whether a reading puts the wearer inside the polygon, given where they were before.
-// Without an accuracy it is the plain geometric test.
 function settledInside(longitude, latitude, polygon, { accuracy, wasInside = false } = {}) {
   const m = margin(accuracy, wasInside);
   if (m === 0) return pointInPolygon(longitude, latitude, polygon);

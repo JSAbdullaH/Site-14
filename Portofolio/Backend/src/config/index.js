@@ -54,6 +54,8 @@ const schema = z.object({
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
   MAIL_FROM: z.string().default('SITE14 <no-reply@site14.local>'),
+  // Resend API key (re_...). When set, email goes through Resend's HTTPS API instead of SMTP.
+  RESEND_API_KEY: z.string().trim().optional().transform((v) => v || undefined),
 
   PLATFORM_JWT_SECRET: z.string().min(32, 'PLATFORM_JWT_SECRET must be at least 32 characters').optional(),
   PLATFORM_JWT_TTL_SECONDS: z.coerce.number().int().positive().default(3600),
