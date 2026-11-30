@@ -20,8 +20,8 @@ export function Footer() {
               <a href="#features">Tasks</a>
             </div>
             <div className="flex flex-col gap-3">
-              <span className="text-[12px] font-semibold tracking-[.06em] text-[#fff]">DEVICES</span>
-              <a href="#devices">Connect a device</a>
+              <span className="text-[12px] font-semibold tracking-[.06em] text-[#fff]">TEAM</span>
+              <a href="#team">Meet the team</a>
             </div>
             <div className="flex flex-col gap-3">
               <span className="text-[12px] font-semibold tracking-[.06em] text-[#fff]">ACCOUNT</span>

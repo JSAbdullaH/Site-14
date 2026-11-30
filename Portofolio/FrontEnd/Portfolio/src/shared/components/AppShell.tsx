@@ -24,6 +24,7 @@ import { apiFetch } from "@/shared/lib/api";
 import { clearToken, getUser, roleLabel } from "@/shared/lib/auth";
 import { useAlertFeed } from "@/shared/lib/useAlertFeed";
 import { Toaster } from "@/components/ui/sonner";
+import { flags } from "@/shared/lib/flags";
 import NotificationBell from "./NotificationBell";
 
 type NavItem = { to: string; label: string; icon: LucideIcon; soon?: boolean; badge?: number };
@@ -38,7 +39,7 @@ const MAIN: NavItem[] = [
 
 const RECORDS: NavItem[] = [
   { to: "/devices", label: "Devices", icon: Smartphone },
-  { to: "/marketplace", label: "Marketplace", icon: Store },
+  ...(flags.marketplace ? [{ to: "/marketplace", label: "Marketplace", icon: Store }] : []),
   { to: "/history", label: "History", icon: History },
   { to: "/reports", label: "Reports", icon: FileText },
 ];
@@ -162,7 +163,7 @@ export default function AppShell({ title, subtitle, children }: Props) {
             title="Back to home"
             className={`shrink-0 rounded-sm text-foreground transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring ${hideOnRail}`}
           >
-            <Wordmark height={26} label="SITE14" className="block" />
+            <Wordmark height={26} label="SITE14" className="block text-[#4A4740] dark:text-[#F4F3EF]" />
           </Link>
           <button
             type="button"

@@ -1,10 +1,14 @@
+import { flags } from "./flags";
+
 export type DeviceType = "phone" | "tablet" | "watch" | "laptop" | "desktop" | "tracker";
 
 export type DeviceSource = "registered" | "paired" | "marketplace";
 
 export type DeviceHealth = "online" | "offline" | "never" | "inactive";
 
-export const DEVICE_TYPES: DeviceType[] = ["phone", "watch", "tablet", "laptop", "desktop", "tracker"];
+export const ALL_DEVICE_TYPES: DeviceType[] = ["phone", "watch", "tablet", "laptop", "desktop", "tracker"];
+
+export const DEVICE_TYPES = ALL_DEVICE_TYPES.filter((t) => flags.devices[t]);
 
 export const DEVICE_TYPE_LABEL: Record<DeviceType, string> = {
   phone: "Phone",

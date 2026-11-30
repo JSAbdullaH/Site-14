@@ -448,6 +448,39 @@ describe('CSV import', () => {
     expect(rows[0].daily_limit_minutes).toBe(720);
   });
 
+  test('the preview counts the rows that have no worker number (SITE-98)', async () => {
+    const csv = `${HEADER}\nYasser Hamad,,construction,\nSami Nour,E-500,security,\nOmar Ali,,cleaning,\n`;
+    const { body } = await upload('/employees/import/preview', csv).expect(200);
+    expect(body.unchecked_rows).toEqual([
+      { row: 2, full_name: 'Yasser Hamad', warning: null },
+      { row: 4, full_name: 'Omar Ali', warning: null },
+    ]);
+    expect(body.valid_rows).toHaveLength(3);
+  });
+
+  test('importing the same file again is not silent: each unchecked row says who it may repeat (SITE-98)', async () => {
+    const csv = `${HEADER}\nYasser Hamad,,construction,\n  yasser   HAMAD ,,Construction,\n`;
+    const first = await upload('/employees/import/preview', csv).expect(200);
+    expect(first.body.unchecked_rows).toEqual([
+      { row: 2, full_name: 'Yasser Hamad', warning: null },
+      { row: 3, full_name: 'yasser   HAMAD', warning: 'The same name and job category appear earlier in this file' },
+    ]);
+    await upload('/employees/import', `${HEADER}\nYasser Hamad,,construction,\n`).expect(201);
+
+    const again = await upload('/employees/import/preview', `${HEADER}\nYasser Hamad,,construction,\n`).expect(200);
+    expect(again.body.unchecked_rows).toEqual([
+      { row: 2, full_name: 'Yasser Hamad', warning: 'An employee with this name and job category is already on file' },
+    ]);
+  });
+
+  test('a file where every row has a worker number behaves as before (SITE-98)', async () => {
+    const csv = `${HEADER}\nYasser Hamad,E-1,construction,\nSami Nour,E-2,security,\n`;
+    const { body } = await upload('/employees/import/preview', csv).expect(200);
+    expect(body.unchecked_rows).toEqual([]);
+    expect(body.duplicates).toEqual([]);
+    expect((await upload('/employees/import', csv).expect(201)).body.created).toBe(2);
+  });
+
   test('an empty, malformed or headerless file is a clear error and nothing is created', async () => {
     expect((await upload('/employees/import', '').expect(422)).body.error.code).toBe('INVALID_FILE');
     expect((await upload('/employees/import', null).expect(422)).body.error.message).toBe('Choose a CSV file to upload');
