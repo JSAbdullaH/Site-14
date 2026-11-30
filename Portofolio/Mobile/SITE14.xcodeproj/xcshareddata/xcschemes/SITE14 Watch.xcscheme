@@ -46,7 +46,6 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "030CBC20C8C5A3C694A97DE8"
             BuildableName = "SITE14Watch.app"
-            BlueprintName = "SITE14 Watch"
             ReferencedContainer = "container:SITE14.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
