@@ -55,11 +55,8 @@ function settleZone(longitude, latitude, geofences, current, accuracy) {
   );
 }
 
-// Faster than any worker moves, vehicles on site included: 50 m/s is 180 km/h.
 const MAX_SPEED_MPS = 50;
-// After this long a large move is believable: the device may have been off, or driven elsewhere.
 const JUMP_WINDOW_SECONDS = 120;
-// Assumed accuracy for a reading that does not report one.
 const DEFAULT_ACCURACY_M = 20;
 
 // A reading too far from the previous accepted one for the time between them is a GPS glitch
