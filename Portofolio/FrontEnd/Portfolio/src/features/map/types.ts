@@ -1,4 +1,4 @@
-﻿export type LngLat = [number, number];
+export type LngLat = [number, number];
 
 export type LatLng = { lat: number; lng: number };
 
@@ -64,3 +64,15 @@ export const isOnMap = (w: LiveWorker): w is PositionedWorker =>
   isPositioned(w) && w.status !== "offline" && Boolean(w.device?.online);
 
 export type SiteOption = { id: string; name: string };
+
+// A floor plan from the site's IndoorAtlas location, placed on the map by its corners.
+export type IndoorFloor = {
+  id: string;
+  name: string | null;
+  floor_number: number | null;
+  image_url: string;
+  top_left: LatLng;
+  top_right: LatLng;
+  bottom_left: LatLng;
+  bottom_right: LatLng | null;
+};

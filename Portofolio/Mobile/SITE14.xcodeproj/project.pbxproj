@@ -26,6 +26,7 @@
 		729E55652DC9E11AF76D4531 /* CredentialStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FBB9C115376D4A9429ADD97 /* CredentialStore.swift */; };
 		799723F1AE0E0B17793468AF /* DeviceInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = C34B8147D2F50A71433037C5 /* DeviceInfo.swift */; };
 		8048FF8625FDBBFF02E22DE5 /* GoogleMaps in Frameworks */ = {isa = PBXBuildFile; productRef = 9024425030041B964449CAD6 /* GoogleMaps */; };
+		42DFA34983A984C5D19FC9FC /* IndoorAtlas in Frameworks */ = {isa = PBXBuildFile; productRef = 9FF5F57A8B230A8F374EACFC /* IndoorAtlas */; };
 		9533EED3BB753F2A73DA46F8 /* WatchLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A16AB1FB123EC4996BEA64 /* WatchLink.swift */; };
 		A7C9BA13F5C13A772F6A4302 /* JSON.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE64AC7172A49D43317B464F /* JSON.swift */; };
 		B65D27105E340FCD4A6DB9FD /* WatchStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DC870D868B918AD83475A59 /* WatchStatusView.swift */; };
@@ -72,6 +73,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		6E801CC0D375ED0FA2DCC9F8 /* IndoorAtlas.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = IndoorAtlas.xcconfig; sourceTree = "<group>"; };
 		0C32385FEB5256D2935912E0 /* SITE14Watch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SITE14Watch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		264976BEFA0DC87D61D4E9C9 /* SiteGeometry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SiteGeometry.swift; sourceTree = "<group>"; };
 		2B2322DA6EEAF7C6EE665269 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -117,6 +119,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				8048FF8625FDBBFF02E22DE5 /* GoogleMaps in Frameworks */,
+				42DFA34983A984C5D19FC9FC /* IndoorAtlas in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -145,6 +148,7 @@
 				B2B3F61E6C7528A389C9A895 /* Assets.xcassets */,
 				C45587743A77DE11F34345DC /* Info.plist */,
 				31E638B3968CC4E164B543B1 /* SITE14.entitlements */,
+				6E801CC0D375ED0FA2DCC9F8 /* IndoorAtlas.xcconfig */,
 			);
 			path = iOS;
 			sourceTree = "<group>";
@@ -246,6 +250,7 @@
 			name = SITE14;
 			packageProductDependencies = (
 				9024425030041B964449CAD6 /* GoogleMaps */,
+				9FF5F57A8B230A8F374EACFC /* IndoorAtlas */,
 			);
 			productName = SITE14;
 			productReference = E314DF78F87502B983B3E5FF /* SITE14.app */;
@@ -280,6 +285,7 @@
 			mainGroup = FAD58DE7366495DB4650CFEF;
 			packageReferences = (
 				88C982BF74FCDE7C60127DAA /* XCRemoteSwiftPackageReference "ios-maps-sdk" */,
+				17D16A42F4DD2695B80EA548 /* XCRemoteSwiftPackageReference "ios-spm" */,
 			);
 			productRefGroup = 86024CAD1E83101D97359D73 /* Products */;
 			projectDirPath = "";
@@ -449,6 +455,7 @@
 		};
 		80C08A133F6CEE81929B376E /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 6E801CC0D375ED0FA2DCC9F8 /* IndoorAtlas.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -491,6 +498,7 @@
 		};
 		C47D8BBBD1261C3BFC675BD4 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 6E801CC0D375ED0FA2DCC9F8 /* IndoorAtlas.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -613,6 +621,14 @@
 				minimumVersion = 9.0.0;
 			};
 		};
+		17D16A42F4DD2695B80EA548 /* XCRemoteSwiftPackageReference "ios-spm" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/IndoorAtlas/ios-spm";
+			requirement = {
+				kind = upToNextMinorVersion;
+				minimumVersion = 3.8.1;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -620,6 +636,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 88C982BF74FCDE7C60127DAA /* XCRemoteSwiftPackageReference "ios-maps-sdk" */;
 			productName = GoogleMaps;
+		};
+		9FF5F57A8B230A8F374EACFC /* IndoorAtlas */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 17D16A42F4DD2695B80EA548 /* XCRemoteSwiftPackageReference "ios-spm" */;
+			productName = IndoorAtlas;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

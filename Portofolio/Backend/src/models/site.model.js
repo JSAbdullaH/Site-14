@@ -9,6 +9,7 @@ const SITE_FIELDS = {
   shiftStart: true,
   shiftEnd: true,
   isActive: true,
+  indoorAtlasVenueId: true,
   createdAt: true,
   updatedAt: true,
 };
@@ -36,6 +37,7 @@ function toData(input) {
   if (input.shift_start !== undefined) data.shiftStart = toTime(input.shift_start);
   if (input.shift_end !== undefined) data.shiftEnd = toTime(input.shift_end);
   if (input.is_active !== undefined) data.isActive = input.is_active;
+  if (input.indooratlas_venue_id !== undefined) data.indoorAtlasVenueId = input.indooratlas_venue_id;
   return data;
 }
 
@@ -69,6 +71,7 @@ function toPublic(site) {
     shift_start: fromTime(site.shiftStart),
     shift_end: fromTime(site.shiftEnd),
     is_active: site.isActive,
+    indooratlas_venue_id: site.indoorAtlasVenueId ?? null,
   };
   if (site.boundary !== undefined) out.boundary = site.boundary;
   if (site._count) {

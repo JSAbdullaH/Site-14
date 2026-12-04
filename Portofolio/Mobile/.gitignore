@@ -4,3 +4,4 @@ xcuserdata/
 *.xcuserstate
 scripts/testflight.env
 *.p8
+iOS/IndoorAtlas.local.xcconfig

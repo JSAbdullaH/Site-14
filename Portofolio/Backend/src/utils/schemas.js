@@ -158,6 +158,15 @@ const siteClient = z
   .transform((v) => v || null)
   .nullable();
 
+// The ID of a location in the IndoorAtlas developer console. Empty clears it.
+const indoorAtlasVenueId = z
+  .string()
+  .trim()
+  .max(64, 'Use at most 64 characters')
+  .regex(/^[A-Za-z0-9-]*$/, 'Paste the location ID from the IndoorAtlas console')
+  .transform((v) => v || null)
+  .nullable();
+
 const createSiteSchema = z
   .object({
     name: siteName,
@@ -165,6 +174,7 @@ const createSiteSchema = z
     boundary: polygon,
     shift_start: clockTime,
     shift_end: clockTime,
+    indooratlas_venue_id: indoorAtlasVenueId.optional(),
   })
   .refine((s) => s.shift_start !== s.shift_end, {
     message: 'The shift must end at a different time than it starts',
@@ -179,6 +189,7 @@ const updateSiteSchema = z
     shift_start: clockTime.optional(),
     shift_end: clockTime.optional(),
     is_active: z.boolean().optional(),
+    indooratlas_venue_id: indoorAtlasVenueId.optional(),
   })
   .refine((s) => Object.values(s).some((v) => v !== undefined), {
     message: 'Send at least one field to change',

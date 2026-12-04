@@ -241,6 +241,8 @@ model Site {
   shiftStart DateTime @map("shift_start") @db.Time(6)
   shiftEnd   DateTime @map("shift_end") @db.Time(6)
   isActive   Boolean  @default(true) @map("is_active")
+  // IndoorAtlas venue (location) whose floor plans the live map draws. NULL: no indoor map.
+  indoorAtlasVenueId String? @map("indooratlas_venue_id") @db.VarChar(64)
   createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 

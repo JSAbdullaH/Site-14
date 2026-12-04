@@ -1,5 +1,8 @@
 import CoreLocation
 import Foundation
+#if canImport(IndoorAtlas)
+import IndoorAtlas
+#endif
 
 /// Reads the position and sends it to SITE14, in the foreground and in the background.
 ///
@@ -29,6 +32,17 @@ final class LocationStreamer: NSObject, ObservableObject {
     static let worstAccuracy: CLLocationAccuracy = 150
     /// Farther than this from the site, a coarse position is enough and saves battery.
     static let farFromSite: CLLocationDistance = 2000
+    /// While IndoorAtlas fixes keep coming this often, the GPS fixes are not sent: indoors they are worse.
+    static let indoorHold: TimeInterval = 15
+
+    /// The IndoorAtlas API key from iOS/IndoorAtlas.xcconfig. Nil: GPS only (and always on the watch).
+    static let indoorAtlasKey: String? = infoValue("IndoorAtlasAPIKey")
+    static let indoorAtlasSecret: String = infoValue("IndoorAtlasAPISecret") ?? ""
+
+    private static func infoValue(_ key: String) -> String? {
+        let value = (Bundle.main.object(forInfoDictionaryKey: key) as? String)?.trimmingCharacters(in: .whitespaces) ?? ""
+        return value.isEmpty || value.hasPrefix("$(") ? nil : value
+    }
 
     @Published private(set) var device: StoredDevice?
     @Published private(set) var phase: Phase = .stopped
@@ -57,6 +71,9 @@ final class LocationStreamer: NSObject, ObservableObject {
     private var lastSampleAt = Date.distantPast
     private var lastSiteFetchAt = Date.distantPast
     private var coarse = false
+    private var lastIndoorAt = Date.distantPast
+    private var indoorRunning = false
+    private var indoorKeySet = false
 
     private static let wantsKey = "site14.wantsStreaming"
 
@@ -158,10 +175,12 @@ final class LocationStreamer: NSObject, ObservableObject {
         if watchIsSharing, phase == .streaming {
             Task { await flush(force: true) }
             phase = .handedOff
+            stopIndoor()
             applyAccuracy()
         } else if !watchIsSharing, phase == .handedOff {
             phase = .streaming
             lastSampleAt = .distantPast
+            startIndoor()
             applyAccuracy()
             Task { await sendHeartbeat() }
         }
@@ -182,7 +201,10 @@ final class LocationStreamer: NSObject, ObservableObject {
         if activity == nil { activity = CLBackgroundActivitySession() }
         applyAccuracy()
         manager.startUpdatingLocation()
-        if phase != .handedOff { phase = .streaming }
+        if phase != .handedOff {
+            phase = .streaming
+            startIndoor()
+        }
         timer?.invalidate()
         timer = Timer.scheduledTimer(withTimeInterval: Self.sampleInterval, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.tick() }
@@ -196,6 +218,7 @@ final class LocationStreamer: NSObject, ObservableObject {
         timer?.invalidate()
         timer = nil
         manager.stopUpdatingLocation()
+        stopIndoor()
         #if os(iOS)
         manager.stopMonitoringSignificantLocationChanges()
         #endif
@@ -229,7 +252,12 @@ final class LocationStreamer: NSObject, ObservableObject {
 
     // MARK: - Positions
 
-    private func received(_ locations: [CLLocation]) {
+    private func received(_ locations: [CLLocation], indoor: Bool = false) {
+        if indoor {
+            if !locations.isEmpty { lastIndoorAt = Date() }
+        } else if Date().timeIntervalSince(lastIndoorAt) < Self.indoorHold {
+            return
+        }
         guard let latest = locations.last(where: { $0.horizontalAccuracy >= 0 }) else { return }
         location = latest
         applyAccuracy()
@@ -252,6 +280,34 @@ final class LocationStreamer: NSObject, ObservableObject {
         if Date().timeIntervalSince(lastFlushAt) >= Self.flushInterval {
             Task { await flush() }
         }
+    }
+
+    // MARK: - Indoor (IndoorAtlas)
+
+    /// IndoorAtlas positions the wearer inside a building mapped in the IndoorAtlas console.
+    /// Its fixes go through received(_:indoor:) like the GPS ones.
+    private func startIndoor() {
+        #if canImport(IndoorAtlas)
+        guard let key = Self.indoorAtlasKey, !indoorRunning else { return }
+        let indoor = IALocationManager.sharedInstance()
+        if !indoorKeySet {
+            indoor.setApiKey(key, andSecret: Self.indoorAtlasSecret)
+            indoorKeySet = true
+        }
+        indoor.delegate = self
+        indoor.allowsBackgroundLocationUpdates = true
+        indoor.startUpdatingLocation()
+        indoorRunning = true
+        #endif
+    }
+
+    private func stopIndoor() {
+        #if canImport(IndoorAtlas)
+        guard indoorRunning else { return }
+        IALocationManager.sharedInstance().stopUpdatingLocation()
+        indoorRunning = false
+        lastIndoorAt = .distantPast
+        #endif
     }
 
     // MARK: - Server
@@ -385,3 +441,12 @@ extension LocationStreamer: CLLocationManagerDelegate {
         }
     }
 }
+
+#if canImport(IndoorAtlas)
+extension LocationStreamer: IALocationManagerDelegate {
+    nonisolated func indoorLocationManager(_ manager: IALocationManager, didUpdateLocations locations: [Any]) {
+        let fixes = locations.compactMap { ($0 as? IALocation)?.location }
+        MainActor.assumeIsolated { self.received(fixes, indoor: true) }
+    }
+}
+#endif

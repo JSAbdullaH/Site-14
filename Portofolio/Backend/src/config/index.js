@@ -63,6 +63,8 @@ const schema = z.object({
   VAT_PERCENT: z.coerce.number().min(0).max(100).default(15),
   DEVICE_OFFLINE_MINUTES: z.coerce.number().int().min(1).max(120).default(3),
   CHROME_PATH: z.string().trim().optional().transform((v) => v || undefined),
+  // IndoorAtlas API key with the Positioning API scope: reads a site's floor plans for the live map.
+  INDOORATLAS_API_KEY: z.string().trim().optional().transform((v) => v || undefined),
 });
 
 const parsed = schema.safeParse(process.env);

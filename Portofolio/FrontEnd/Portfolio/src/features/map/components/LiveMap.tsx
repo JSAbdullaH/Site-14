@@ -2,10 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import "./map.css";
 import { toast } from "sonner";
-import { Check, Loader2, PanelLeftOpen, PenLine, Undo2, WifiOff, X } from "lucide-react";
+import { Check, Layers, Loader2, PanelLeftOpen, PenLine, Undo2, WifiOff, X } from "lucide-react";
 import {
   createZone,
   deactivateZone,
+  getIndoorMap,
   getLive,
   isOnMap,
   listZones,
@@ -13,6 +14,7 @@ import {
   toPolygon,
   updateZone,
   type Geofence,
+  type IndoorFloor,
   type LatLng,
   type LiveStatus,
   type LiveWorker,
@@ -26,6 +28,7 @@ import RosterSheet from "./RosterSheet";
 import WorkerPanel from "./WorkerPanel";
 import ZoneCard from "./ZoneCard";
 import ZonePanel from "./ZonePanel";
+import { floorCorners, floorLabel, floorPlanOverlay } from "./floorPlan";
 import MapSearch from "./MapSearch";
 import {
   MAP_STYLES,
@@ -45,6 +48,8 @@ import {
 } from "@/shared/lib/googleMaps";
 
 const POLL_MS = 7000;
+// IndoorAtlas image links are refreshed now and then, in case they expire.
+const INDOOR_REFRESH_MS = 10 * 60_000;
 const DEFAULT_OFFLINE_MS = 3 * 60_000;
 const FALLBACK_CENTER: LatLng = { lat: 24.7136, lng: 46.6753 };
 // Names show next to every marker from this zoom; below it, on hover or selection only.
@@ -170,6 +175,9 @@ export default function LiveMap({ siteId, notice, siteSwitcher }: Props) {
   const [zones, setZones] = useState<Geofence[]>([]);
   const [siteBoundary, setSiteBoundary] = useState<Polygon | null>(null);
   const [siteName, setSiteName] = useState("");
+  const [floors, setFloors] = useState<IndoorFloor[]>([]);
+  // The floor plan shown, or null when the floor plans are hidden.
+  const [floorId, setFloorId] = useState<string | null>(null);
   const [selectedWorker, setSelectedWorker] = useState<string | null>(null);
   const [selectedZone, setSelectedZone] = useState<string | null>(null);
   const [filter, setFilter] = useState<LiveStatus | null>(null);
@@ -526,6 +534,47 @@ export default function LiveMap({ siteId, notice, siteSwitcher }: Props) {
     }
   }, []);
 
+  // ---------------------------------------------------------------- indoor floor plans
+
+  // The map is mounted again for each site, so the floors start empty.
+  useEffect(() => {
+    if (!siteId) return;
+    const id = siteId;
+    let stopped = false;
+    let first = true;
+    async function load() {
+      try {
+        const res = await getIndoorMap(id);
+        if (stopped) return;
+        setFloors(res.floors);
+        setFloorId((current) => {
+          if (!first) return current && res.floors.some((f) => f.id === current) ? current : null;
+          return (res.floors.find((f) => f.floor_number === 0) ?? res.floors[0])?.id ?? null;
+        });
+      } catch (err) {
+        // A site without an indoor map is the normal case; only a broken setup is worth saying once.
+        if (!stopped && first) toast.error(`Could not load the floor plan: ${(err as Error).message}`);
+      } finally {
+        first = false;
+      }
+    }
+    load();
+    const timer = window.setInterval(load, INDOOR_REFRESH_MS);
+    return () => {
+      stopped = true;
+      window.clearInterval(timer);
+    };
+  }, [siteId]);
+
+  const floor = floors.find((f) => f.id === floorId) ?? null;
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!api || !ready || !map || !floor) return;
+    const overlay = floorPlanOverlay(api, map, floor);
+    return () => overlay.remove();
+  }, [api, ready, floor]);
+
   // ---------------------------------------------------------------- site boundary
 
   useEffect(() => {
@@ -560,10 +609,11 @@ export default function LiveMap({ siteId, notice, siteSwitcher }: Props) {
     const points: LatLng[] = [
       ...(siteBoundary ? toPath(siteBoundary) : []),
       ...zones.flatMap((z) => toPath(z.boundary)),
-      ...(siteBoundary ? [] : live.map((w) => ({ lat: w.latitude, lng: w.longitude }))),
+      ...(floor ? floorCorners(floor) : []),
+      ...(siteBoundary || floor ? [] : live.map((w) => ({ lat: w.latitude, lng: w.longitude }))),
     ];
-    return fitPoints(api, map, points, 56, 18);
-  }, [api, siteBoundary, zones, live]);
+    return fitPoints(api, map, points, 56, floor ? 20 : 18);
+  }, [api, siteBoundary, zones, live, floor]);
 
   useEffect(() => {
     // Wait for the first live poll: it carries the site boundary, which frames the view.
@@ -916,6 +966,7 @@ export default function LiveMap({ siteId, notice, siteSwitcher }: Props) {
             )}
             {siteSwitcher && <div className="pointer-events-auto">{siteSwitcher}</div>}
             <LivePill loading={loading} pollError={pollError} stale={stale} lastSync={lastSync} now={now} />
+            {floors.length > 0 && <FloorPicker floors={floors} value={floorId} onChange={setFloorId} />}
             {viewing && (
               <MapSearch
                 workers={workers}
@@ -1054,6 +1105,47 @@ export default function LiveMap({ siteId, notice, siteSwitcher }: Props) {
         )}
       </div>
       </div>
+    </div>
+  );
+}
+
+function FloorPicker({
+  floors,
+  value,
+  onChange,
+}: {
+  floors: IndoorFloor[];
+  value: string | null;
+  onChange: (id: string | null) => void;
+}) {
+  const single = floors.length === 1;
+  return (
+    <div
+      role="group"
+      aria-label="Floor plan"
+      className={`pointer-events-auto inline-flex h-9 items-center gap-0.5 rounded-full p-1 text-[13px] font-semibold ${GLASS}`}
+    >
+      <span className="flex size-7 shrink-0 items-center justify-center text-primary" title="IndoorAtlas floor plan">
+        <Layers className="size-4" />
+      </span>
+      {floors.map((f) => {
+        const on = f.id === value;
+        return (
+          <button
+            key={f.id}
+            type="button"
+            aria-pressed={on}
+            // With one floor the button shows and hides it; with several, the chosen one hides them all.
+            onClick={() => onChange(on ? null : f.id)}
+            title={on ? "Hide the floor plan" : `Show ${floorLabel(f)}`}
+            className={`h-7 max-w-[9rem] truncate rounded-full px-3 transition-colors ${
+              on ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+            }`}
+          >
+            {single && !on ? "Floor plan" : floorLabel(f)}
+          </button>
+        );
+      })}
     </div>
   );
 }

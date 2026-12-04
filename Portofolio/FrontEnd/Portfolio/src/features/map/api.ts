@@ -1,6 +1,7 @@
-﻿import { ApiError, apiFetch } from "@/shared/lib/api";
+import { ApiError, apiFetch } from "@/shared/lib/api";
 import type {
   Geofence,
+  IndoorFloor,
   LatLng,
   LngLat,
   LiveWorker,
@@ -17,6 +18,9 @@ export const getLive = (siteId: string) =>
     offline_after_minutes?: number;
     data: LiveWorker[];
   }>(`/locations/live?site_id=${siteId}`);
+
+export const getIndoorMap = (siteId: string) =>
+  apiFetch<{ venue_id: string | null; floors: IndoorFloor[] }>(`/sites/${siteId}/indoor-map`);
 
 export const listZones = (siteId: string) =>
   apiFetch<{ data: Geofence[] }>(`/geofences?site_id=${siteId}&is_active=true`);

@@ -35,6 +35,7 @@ open SITE14.xcodeproj
    - `DEVELOPMENT_TEAM`: your Apple team.
    - `SITE14_API_URL`: the API (same value as the web app's `VITE_API_URL`). For a local server on a real phone use a tunnel over https.
    - `SITE14_IOS_BUNDLE_ID`: change it if `sa.site14.tracker` is taken in your team. The watch app is `<that>.watchkitapp`.
+   - IndoorAtlas (optional, indoor positioning): create `iOS/IndoorAtlas.local.xcconfig` (git-ignored) with `SITE14_IA_API_KEY = <your key>` and `SITE14_IA_API_SECRET = <its secret>` (see the comment in `iOS/IndoorAtlas.xcconfig` for secrets containing `/`). Without it the app uses GPS only. The SDK comes from the `IndoorAtlas/ios-spm` Swift package and is linked to the iPhone app only.
 2. Run the **SITE14** scheme on an iPhone. The watch app installs with it (Watch app on the iPhone → SITE14 → Install).
 
 The project file is generated. After adding or removing a Swift file, or to change the defaults above for everyone:

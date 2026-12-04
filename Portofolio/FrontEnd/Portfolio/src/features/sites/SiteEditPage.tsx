@@ -17,10 +17,10 @@ import { createSite, deactivateSite, getSite, setActiveSiteId, updateSite } from
 import type { Site } from "./types";
 import { selfIntersects } from "./geometry";
 
-type Field = "name" | "client" | "shift_start" | "shift_end" | "boundary";
+type Field = "name" | "client" | "shift_start" | "shift_end" | "boundary" | "indooratlas_venue_id";
 type Fields = Partial<Record<Field, string>>;
 
-const FIELDS: Field[] = ["name", "client", "shift_start", "shift_end", "boundary"];
+const FIELDS: Field[] = ["name", "client", "shift_start", "shift_end", "boundary", "indooratlas_venue_id"];
 const MAX_CORNERS = 499;
 
 // The picked corners as a closed GeoJSON ring ([longitude, latitude] pairs), or the reason it is invalid.
@@ -109,6 +109,7 @@ export default function SiteEditPage() {
   const [loadError, setLoadError] = useState("");
   const [name, setName] = useState("");
   const [client, setClient] = useState("");
+  const [venueId, setVenueId] = useState("");
   const [shiftStart, setShiftStart] = useState("07:00");
   const [shiftEnd, setShiftEnd] = useState("17:00");
   const [corners, setCorners] = useState<LatLng[]>([]);
@@ -121,6 +122,7 @@ export default function SiteEditPage() {
     setSite(s);
     setName(s.name);
     setClient(s.client ?? "");
+    setVenueId(s.indooratlas_venue_id ?? "");
     setShiftStart(s.shift_start);
     setShiftEnd(s.shift_end);
     setCorners(boundaryCorners(s.boundary));
@@ -161,6 +163,7 @@ export default function SiteEditPage() {
     const body = {
       name,
       client: client.trim() || null,
+      indooratlas_venue_id: venueId.trim() || null,
       boundary: { type: "Polygon" as const, coordinates: [ring] },
       shift_start: shiftStart,
       shift_end: shiftEnd,
@@ -309,6 +312,18 @@ export default function SiteEditPage() {
                   maxLength={150}
                   placeholder="Optional: who the project is for"
                   error={fields.client}
+                />
+                <FormField
+                  id="indooratlas_venue_id"
+                  label="IndoorAtlas location ID"
+                  value={venueId}
+                  onChange={(e) => {
+                    setVenueId(e.target.value);
+                    setFields((f) => ({ ...f, indooratlas_venue_id: undefined }));
+                  }}
+                  maxLength={64}
+                  placeholder="Optional: shows the building's floor plan on the live map"
+                  error={fields.indooratlas_venue_id}
                 />
               </Card>
 

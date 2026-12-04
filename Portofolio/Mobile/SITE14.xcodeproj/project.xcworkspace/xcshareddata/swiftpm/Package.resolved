@@ -1,5 +1,5 @@
 {
-  "originHash" : "fe5dd08882d08507f16493adf883e323b1dd5a821ac629f6777702bda6b2ba4e",
+  "originHash" : "bca1be8b8f2e1d0c5ac7fa15942e58014e64cfb1cfa649c509456130ec14755f",
   "pins" : [
     {
       "identity" : "ios-maps-sdk",
@@ -8,6 +8,15 @@
       "state" : {
         "revision" : "02f8f144ef266da44d50a68d1562ca051bac27cc",
         "version" : "9.4.0"
+      }
+    },
+    {
+      "identity" : "ios-spm",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/IndoorAtlas/ios-spm",
+      "state" : {
+        "revision" : "ab80263558fa06bbe01f5f9717acf2aa34159d46",
+        "version" : "3.8.1"
       }
     }
   ],

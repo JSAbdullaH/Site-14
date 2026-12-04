@@ -7,6 +7,7 @@ export type SiteSummary = {
   shift_start: string;
   shift_end: string;
   is_active: boolean;
+  indooratlas_venue_id: string | null;
   employee_count: number;
   on_site_count: number;
   created_at: string;
@@ -22,6 +23,7 @@ export type SiteInput = {
   boundary: Polygon;
   shift_start: string;
   shift_end: string;
+  indooratlas_venue_id?: string | null;
 };
 
 export type ListSitesResponse = {

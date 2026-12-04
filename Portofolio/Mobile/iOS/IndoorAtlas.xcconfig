@@ -1,0 +1,10 @@
+// IndoorAtlas SDK credentials for the iPhone app. Committed: keep the values here EMPTY.
+// Put the real ones in iOS/IndoorAtlas.local.xcconfig (git-ignored), which is included below
+// and overrides these. Without them the app uses GPS only.
+//
+// '//' starts a comment in .xcconfig files, so a secret containing '/' must spell it as
+// $(IA_SLASH), with `IA_SLASH = /` defined in the local file.
+SITE14_IA_API_KEY =
+SITE14_IA_API_SECRET =
+
+#include? "IndoorAtlas.local.xcconfig"

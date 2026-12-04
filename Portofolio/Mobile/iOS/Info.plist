@@ -31,6 +31,10 @@
 	</array>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>IndoorAtlasAPIKey</key>
+	<string>$(SITE14_IA_API_KEY)</string>
+	<key>IndoorAtlasAPISecret</key>
+	<string>$(SITE14_IA_API_SECRET)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>LSRequiresIPhoneOS</key>

@@ -1,4 +1,5 @@
 const siteService = require('../services/site.service');
+const indoorService = require('../services/indoor.service');
 
 async function create(req, res) {
   res.status(201).json(await siteService.create(req.auth, req.body));
@@ -21,4 +22,8 @@ async function deactivate(req, res) {
   res.status(204).end();
 }
 
-module.exports = { create, list, get, update, deactivate };
+async function indoorMap(req, res) {
+  res.json(await indoorService.indoorMap(req.auth, req.params.id));
+}
+
+module.exports = { create, list, get, update, deactivate, indoorMap };
