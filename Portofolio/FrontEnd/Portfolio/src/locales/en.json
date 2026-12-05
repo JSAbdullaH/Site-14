@@ -1266,7 +1266,10 @@
         "eyebrow": "01 / LIVE MAP",
         "title2": "Live on the map.",
         "lead": "See who is on site, and in which zone, right now.",
-        "body": "Draw your site and its zones on the satellite map. When someone walks out of their zone, they turn red on the map and an alert opens. Search the map for any worker or zone, and keep the roster open beside it."
+        "body": "Draw your site and its zones on the satellite map. When someone walks out of their zone, they turn red on the map and an alert opens. Search the map for any worker or zone, and keep the roster open beside it.",
+        "label": "Live map",
+        "chip": "Live · updated just now",
+        "alt": "The SITE14 live map: a site boundary on satellite imagery, with the team roster beside it"
       },
       "everyWorker": "Every worker.",
       "f2": {
@@ -1274,21 +1277,31 @@
         "title1": "Every day.",
         "title2": "On the record.",
         "lead": "Attendance and hours taken from the work itself.",
-        "body": "Each worker's day shows first in and last out, time in every zone, alerts and any correction. Replay their path minute by minute."
+        "body": "Each worker's day shows first in and last out, time in every zone, alerts and any correction. Replay their path minute by minute.",
+        "label": "History",
+        "chip": "Daily record · Movement · Replay",
+        "alt": "A worker's daily record in SITE14: first and last seen, hours worked, time per zone, alerts and corrections"
       },
       "f3": {
         "eyebrow": "03 / REPORTS",
         "title1": "Reports nobody",
         "title2": "can quietly edit.",
         "lead": "Daily, weekly and monthly PDFs for every site.",
-        "body": "Every report carries a fingerprint. Drop the PDF back in and SITE14 tells you whether a single byte has changed."
+        "body": "Every report carries a fingerprint. Drop the PDF back in and SITE14 tells you whether a single byte has changed.",
+        "label": "Reports",
+        "chip": "Genuine and unchanged",
+        "alt": "The SITE14 reports page: issue an attendance register for a site and period, or check an existing one"
       },
       "f4": {
         "eyebrow": "04 / TASKS",
         "title2": "Today's job.",
         "lead": "Plan the day per person, per site.",
-        "body": "Give a worker a task for a day and a site, then follow it from To do to In progress to Done. Filter by site, person or status to see what is still open."
-      }
+        "body": "Give a worker a task for a day and a site, then follow it from To do to In progress to Done. Filter by site, person or status to see what is still open.",
+        "label": "Tasks",
+        "chip": "To do → In progress → Done",
+        "alt": "The SITE14 tasks page: tasks per worker and day, with their status and who gave them"
+      },
+      "tour": "Product tour"
     },
     "mock": {
       "towerA": "Tower A",

@@ -83,11 +83,25 @@ export const steps = [
   { n: '05', title: t("landing.steps.s5.title"), body: t("landing.steps.s5.body") }
 ];
 
-export const tasks = [
-  { title: t("landing.tasks.t1"), who: 'Faisal Al-Harbi', status: t("tasks.status.done"), bg: '#E8F3EC', fg: '#2F7D4F' },
-  { title: t("landing.tasks.t2"), who: 'Yousef Kamal', status: t("landing.tasks.inProgress"), bg: '#E3EEF3', fg: '#15607A' },
-  { title: t("landing.tasks.t3"), who: 'Omar Khalid', status: t("landing.tasks.inProgress"), bg: '#E3EEF3', fg: '#15607A' },
-  { title: t("landing.tasks.t4"), who: 'Majed Saleh', status: t("landing.tasks.todo"), bg: '#EFEEEC', fg: '#4A4843' }
+// The product tour. Screenshots are real pages of the dashboard, in public/features/.
+const shot = (n: number, title1: string, img: string, tint: string, dot: string) => ({
+  label: t(`landing.features.f${n}.label`),
+  eyebrow: t(`landing.features.f${n}.eyebrow`),
+  title: [title1, t(`landing.features.f${n}.title2`)],
+  lead: t(`landing.features.f${n}.lead`),
+  body: t(`landing.features.f${n}.body`),
+  chip: t(`landing.features.f${n}.chip`),
+  alt: t(`landing.features.f${n}.alt`),
+  img,
+  tint,
+  dot,
+});
+
+export const features = [
+  shot(1, t("landing.features.everyWorker"), '/features/map.jpg', 'linear-gradient(160deg, #F2B38F 0%, #DB4406 55%, #8A2A04 100%)', '#2F7D4F'),
+  shot(2, t("landing.features.f2.title1"), '/features/history.jpg', 'linear-gradient(180deg, #CFE8D8 0%, #7DBB94 50%, #2F7D4F 100%)', '#DB4406'),
+  shot(3, t("landing.features.f3.title1"), '/features/reports.jpg', 'linear-gradient(160deg, #E0F0F5 0%, #7FB4C6 50%, #15607A 100%)', '#2F7D4F'),
+  shot(4, t("landing.features.everyWorker"), '/features/tasks.jpg', 'linear-gradient(160deg, #F7EBC8 0%, #E2B44A 50%, #9A6B00 100%)', '#9A6B00'),
 ];
 
 export const team = [
