@@ -24,14 +24,14 @@ import { STATUS_LABEL } from "./types";
 import type { Task, TaskStatus } from "./types";
 import NewTaskDialog from "./components/NewTaskDialog";
 import TaskStatusSelect from "./components/TaskStatusSelect";
+import { t, dateLocale } from "@/i18n";
+import AppSelect from "@/shared/components/AppSelect";
 
-const selectClass =
-  "h-9 rounded-md border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50";
 
 const STATUSES: TaskStatus[] = ["todo", "in_progress", "done"];
 
 function dayLabel(iso: string) {
-  return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", {
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString(dateLocale(), {
     weekday: "short",
     day: "numeric",
     month: "short",
@@ -125,8 +125,8 @@ export default function TasksPage() {
 
   return (
     <AppShell
-      title={employee ? `${employee.full_name}'s tasks` : "Tasks"}
-      subtitle={siteId ? `${total} task${total === 1 ? "" : "s"}, ${openCount} open` : "Work given to your crews"}
+      title={employee ? t("tasks.ofPerson", { name: employee.full_name }) : t("nav.tasks")}
+      subtitle={siteId ? t("tasks.countOpen", { count: total, open: openCount }) : t("tasks.subtitle")}
     >
       {error && (
         <p className="mb-5 rounded-md bg-warn-bg px-4 py-3 text-sm font-medium text-warn">{error}</p>
@@ -134,65 +134,47 @@ export default function TasksPage() {
 
       <div className="mb-5 flex flex-wrap items-end gap-3">
         <div className="grid gap-1.5">
-          <Label htmlFor="tasks_site">Site</Label>
-          <select
+          <Label htmlFor="tasks_site">{t("map.site")}</Label>
+          <AppSelect
             id="tasks_site"
             value={siteId}
-            onChange={(e) => setSiteId(e.target.value)}
-            className={selectClass}
-          >
-            {sites.length === 0 && <option value="">No active sites</option>}
-            {sites.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </select>
+            onValueChange={setSiteId}
+            className="w-48"
+            options={sites.length === 0 ? [{ value: "", label: t("tasks.noSites") }] : sites.map((s) => ({ value: s.id, label: s.name }))}
+          />
         </div>
 
         <div className="grid gap-1.5">
-          <Label htmlFor="tasks_employee">Employee</Label>
-          <select
+          <Label htmlFor="tasks_employee">{t("tasks.employee")}</Label>
+          <AppSelect
             id="tasks_employee"
             value={employeeId}
             disabled={!siteId}
-            onChange={(e) => setEmployeeId(e.target.value)}
-            className={selectClass}
-          >
-            <option value="">All employees</option>
-            {employees.map((emp) => (
-              <option key={emp.id} value={emp.id}>
-                {emp.full_name}
-              </option>
-            ))}
-          </select>
+            onValueChange={setEmployeeId}
+            className="w-48"
+            options={[{ value: "", label: t("tasks.allEmployees") }, ...employees.map((emp) => ({ value: emp.id, label: emp.full_name }))]}
+          />
         </div>
 
         <div className="grid gap-1.5">
-          <Label htmlFor="tasks_status">Status</Label>
-          <select
+          <Label htmlFor="tasks_status">{t("common.status")}</Label>
+          <AppSelect
             id="tasks_status"
             value={status}
-            onChange={(e) => setStatus(e.target.value as TaskStatus | "")}
-            className={selectClass}
-          >
-            <option value="">Any status</option>
-            {STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {STATUS_LABEL[s]}
-              </option>
-            ))}
-          </select>
+            onValueChange={(v) => setStatus(v as TaskStatus | "")}
+            className="w-44"
+            options={[{ value: "", label: t("tasks.anyStatus") }, ...STATUSES.map((s) => ({ value: s, label: STATUS_LABEL[s] }))]}
+          />
         </div>
 
         <div className="grid gap-1.5">
-          <Label htmlFor="tasks_day">Day</Label>
+          <Label htmlFor="tasks_day">{t("tasks.day")}</Label>
           <input
             id="tasks_day"
             type="date"
             value={day}
             onChange={(e) => setDay(e.target.value)}
-            className={selectClass}
+            className="h-9 rounded-md border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
           />
         </div>
 
@@ -205,14 +187,14 @@ export default function TasksPage() {
               setDay("");
             }}
           >
-            Clear filters
+            {t("tasks.clearFilters")}
           </Button>
         )}
 
-        <div className="ml-auto">
+        <div className="ms-auto">
           <Button onClick={() => setDialogOpen(true)} disabled={!siteId}>
             <Plus />
-            New task
+            {t("tasks.new")}
           </Button>
         </div>
       </div>
@@ -224,19 +206,19 @@ export default function TasksPage() {
         </div>
       ) : !siteId ? (
         <EmptyState
-          title="No active sites"
-          description="Tasks belong to a site. Create a site and assign workers to it first."
+          title={t("tasks.noSites")}
+          description={t("tasks.needSite")}
         />
       ) : tasks.length === 0 ? (
         <EmptyState
-          title={filtered ? "No tasks match these filters" : "No tasks yet"}
+          title={filtered ? t("tasks.noMatch") : t("tasks.none")}
           description={
             filtered
-              ? "Try another employee, status or day."
-              : "Give a worker a piece of work for a day, then move it along as it is done."
+              ? t("tasks.tryOther")
+              : t("tasks.noneHint")
           }
           action={
-            filtered ? undefined : <Button onClick={() => setDialogOpen(true)}>Create a task</Button>
+            filtered ? undefined : <Button onClick={() => setDialogOpen(true)}>{t("tasks.createA")}</Button>
           }
         />
       ) : (
@@ -244,13 +226,13 @@ export default function TasksPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Task</TableHead>
-                <TableHead>Employee</TableHead>
-                <TableHead>Day</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Given by</TableHead>
+                <TableHead>{t("tasks.task")}</TableHead>
+                <TableHead>{t("tasks.employee")}</TableHead>
+                <TableHead>{t("tasks.day")}</TableHead>
+                <TableHead>{t("common.status")}</TableHead>
+                <TableHead>{t("tasks.givenBy")}</TableHead>
                 <TableHead className="w-12">
-                  <span className="sr-only">Actions</span>
+                  <span className="sr-only">{t("common.actions")}</span>
                 </TableHead>
               </TableRow>
             </TableHeader>
@@ -263,8 +245,8 @@ export default function TasksPage() {
                     <button
                       type="button"
                       onClick={() => setEmployeeId(task.employee.id)}
-                      className="text-left hover:text-primary hover:underline"
-                      title={`Show all tasks for ${task.employee.full_name}`}
+                      className="text-start hover:text-primary hover:underline"
+                      title={t("tasks.showAllFor", { name: task.employee.full_name })}
                     >
                       {task.employee.full_name}
                     </button>
@@ -278,17 +260,17 @@ export default function TasksPage() {
                     {task.status === "done" ? (
                       <span
                         className="inline-flex size-8 items-center justify-center text-muted-foreground/60"
-                        title="Completed tasks stay on the worker's record"
+                        title={t("tasks.staysOnRecord")}
                       >
                         <Lock className="size-3.5" />
-                        <span className="sr-only">Completed tasks cannot be deleted</span>
+                        <span className="sr-only">{t("tasks.cantDelete")}</span>
                       </span>
                     ) : (
                       <button
                         type="button"
                         onClick={() => setDeleting(task)}
                         aria-label={`Delete ${task.title}`}
-                        title="Delete task"
+                        title={t("tasks.delete")}
                         className="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-danger-bg hover:text-danger"
                       >
                         <Trash2 className="size-4" />
@@ -305,12 +287,12 @@ export default function TasksPage() {
       <ConfirmDialog
         open={deleting !== null}
         onOpenChange={(open) => !open && setDeleting(null)}
-        title={`Delete “${deleting?.title ?? "this task"}”?`}
+        title={t("tasks.deleteQ", { title: deleting?.title ?? t("tasks.thisTask") })}
         description={
-          deleting ? `${deleting.employee.full_name} no longer sees it for ${dayLabel(deleting.scheduled_for)}.` : ""
+          deleting ? t("tasks.noLongerSees", { name: deleting.employee.full_name, day: dayLabel(deleting.scheduled_for) }) : ""
         }
-        details={["This cannot be undone. Completed tasks are never deleted: they stay on the worker's record."]}
-        confirmLabel="Delete task"
+        details={[t("tasks.deleteConfirm")]}
+        confirmLabel={t("tasks.delete")}
         onConfirm={() => deleting && remove(deleting)}
       />
 

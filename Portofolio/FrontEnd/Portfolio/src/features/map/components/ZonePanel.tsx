@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Geofence } from "../api";
 import { GLASS } from "./format";
+import { t } from "@/i18n";
 
 type Props = {
   zone: Geofence | null;
@@ -34,7 +35,7 @@ function KindOption({
       role="radio"
       aria-checked={active}
       onClick={onClick}
-      className={`flex flex-1 flex-col items-start gap-1 rounded-xl border px-3 py-2.5 text-left transition-colors ${
+      className={`flex flex-1 flex-col items-start gap-1 rounded-xl border px-3 py-2.5 text-start transition-colors ${
         active ? "border-primary bg-accent/60 ring-1 ring-primary" : "bg-background hover:bg-secondary"
       }`}
     >
@@ -58,11 +59,11 @@ export default function ZonePanel({ zone, saving, error, onSave, onDeactivate, o
 
   return (
     <aside
-      className={`pointer-events-auto absolute inset-x-2 bottom-7 z-40 rounded-2xl p-4 md:inset-x-auto md:bottom-auto md:right-3 md:top-16 md:w-80 ${GLASS} animate-in fade-in slide-in-from-bottom-3 duration-200 md:slide-in-from-bottom-0 md:slide-in-from-right-3`}
+      className={`pointer-events-auto absolute inset-x-2 bottom-7 z-40 rounded-2xl p-4 md:inset-x-auto md:bottom-auto md:end-3 md:top-16 md:w-80 ${GLASS} animate-in fade-in slide-in-from-bottom-3 duration-200 md:slide-in-from-bottom-0 md:slide-in-from-right-3`}
     >
-      <p className="text-[15px] font-semibold">{zone ? "Edit zone" : "New zone"}</p>
+      <p className="text-[15px] font-semibold">{zone ? t("zone.edit") : t("zone.new")}</p>
       <p className="mt-0.5 text-xs text-muted-foreground">
-        {zone ? "Drag the white corners on the map to reshape it." : "Give the zone you drew a name."}
+        {zone ? t("zone.dragHint") : t("zone.nameHint")}
       </p>
 
       <form
@@ -75,27 +76,27 @@ export default function ZonePanel({ zone, saving, error, onSave, onDeactivate, o
         <Input
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Zone name, e.g. Block A scaffolding"
+          placeholder={t("zone.namePlaceholder")}
           maxLength={120}
           required
           autoFocus
           className="h-10"
         />
 
-        <div role="radiogroup" aria-label="Zone type" className="flex gap-2">
+        <div role="radiogroup" aria-label={t("zone.type")} className="flex gap-2">
           <KindOption
             active={!outdoor}
             onClick={() => setOutdoor(false)}
             icon={<Building2 className="size-4" />}
-            title="Indoor"
-            hint="Shaded or covered work"
+            title={t("zone.indoorShort")}
+            hint={t("zone.indoorDesc")}
           />
           <KindOption
             active={outdoor}
             onClick={() => setOutdoor(true)}
             icon={<Sun className="size-4" />}
-            title="Outdoor"
-            hint="Midday ban applies"
+            title={t("zone.outdoorShort")}
+            hint={t("zone.middayBan")}
           />
         </div>
 
@@ -103,10 +104,10 @@ export default function ZonePanel({ zone, saving, error, onSave, onDeactivate, o
 
         <div className="flex gap-2">
           <Button type="submit" size="lg" className="flex-1" disabled={saving || !name.trim()}>
-            {saving ? "Saving…" : zone ? "Save changes" : "Create zone"}
+            {saving ? t("common.saving") : zone ? t("common.saveChanges") : t("zone.create")}
           </Button>
           <Button type="button" size="lg" variant="outline" onClick={onCancel}>
-            Cancel
+            {t("common.cancel")}
           </Button>
         </div>
 
@@ -117,7 +118,7 @@ export default function ZonePanel({ zone, saving, error, onSave, onDeactivate, o
             disabled={saving}
             className="self-start text-xs font-medium text-muted-foreground transition-colors hover:text-destructive"
           >
-            Deactivate zone
+            {t("zone.deactivate")}
           </button>
         )}
       </form>

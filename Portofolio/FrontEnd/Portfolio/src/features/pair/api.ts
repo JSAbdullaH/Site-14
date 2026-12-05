@@ -1,6 +1,7 @@
 import { API_BASE } from "@/shared/lib/config";
 import { ApiError } from "@/shared/lib/api";
 import type { ClaimInput, ClaimResponse, Heartbeat, IngestResult, PairingInfo, Reading, StoredDevice } from "./types";
+import { t } from "@/i18n";
 
 const BASE = API_BASE;
 const STORE_KEY = "site14_device";
@@ -10,11 +11,11 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   try {
     res = await fetch(BASE + path, { ...init, headers: { "Content-Type": "application/json", ...init.headers } });
   } catch {
-    throw new ApiError(0, "No connection. Readings are kept on this device and sent when it is back online.", "OFFLINE");
+    throw new ApiError(0, t("pair.noConnection"), "OFFLINE");
   }
   const data = await res.json().catch(() => null);
   if (!res.ok) {
-    throw new ApiError(res.status, data?.error?.message || "Something went wrong. Try again.", data?.error?.code, data?.error?.fields);
+    throw new ApiError(res.status, data?.error?.message || t("common.error"), data?.error?.code, data?.error?.fields);
   }
   return data as T;
 }

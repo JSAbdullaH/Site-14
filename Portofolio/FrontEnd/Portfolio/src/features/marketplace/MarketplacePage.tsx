@@ -15,6 +15,7 @@ import CheckoutDialog from "./components/CheckoutDialog";
 import OrdersList from "./components/OrdersList";
 import { listOrders, listProducts } from "./api";
 import type { CartLine, Order, Product } from "./types";
+import { t } from "@/i18n";
 
 export default function MarketplacePage() {
   const admin = isAdmin();
@@ -74,47 +75,47 @@ export default function MarketplacePage() {
     });
 
   return (
-    <AppShell title="Marketplace" subtitle="Ready-to-use tracking devices, linked to your company the moment you order">
+    <AppShell title={t("nav.marketplace")} subtitle={t("market.subtitle")}>
       {error && <p className="mb-5 rounded-md bg-danger-bg px-4 py-3 text-sm font-medium text-danger">{error}</p>}
 
       {placed && (
         <div className="mb-6 flex flex-wrap items-center gap-3 rounded-xl border border-ok/30 bg-ok-bg px-5 py-4 text-sm text-ok">
           <CheckCircle2 className="size-5" />
           <p className="flex-1">
-            Order <span className="font-mono font-medium">{placed.reference_number}</span> placed. {placed.device_count} device
-            {placed.device_count === 1 ? " is" : "s are"} now in your inventory, and will connect on their own when switched on.
+            {t("market.order")} <span className="font-mono font-medium">{placed.reference_number}</span>{" "}
+            {t("market.placedDesc", { count: placed.device_count })}
           </p>
           <Link to="/devices" className="font-medium underline-offset-2 hover:underline">
-            View devices
+            {t("market.view")}
           </Link>
         </div>
       )}
 
       <Tabs value={tab} onValueChange={(v) => setTab(String(v))}>
         <TabsList className="mb-6">
-          <TabsTrigger value="shop">Shop</TabsTrigger>
-          {admin && <TabsTrigger value="orders">My orders{orders?.length ? ` (${orders.length})` : ""}</TabsTrigger>}
+          <TabsTrigger value="shop">{t("market.shop")}</TabsTrigger>
+          {admin && <TabsTrigger value="orders">{t("market.myOrders")}{orders?.length ? ` · ${orders.length}` : ""}</TabsTrigger>}
         </TabsList>
 
         <TabsContent value="shop">
           {!admin && (
-            <p className="mb-5 rounded-md bg-info-bg px-4 py-3 text-sm text-info">Only a company admin can place orders.</p>
+            <p className="mb-5 rounded-md bg-info-bg px-4 py-3 text-sm text-info">{t("market.onlyAdmin")}</p>
           )}
 
           {types.length > 1 && (
-            <div className="mb-5 inline-flex flex-wrap rounded-md border p-0.5" role="group" aria-label="Filter by type">
-              {(["all", ...types] as const).map((t) => (
+            <div className="mb-5 inline-flex flex-wrap rounded-md border p-0.5" role="group" aria-label={t("market.filter")}>
+              {(["all", ...types] as const).map((kind) => (
                 <button
-                  key={t}
+                  key={kind}
                   type="button"
-                  aria-pressed={type === t}
-                  onClick={() => setType(t)}
+                  aria-pressed={type === kind}
+                  onClick={() => setType(kind)}
                   className={`inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-sm font-medium ${
-                    type === t ? "bg-secondary" : "text-muted-foreground hover:text-foreground"
+                    type === kind ? "bg-secondary" : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
-                  {t !== "all" && <DeviceIcon type={t} className="size-3.5" />}
-                  {t === "all" ? "All devices" : DEVICE_TYPE_LABEL[t]}
+                  {kind !== "all" && <DeviceIcon type={kind} className="size-3.5" />}
+                  {kind === "all" ? t("admin.allDevices") : DEVICE_TYPE_LABEL[kind]}
                 </button>
               ))}
             </div>
@@ -128,7 +129,7 @@ export default function MarketplacePage() {
                 ))}
               </div>
             ) : shown.length === 0 ? (
-              <EmptyState title="No devices available" description="New devices are added regularly. Check back soon." />
+              <EmptyState title={t("market.none")} description={t("market.noneHint")} />
             ) : (
               <div className="grid content-start gap-8 p-2 sm:grid-cols-2 xl:grid-cols-3">
                 {shown.map((p) => (
@@ -155,7 +156,7 @@ export default function MarketplacePage() {
             {orders === null ? (
               <Skeleton className="h-40 w-full" />
             ) : orders.length === 0 ? (
-              <EmptyState title="No orders yet" description="Devices you buy appear here, with their delivery status." />
+              <EmptyState title={t("market.noOrders")} description={t("market.noOrdersHint")} />
             ) : (
               <OrdersList key={orders[0]?.id} orders={orders} />
             )}

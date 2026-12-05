@@ -8,6 +8,7 @@ import { ApiError } from "@/shared/lib/api";
 import { getToken, getUser } from "@/shared/lib/auth";
 import { savePlatformSession } from "@/shared/lib/platformAuth";
 import { platformLogin, portalFromSession } from "./api";
+import { t } from "@/i18n";
 
 export default function AdminSignin() {
   const navigate = useNavigate();
@@ -30,13 +31,13 @@ export default function AdminSignin() {
       savePlatformSession(res.access_token, res.admin);
       navigate(from, { replace: true });
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not open the owner portal. Try again.");
+      setError(err instanceof ApiError ? err.message : t("admin.openError"));
     } finally {
       setBusy(false);
     }
   }, [from, navigate]);
 
-  // The company app's "Owner portal" link lands here with ?session=1.
+  // The company app's t("nav.ownerPortal") link lands here with ?session=1.
   useEffect(() => {
     if (tried.current || params.get("session") !== "1" || !companyUser) return;
     tried.current = true;
@@ -46,7 +47,7 @@ export default function AdminSignin() {
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!email.trim() || !password) {
-      setError("Enter your email and password.");
+      setError(t("admin.enterBoth"));
       return;
     }
     setBusy(true);
@@ -56,7 +57,7 @@ export default function AdminSignin() {
       savePlatformSession(res.access_token, res.admin);
       navigate(from, { replace: true });
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not sign in. Try again.");
+      setError(err instanceof ApiError ? err.message : t("admin.signinError"));
     } finally {
       setBusy(false);
     }
@@ -68,8 +69,8 @@ export default function AdminSignin() {
         <span className="flex size-11 items-center justify-center rounded-full bg-accent text-accent-foreground">
           <ShieldCheck className="size-5" />
         </span>
-        <h1 className="mt-4 text-xl font-semibold">Owner console</h1>
-        <p className="mt-1 mb-6 text-sm text-muted-foreground">For the SITE14 team only. Staff with a company account can continue with it.</p>
+        <h1 className="mt-4 text-xl font-semibold">{t("admin.console")}</h1>
+        <p className="mt-1 mb-6 text-sm text-muted-foreground">{t("admin.signinDesc")}</p>
 
         {error && (
           <p role="alert" className="mb-5 rounded-md bg-danger-bg px-4 py-3 text-sm font-medium text-danger">
@@ -80,23 +81,23 @@ export default function AdminSignin() {
         {companyUser && (
           <>
             <Button type="button" variant="outline" className="h-10 w-full" disabled={busy} onClick={continueWithCompany}>
-              Continue as {companyUser.email}
+              {t("admin.continueAs", { email: companyUser.email })}
             </Button>
-            <p className="my-5 text-center text-xs text-muted-foreground">or sign in with an owner-console account</p>
+            <p className="my-5 text-center text-xs text-muted-foreground">{t("admin.orOwner")}</p>
           </>
         )}
 
-        <FormField id="admin_email" label="Email" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <FormField id="admin_email" label={t("common.email")} type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} />
         <FormField
           id="admin_password"
-          label="Password"
+          label={t("common.password")}
           type="password"
           autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
         <Button type="submit" className="h-10 w-full" disabled={busy}>
-          {busy ? "Signing in..." : "Sign in"}
+          {busy ? t("auth.signingIn") : t("auth.signIn")}
         </Button>
       </form>
     </div>

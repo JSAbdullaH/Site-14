@@ -1,4 +1,5 @@
 import type { DeviceType } from "@/shared/lib/deviceTypes";
+import { t } from "@/i18n";
 
 export type Product = {
   id: string;
@@ -63,10 +64,10 @@ export type PlaceOrderInput = {
 };
 
 export const ORDER_STATUS = {
-  placed: { tone: "warn", label: "Preparing" },
-  shipped: { tone: "info", label: "Shipped" },
-  delivered: { tone: "ok", label: "Delivered" },
-  cancelled: { tone: "neutral", label: "Cancelled" },
+  placed: { tone: "warn", label: t("devices.preparing") },
+  shipped: { tone: "info", label: t("order.shipped") },
+  delivered: { tone: "ok", label: t("order.delivered") },
+  cancelled: { tone: "neutral", label: t("order.cancelled") },
 } as const;
 
 export function cartTotals(lines: CartLine[], vatPercent: number) {

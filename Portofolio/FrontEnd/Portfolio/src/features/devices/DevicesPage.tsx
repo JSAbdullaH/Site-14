@@ -23,6 +23,7 @@ import DeviceKeysDialog from "./components/DeviceKeysDialog";
 import { getDeviceSummary, listDevices, removeDevice, rotateDeviceKey, updateDevice } from "./api";
 import { displayName } from "./types";
 import type { Device, DeviceFilter, DeviceSummary, DeviceWithKey } from "./types";
+import { t } from "@/i18n";
 
 const REFRESH_MS = 10_000;
 
@@ -92,7 +93,7 @@ export default function DevicesPage() {
   const confirm = pending ? confirmation(pending, {
     unassign: async (d) => {
       await updateDevice(d.id, { employee_id: null, end_shift: true });
-      toast.success(`${displayName(d)} taken back`);
+      toast.success(t("devices.takenBack", { name: displayName(d) }));
       await load();
     },
     deactivate: async (d) => {
@@ -123,11 +124,11 @@ export default function DevicesPage() {
   };
 
   const subtitle = summary
-    ? `${summary.active} device${summary.active === 1 ? "" : "s"}, ${summary.online} online${summary.in_transit ? `, ${summary.in_transit} on the way` : ""}`
-    : "Phones, watches, tablets and computers";
+    ? `${t("devices.summary", { count: summary.active, online: summary.online })}${summary.in_transit ? t("devices.onTheWay", { n: summary.in_transit }) : ""}`
+    : t("devices.subtitle");
 
   return (
-    <AppShell title="Devices" subtitle={subtitle}>
+    <AppShell title={t("nav.devices")} subtitle={subtitle}>
       {error && (
         <p className="mb-5 rounded-md bg-danger-bg px-4 py-3 text-sm font-medium text-danger">{error}</p>
       )}
@@ -136,14 +137,14 @@ export default function DevicesPage() {
 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
-          <div className="inline-flex flex-wrap rounded-md border p-0.5" role="group" aria-label="Device type">
+          <div className="inline-flex flex-wrap rounded-md border p-0.5" role="group" aria-label={t("devices.type")}>
             <button
               type="button"
               aria-pressed={!type}
               onClick={() => changeType(undefined)}
               className={`rounded px-3 py-1.5 text-sm font-medium ${!type ? "bg-secondary" : "text-muted-foreground hover:text-foreground"}`}
             >
-              All types
+              {t("devices.allTypes")}
             </button>
             {DEVICE_TYPES.map((t) => (
               <button
@@ -164,7 +165,7 @@ export default function DevicesPage() {
             ))}
           </div>
           <Input
-            placeholder="Search name, serial, model or wearer"
+            placeholder={t("devices.search")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-72"
@@ -179,18 +180,18 @@ export default function DevicesPage() {
                 className="inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-sm font-medium hover:bg-secondary"
               >
                 <ShoppingBag className="size-4" />
-                Buy devices
+                {t("devices.buy")}
               </Link>
             )}
             {flags.devices.tracker && (
               <Button variant="outline" onClick={() => setRegisterOpen(true)}>
                 <Plus />
-                Register by serial
+                {t("devices.registerSerial")}
               </Button>
             )}
             <Button onClick={() => setConnectOpen(true)}>
               <QrCode />
-              Connect a device
+              {t("devices.connect")}
             </Button>
           </div>
         )}
@@ -204,19 +205,19 @@ export default function DevicesPage() {
         </div>
       ) : devices.length === 0 ? (
         <EmptyState
-          title={search ? "No matching devices" : filter === "active" && !type ? "No devices yet" : "Nothing here"}
+          title={search ? t("devices.noMatch") : filter === "active" && !type ? t("devices.none") : t("common.nothingHere")}
           description={
             search
-              ? "Try another name, serial or model."
+              ? t("devices.tryOther")
               : filter === "active" && !type
-                ? `Connect a phone, tablet, computer or watch with a QR code${flags.marketplace ? ", or buy ready-to-use devices from the marketplace" : ""}.`
+                ? `${t("devices.emptyConnect")}${flags.marketplace ? t("devices.emptyBuy") : ""}.`
                 : undefined
           }
           action={
             admin && filter === "active" && !type && !search ? (
               <Button onClick={() => setConnectOpen(true)}>
                 <QrCode />
-                Connect a device
+                {t("devices.connect")}
               </Button>
             ) : undefined
           }
@@ -235,7 +236,7 @@ export default function DevicesPage() {
           />
           {total > devices.length && (
             <p className="mt-3 text-sm text-muted-foreground">
-              Showing {devices.length} of {total}. Search to narrow the list.
+              {t("devices.showingOf", { n: devices.length, total })}
             </p>
           )}
         </>
@@ -285,7 +286,7 @@ type Actions = Record<Pending["kind"], (d: Device) => Promise<void>>;
 // Shown first when the wearer is at work right now.
 function shiftWarning(d: Device) {
   return d.on_shift && d.employee
-    ? [`${d.employee.full_name} is at work right now. Their shift ends now, at the last position the device sent.`]
+    ? [t("devices.atWorkShiftEnds", { name: d.employee.full_name })]
     : [];
 }
 
@@ -296,46 +297,46 @@ function confirmation({ kind, device: d }: Pending, actions: Actions) {
   switch (kind) {
     case "unassign":
       return {
-        title: working ? `${d.employee?.full_name} is at work. Take ${name} back?` : `Take ${name} back?`,
-        description: `${d.employee?.full_name ?? "The wearer"} stops being tracked until they get a device again.`,
-        details: [...shiftWarning(d), "The device stays in your inventory, ready to give to someone else."],
-        confirmLabel: working ? "End shift and take back" : "Take back",
+        title: working ? t("devices.atWorkTakeBackQ", { worker: d.employee?.full_name, name }) : t("devices.takeBackQ", { name }),
+        description: t("devices.stopsTracked", { name: d.employee?.full_name ?? t("devices.theWearer") }),
+        details: [...shiftWarning(d), t("devices.takeBackDesc")],
+        confirmLabel: working ? t("devices.endTakeBack") : t("devices.takeBack"),
         tone: working ? ("danger" as const) : ("default" as const),
         onConfirm,
       };
     case "deactivate":
       return {
-        title: working ? `${d.employee?.full_name} is at work. Deactivate ${name}?` : `Deactivate ${name}?`,
-        description: "It stops being accepted at once.",
+        title: working ? t("devices.atWorkDeactivateQ", { worker: d.employee?.full_name, name }) : t("sites.deactivateQ", { name }),
+        description: t("devices.stopsAccepted"),
         details: [
           ...shiftWarning(d),
-          ...(d.employee ? [`It is taken back from ${d.employee.full_name}.`] : []),
-          "Its recorded shifts stay in History and on reports.",
-          "You can reactivate it later from the Deactivated list.",
+          ...(d.employee ? [t("devices.takenBackFrom", { name: d.employee.full_name })] : []),
+          t("devices.shiftsStay"),
+          t("devices.reactivateLater"),
         ],
-        confirmLabel: working ? "End shift and deactivate" : "Deactivate",
+        confirmLabel: working ? t("devices.endDeactivate") : t("common.deactivate"),
         onConfirm,
       };
     case "newKey":
       return {
-        title: `Make a new key for ${name}?`,
-        description: "The current key stops working at once. The device must be set up again with the new one.",
-        confirmLabel: "Make new key",
+        title: t("devices.newKeyFor", { name }),
+        description: t("devices.newKeyDesc"),
+        confirmLabel: t("devices.makeKey"),
         tone: "default" as const,
         onConfirm,
       };
     case "remove":
       return {
-        title: working ? `${d.employee?.full_name} is at work. Remove ${name}?` : `Remove ${name}?`,
-        description: "It is deleted from your company and its key stops working. To use it again, it must be connected or registered again.",
+        title: working ? t("devices.atWorkRemoveQ", { worker: d.employee?.full_name, name }) : t("emp.removeQ", { name }),
+        description: t("devices.removeDesc"),
         details: [
           ...shiftWarning(d),
-          ...(d.employee ? [`It is taken back from ${d.employee.full_name}.`] : []),
+          ...(d.employee ? [t("devices.takenBackFrom", { name: d.employee.full_name })] : []),
           d.has_history
-            ? "The hours it recorded stay with the employee, in History and on reports."
-            : "It has no recorded shifts, so no history is lost.",
+            ? t("devices.hoursStay")
+            : t("devices.noShifts"),
         ],
-        confirmLabel: working ? "End shift and remove" : "Remove device",
+        confirmLabel: working ? t("emp.endRemove") : t("devices.remove"),
         onConfirm,
       };
   }

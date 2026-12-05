@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { formatSar, formatSarShort } from "@/shared/lib/money";
+import { t, dateLocale } from "@/i18n";
 
 type Point = { day: string; orders: number; revenue_halalas: number };
 
@@ -14,7 +15,7 @@ function niceMax(value: number) {
   return step * magnitude;
 }
 
-const dayLabel = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+const dayLabel = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString(dateLocale(), { day: "numeric", month: "short" });
 
 export default function RevenueChart({ data }: { data: Point[] }) {
   const [hover, setHover] = useState<number | null>(null);
@@ -29,7 +30,7 @@ export default function RevenueChart({ data }: { data: Point[] }) {
           {ticks.map((t) => (
             <span
               key={t}
-              className="absolute right-2 -translate-y-1/2 text-[11px] text-muted-foreground tabular-nums"
+              className="absolute end-2 -translate-y-1/2 text-[11px] text-muted-foreground tabular-nums"
               style={{ top: HEIGHT - (t / max) * HEIGHT }}
             >
               {formatSarShort(t)}
@@ -72,7 +73,7 @@ export default function RevenueChart({ data }: { data: Point[] }) {
               <p className="font-medium">{dayLabel(active.day)}</p>
               <p className="tabular-nums">{formatSar(active.revenue_halalas)}</p>
               <p className="text-muted-foreground tabular-nums">
-                {active.orders} order{active.orders === 1 ? "" : "s"}
+                {t("order.count", { count: active.orders })}
               </p>
             </div>
           )}
@@ -82,16 +83,16 @@ export default function RevenueChart({ data }: { data: Point[] }) {
       <div className="mt-2 flex justify-between text-[11px] text-muted-foreground" style={{ paddingLeft: AXIS }} aria-hidden="true">
         <span>{dayLabel(data[0].day)}</span>
         <span>{dayLabel(data[Math.floor(data.length / 2)].day)}</span>
-        <span>Today</span>
+        <span>{t("common.today")}</span>
       </div>
 
       <table className="sr-only">
-        <caption>Revenue per day, last 14 days</caption>
+        <caption>{t("admin.revenueChart")}</caption>
         <thead>
           <tr>
-            <th>Day</th>
-            <th>Orders</th>
-            <th>Revenue</th>
+            <th>{t("tasks.day")}</th>
+            <th>{t("admin.orders")}</th>
+            <th>{t("admin.revenue")}</th>
           </tr>
         </thead>
         <tbody>

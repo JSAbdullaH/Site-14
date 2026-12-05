@@ -1,8 +1,11 @@
 import { useState } from "react";
 import { ChevronDown, Loader2 } from "lucide-react";
+import { Select as SelectPrimitive } from "@base-ui/react/select";
+import { Select, SelectContent, SelectItem } from "@/components/ui/select";
 import { updateTaskStatus } from "../api";
 import { STATUS_LABEL } from "../types";
 import type { Task, TaskStatus } from "../types";
+import { t } from "@/i18n";
 
 type Props = {
   task: Task;
@@ -33,24 +36,22 @@ export default function TaskStatusSelect({ task, onChanged, onError }: Props) {
     }
   }
 
-  // One control: the pill shows the status and opens the choice of the next one.
   return (
-    <label className={`relative inline-flex h-7 items-center gap-1 rounded-full pr-2 pl-2.5 text-xs font-semibold ${TONE[task.status]} ${busy ? "opacity-60" : ""}`}>
-      <span className="sr-only">Status of {task.title}</span>
-      {STATUS_LABEL[task.status]}
-      {busy ? <Loader2 className="size-3 animate-spin" /> : <ChevronDown className="size-3 opacity-70" />}
-      <select
-        value={task.status}
-        disabled={busy}
-        onChange={(e) => change(e.target.value as TaskStatus)}
-        className="absolute inset-0 cursor-pointer appearance-none opacity-0 disabled:cursor-default"
+    <Select value={task.status} disabled={busy} onValueChange={(v) => v && change(v as TaskStatus)}>
+      <SelectPrimitive.Trigger
+        aria-label={t("tasks.statusOf", { title: task.title })}
+        className={`inline-flex h-7 cursor-pointer items-center gap-1 rounded-full pe-2 ps-2.5 text-xs font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-default ${TONE[task.status]} ${busy ? "opacity-60" : ""}`}
       >
+        {STATUS_LABEL[task.status]}
+        {busy ? <Loader2 className="size-3 animate-spin" /> : <ChevronDown className="size-3 opacity-70" />}
+      </SelectPrimitive.Trigger>
+      <SelectContent alignItemWithTrigger={false} align="start">
         {ORDER.map((s) => (
-          <option key={s} value={s}>
+          <SelectItem key={s} value={s}>
             {STATUS_LABEL[s]}
-          </option>
+          </SelectItem>
         ))}
-      </select>
-    </label>
+      </SelectContent>
+    </Select>
   );
 }

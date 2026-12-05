@@ -16,6 +16,8 @@ import type { DeviceType } from "@/shared/lib/deviceTypes";
 import { registerDevices } from "../api";
 import { parseSerials } from "../types";
 import type { DeviceWithKey } from "../types";
+import { t } from "@/i18n";
+import AppSelect from "@/shared/components/AppSelect";
 
 const MAX_BATCH = 500;
 
@@ -56,7 +58,7 @@ export default function RegisterDevicesDialog({ open, onOpenChange, onRegistered
       if (err instanceof ApiError) {
         setError(err.fields.serial_numbers ?? err.message);
       } else {
-        setError("Could not register the devices. Try again.");
+        setError(t("devices.registerError"));
       }
     } finally {
       setBusy(false);
@@ -67,11 +69,9 @@ export default function RegisterDevicesDialog({ open, onOpenChange, onRegistered
     <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Register devices</DialogTitle>
+          <DialogTitle>{t("devices.register")}</DialogTitle>
           <DialogDescription>
-            For hardware that has its own firmware: paste the serial numbers
-            printed on the devices, one per line. Each device shows as not
-            connected until it sends its first signal. Up to {MAX_BATCH} at once.
+            {t("devices.registerDesc", { n: MAX_BATCH })}
           </DialogDescription>
         </DialogHeader>
 
@@ -83,23 +83,17 @@ export default function RegisterDevicesDialog({ open, onOpenChange, onRegistered
           )}
 
           <div className="mb-4 grid gap-2">
-            <Label htmlFor="device_type">Device type</Label>
-            <select
+            <Label htmlFor="device_type">{t("devices.type")}</Label>
+            <AppSelect
               id="device_type"
               value={deviceType}
-              onChange={(e) => setDeviceType(e.target.value as DeviceType)}
-              className="h-9 rounded-md border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-            >
-              {DEVICE_TYPES.map((t) => (
-                <option key={t} value={t}>
-                  {DEVICE_TYPE_LABEL[t]}
-                </option>
-              ))}
-            </select>
+              onValueChange={(v) => setDeviceType(v as DeviceType)}
+              options={DEVICE_TYPES.map((d) => ({ value: d, label: DEVICE_TYPE_LABEL[d] }))}
+            />
           </div>
 
           <div className="mb-3 grid gap-2">
-            <Label htmlFor="device_serials">Serial numbers</Label>
+            <Label htmlFor="device_serials">{t("devices.serials")}</Label>
             <textarea
               id="device_serials"
               rows={8}
@@ -116,30 +110,30 @@ export default function RegisterDevicesDialog({ open, onOpenChange, onRegistered
 
           <div className="mb-6 space-y-1 text-sm">
             <p className="font-medium">
-              {serials.length} device{serials.length === 1 ? "" : "s"} to register
+              {t("devices.toRegister", { count: serials.length })}
             </p>
             {repeated.length > 0 && (
               <p className="text-muted-foreground">
-                Listed twice, registered once: {repeated.join(", ")}
+                {t("devices.listedTwice")} {repeated.join(", ")}
               </p>
             )}
             {invalid.length > 0 && (
               <p className="text-danger">
-                Fix these first: {invalid.slice(0, 5).map((i) => `"${i.serial}" (${i.message})`).join(", ")}
-                {invalid.length > 5 && ` and ${invalid.length - 5} more`}
+                {t("devices.fixFirst")} {invalid.slice(0, 5).map((i) => `"${i.serial}" (${i.message})`).join(", ")}
+                {invalid.length > 5 && ` ${t("devices.andMore", { n: invalid.length - 5 })}`}
               </p>
             )}
-            {tooMany && <p className="text-danger">Register at most {MAX_BATCH} at once.</p>}
+            {tooMany && <p className="text-danger">{t("devices.registerMax", { n: MAX_BATCH })}</p>}
           </div>
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={close}>
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button type="submit" disabled={!ready || busy}>
               {busy
-                ? "Registering..."
-                : `Register ${serials.length || ""} device${serials.length === 1 ? "" : "s"}`}
+                ? t("devices.registering")
+                : t("devices.registerN", { count: serials.length })}
             </Button>
           </DialogFooter>
         </form>

@@ -1,4 +1,5 @@
 import type { DeviceType } from "@/shared/lib/deviceTypes";
+import { t } from "@/i18n";
 
 export type PairingInfo = {
   company_name: string;
@@ -80,7 +81,7 @@ export type DetectedDevice = ClaimInput & {
 };
 
 export const REFUSAL_TEXT: Record<RefusalCode, string> = {
-  DEVICE_UNASSIGNED: "Connected. Waiting for your company to assign this device to an employee.",
-  NO_CONSENT: "Connected. The employee carrying this device has not signed the tracking consent yet.",
-  NO_SITE: "Connected. The employee carrying this device is not assigned to a site yet.",
+  DEVICE_UNASSIGNED: t("pair.r.unassigned"),
+  NO_CONSENT: t("pair.r.consent"),
+  NO_SITE: t("pair.r.site"),
 };

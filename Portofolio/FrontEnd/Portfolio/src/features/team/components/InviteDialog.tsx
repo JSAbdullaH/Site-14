@@ -15,6 +15,8 @@ import { inviteSchema } from "@/shared/lib/validation";
 import { useFormValidation } from "@/shared/lib/useFormValidation";
 import { inviteUser } from "../api";
 import type { Role } from "../types";
+import { t } from "@/i18n";
+import AppSelect from "@/shared/components/AppSelect";
 
 type Props = {
   open: boolean;
@@ -65,9 +67,9 @@ export default function InviteDialog({ open, onOpenChange, onInvited }: Props) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Invite manager</DialogTitle>
+          <DialogTitle>{t("team.invite")}</DialogTitle>
           <DialogDescription>
-            They will receive an email to set their own password.
+            {t("team.inviteDesc")}
           </DialogDescription>
         </DialogHeader>
 
@@ -80,7 +82,7 @@ export default function InviteDialog({ open, onOpenChange, onInvited }: Props) {
 
           <FormField
             id="invite_full_name"
-            label="Full name"
+            label={t("common.fullName")}
             value={fullName}
             error={form.errors.full_name}
             onChange={(e) => {
@@ -92,7 +94,7 @@ export default function InviteDialog({ open, onOpenChange, onInvited }: Props) {
 
           <FormField
             id="invite_email"
-            label="Email"
+            label={t("common.email")}
             type="email"
             value={email}
             error={form.errors.email}
@@ -104,16 +106,16 @@ export default function InviteDialog({ open, onOpenChange, onInvited }: Props) {
           />
 
           <div className="mb-5 grid gap-2">
-            <Label htmlFor="invite_role">Role</Label>
-            <select
+            <Label htmlFor="invite_role">{t("common.role")}</Label>
+            <AppSelect
               id="invite_role"
               value={role}
-              onChange={(e) => setRole(e.target.value as Role)}
-              className="h-9 rounded-md border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-            >
-              <option value="site_manager">Site manager</option>
-              <option value="company_admin">Company admin</option>
-            </select>
+              onValueChange={(v) => setRole(v as Role)}
+              options={[
+                { value: "site_manager", label: t("roles.site_manager") },
+                { value: "company_admin", label: t("roles.company_admin") },
+              ]}
+            />
           </div>
 
           <DialogFooter>
@@ -125,10 +127,10 @@ export default function InviteDialog({ open, onOpenChange, onInvited }: Props) {
                 onOpenChange(false);
               }}
             >
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button type="submit" disabled={busy}>
-              {busy ? "Sending..." : "Send invitation"}
+              {busy ? t("common.sending") : t("team.send")}
             </Button>
           </DialogFooter>
         </form>

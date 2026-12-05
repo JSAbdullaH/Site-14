@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 export type AlertType = "zone_exit" | "hour_limit" | "midday_ban" | "heart_rate_high" | "heart_rate_low";
 
 export type Alert = {
@@ -23,21 +24,21 @@ export type Alert = {
 export type ListAlertsResponse = { data: Alert[]; page: number; limit: number; total: number };
 
 export const ALERT_LABEL: Record<AlertType, string> = {
-  zone_exit: "Out of zone",
-  hour_limit: "Over daily hours",
-  midday_ban: "Midday work ban",
-  heart_rate_high: "High heart rate",
-  heart_rate_low: "Low heart rate",
+  zone_exit: t("status.outOfZone"),
+  hour_limit: t("alerts.overHours"),
+  midday_ban: t("alerts.midday"),
+  heart_rate_high: t("alerts.highHr"),
+  heart_rate_low: t("alerts.lowHr"),
 };
 
 export function alertDetail(a: Alert) {
   switch (a.type) {
     case "zone_exit":
-      return `Left ${a.zone?.name ?? "the work zone"}`;
+      return t("alerts.leftZone", { zone: a.zone?.name ?? t("alerts.theWorkZone") });
     case "hour_limit":
       return `${a.observed_minutes} of ${a.limit_minutes} minutes`;
     case "midday_ban":
-      return `Outdoors in ${a.zone?.name ?? "a zone"} during the ban`;
+      return t("alerts.outdoorsBan", { zone: a.zone?.name ?? t("alerts.aZone") });
     case "heart_rate_high":
     case "heart_rate_low":
       return `${a.observed_bpm} bpm, limit ${a.limit_bpm}`;

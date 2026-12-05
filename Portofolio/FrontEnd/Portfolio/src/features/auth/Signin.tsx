@@ -16,6 +16,7 @@ import {
 import { useFormValidation } from "@/shared/lib/useFormValidation";
 import SignedInNotice from "@/shared/components/SignedInNotice";
 import PixelShowcase from "./components/PixelShowcase";
+import { t } from "@/i18n";
 
 type Session = { access_token: string; user: SessionUser };
 type CheckEmail = { exists: boolean; invitation_pending: boolean };
@@ -30,12 +31,12 @@ type Registered = Partial<Session> & { verification_required: boolean };
 type Step = "email" | "password" | "register" | "login-code" | "verify" | "invited";
 
 const TITLES: Record<Step, [string, string]> = {
-  email: ["Sign in or create an account", "Enter your email to continue"],
-  password: ["Welcome back", "Enter your password"],
-  register: ["Create your account", "Set up your company on SITE14"],
-  "login-code": ["Check your email", "We sent you a sign-in code"],
-  verify: ["Confirm your email", "We sent you a confirmation code"],
-  invited: ["You have an invitation", "Your account is waiting for you"],
+  email: [t("auth.t.email"), t("auth.s.email")],
+  password: [t("auth.t.password"), t("validation.password")],
+  register: [t("auth.t.register"), t("auth.s.register")],
+  "login-code": [t("auth.checkEmail"), t("auth.s.loginCode")],
+  verify: [t("auth.t.verify"), t("auth.s.verify")],
+  invited: [t("auth.t.invited"), t("auth.s.invited")],
 };
 
 export default function Signin() {
@@ -138,7 +139,7 @@ export default function Signin() {
       if (err instanceof ApiError && err.code === "EMAIL_NOT_VERIFIED") {
         await post("/auth/verify-email/resend", { email });
         goTo("verify");
-        setNotice("Confirm your email first. We sent you a new code.");
+        setNotice(t("auth.confirmFirst"));
         return;
       }
       throw err;
@@ -177,7 +178,7 @@ export default function Signin() {
       } else {
         // The email was taken in the meantime.
         goTo("password");
-        setNotice("This email already has an account. Sign in instead.");
+        setNotice(t("auth.exists"));
       }
     });
   }
@@ -193,7 +194,7 @@ export default function Signin() {
         finish({ access_token: res.access_token, user: res.user }, "/home");
       } else {
         goTo("password");
-        setNotice("Email confirmed. Sign in to continue.");
+        setNotice(t("auth.confirmed"));
       }
     });
   }
@@ -202,7 +203,7 @@ export default function Signin() {
     run(async () => {
       if (step === "verify") await post("/auth/verify-email/resend", { email });
       else await requestLoginCode();
-      setNotice("If a new code can be sent, it is on its way.");
+      setNotice(t("auth.codeOnWay"));
     });
   }
 
@@ -227,12 +228,12 @@ export default function Signin() {
 
   return (
     <main className="grid min-h-screen bg-[#23211D] lg:grid-cols-2 dark:bg-[#161514]">
-      <div className="relative flex items-center justify-center bg-[#E8E6E1] px-6 py-12 dark:bg-[#23211D] md:px-16 lg:order-2 lg:my-3 lg:mr-3 lg:rounded-2xl">
+      <div className="relative flex items-center justify-center bg-[#E8E6E1] px-6 py-12 dark:bg-[#23211D] md:px-16 lg:order-2 lg:my-3 lg:me-3 lg:rounded-2xl">
         <Link
           to="/"
-          aria-label="Back to home"
-          title="Back to home"
-          className="absolute top-5 left-5 inline-flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+          aria-label={t("nav.backHome")}
+          title={t("nav.backHome")}
+          className="absolute top-5 start-5 inline-flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
         >
           <ArrowLeft className="size-5" />
         </Link>
@@ -252,7 +253,7 @@ export default function Signin() {
                     onClick={startOver}
                     className="shrink-0 font-medium text-primary hover:underline"
                   >
-                    Change
+                    {t("auth.change")}
                   </button>
                 </div>
               )}
@@ -272,7 +273,7 @@ export default function Signin() {
                 <form onSubmit={checkEmail} noValidate>
                   <FormField
                     id="email"
-                    label="Email"
+                    label={t("common.email")}
                     type="email"
                     autoComplete="email"
                     autoFocus
@@ -286,7 +287,7 @@ export default function Signin() {
                   />
 
                   <Button type="submit" className="w-full" disabled={busy}>
-                    {busy ? "Checking..." : "Continue"}
+                    {busy ? t("auth.checking") : t("common.continue")}
                   </Button>
                 </form>
               )}
@@ -295,7 +296,7 @@ export default function Signin() {
                 <form onSubmit={signIn} noValidate>
                   <FormField
                     id="password"
-                    label="Password"
+                    label={t("common.password")}
                     type="password"
                     autoComplete="current-password"
                     autoFocus
@@ -309,7 +310,7 @@ export default function Signin() {
                   />
 
                   <Button type="submit" className="w-full" disabled={busy}>
-                    {busy ? "Signing in..." : "Sign in"}
+                    {busy ? t("auth.signingIn") : t("auth.signIn")}
                   </Button>
 
                   <div className="mt-5 text-sm">
@@ -317,7 +318,7 @@ export default function Signin() {
                       to="/forgot-password"
                       className="font-medium text-muted-foreground hover:text-primary"
                     >
-                      Forgot password?
+                      {t("auth.forgot")}
                     </Link>
                   </div>
                 </form>
@@ -326,41 +327,41 @@ export default function Signin() {
               {step === "register" && (
                 <form onSubmit={register} noValidate>
                   <p className="mb-5 text-sm text-muted-foreground">
-                    No account uses this email yet. Fill in the details below to create one.
+                    {t("auth.noAccount")}
                   </p>
 
                   <FormField
                     id="company_name"
-                    label="Company name"
+                    label={t("common.companyName")}
                     autoFocus
                     {...registerField("company_name", companyName, setCompanyName)}
                   />
 
                   <FormField
                     id="commercial_registration"
-                    label="Commercial register"
-                    hint="Optional"
+                    label={t("common.cr")}
+                    hint={t("common.optional")}
                     {...registerField("commercial_registration", cr, setCr)}
                   />
 
                   <FormField
                     id="full_name"
-                    label="Your full name"
+                    label={t("auth.yourName")}
                     autoComplete="name"
                     {...registerField("full_name", fullName, setFullName)}
                   />
 
                   <FormField
                     id="password"
-                    label="Password"
+                    label={t("common.password")}
                     type="password"
                     autoComplete="new-password"
-                    hint="At least 10 characters"
+                    hint={t("auth.min10")}
                     {...registerField("password", password, setPassword)}
                   />
 
                   <Button type="submit" className="w-full" disabled={busy}>
-                    {busy ? "Creating..." : "Create account"}
+                    {busy ? t("common.creating") : t("auth.createAccount")}
                   </Button>
                 </form>
               )}
@@ -369,7 +370,7 @@ export default function Signin() {
                 <form onSubmit={step === "verify" ? confirmEmail : sendLoginCode} noValidate>
                   <FormField
                     id="code"
-                    label={step === "verify" ? "Confirmation code" : "Sign-in code"}
+                    label={step === "verify" ? t("auth.confirmCode") : t("auth.signInCode")}
                     inputMode="numeric"
                     autoComplete="one-time-code"
                     autoFocus
@@ -383,7 +384,7 @@ export default function Signin() {
                   />
 
                   <Button type="submit" className="w-full" disabled={busy}>
-                    {busy ? "Verifying..." : "Continue"}
+                    {busy ? t("auth.verifying") : t("common.continue")}
                   </Button>
 
                   <button
@@ -392,15 +393,14 @@ export default function Signin() {
                     disabled={busy}
                     className="mt-5 text-sm font-medium text-muted-foreground hover:text-primary"
                   >
-                    Send a new code
+                    {t("auth.newCode")}
                   </button>
                 </form>
               )}
 
               {step === "invited" && (
                 <p className="text-sm text-muted-foreground">
-                  Your company invited you to SITE14. Open the invitation link in your
-                  email to set your password, then sign in here.
+                  {t("auth.invitedBody")}
                 </p>
               )}
             </>

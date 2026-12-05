@@ -6,6 +6,7 @@ import FormField from "@/shared/components/FormField";
 import { apiFetch } from "@/shared/lib/api";
 import { emailOnlySchema } from "@/shared/lib/validation";
 import { useFormValidation } from "@/shared/lib/useFormValidation";
+import { t } from "@/i18n";
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");
@@ -40,12 +41,12 @@ export default function ForgotPassword() {
     <main className="flex min-h-screen items-center justify-center px-5">
       <div className="w-full max-w-md rounded-xl border bg-card p-8">
         <h1 className="mb-1 text-2xl font-semibold tracking-tight">
-          {sent ? "Check your email" : "Reset password"}
+          {sent ? t("auth.checkEmail") : t("auth.reset")}
         </h1>
         <p className="mb-8 text-sm text-muted-foreground">
           {sent
-            ? "The link works once and expires shortly."
-            : "We will send you a link to set a new password."}
+            ? t("auth.linkOnce")
+            : t("auth.willSend")}
         </p>
 
         {formError && (
@@ -57,22 +58,21 @@ export default function ForgotPassword() {
         {sent ? (
           <>
             <p className="text-sm text-muted-foreground">
-              If an account exists for{" "}
-              <span className="font-medium text-foreground">{email}</span>, the link is
-              on its way.
+              {t("account.ifExists")}{" "}
+              <span className="font-medium text-foreground">{email}</span>{t("auth.linkOnWay")}
             </p>
             <Link
               to="/signin"
               className="mt-8 inline-block text-sm font-medium text-primary"
             >
-              Back to sign in
+              {t("auth.backSignIn")}
             </Link>
           </>
         ) : (
           <form onSubmit={submit} noValidate>
             <FormField
               id="email"
-              label="Email"
+              label={t("common.email")}
               type="email"
               value={email}
               error={form.errors.email}
@@ -84,14 +84,14 @@ export default function ForgotPassword() {
             />
 
             <Button type="submit" className="w-full" disabled={busy}>
-              {busy ? "Sending..." : "Send reset link"}
+              {busy ? t("common.sending") : t("auth.sendReset")}
             </Button>
 
             <Link
               to="/signin"
               className="mt-5 inline-block text-sm font-medium text-muted-foreground hover:text-primary"
             >
-              Back to sign in
+              {t("auth.backSignIn")}
             </Link>
           </form>
         )}

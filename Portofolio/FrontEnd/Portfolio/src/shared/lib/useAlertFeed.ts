@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { apiFetch } from "./api";
-import { describeEvent } from "./presence";
+import { UNREAD_TYPES, describeEvent } from "./presence";
 import type { AlertSummary, NotificationsResponse, PresenceEvent, PresenceEventType } from "./presence";
 
 const POLL_MS = 10_000;
@@ -77,11 +77,13 @@ export function useAlertFeed() {
   const [summary, setSummary] = useState<AlertSummary | null>(null);
   const [loaded, setLoaded] = useState(false);
   const cursor = useRef<string | null>(readCursor());
+  const markedAt = useRef(0);
 
   const poll = useCallback(async () => {
+    const startedAt = Date.now();
     try {
       const [feed, alerts] = await Promise.all([
-        apiFetch<NotificationsResponse>("/notifications?limit=30"),
+        apiFetch<NotificationsResponse>(`/notifications?limit=30&unread_type=${UNREAD_TYPES.join(",")}`),
         apiFetch<AlertSummary>("/alerts/summary"),
       ]);
       const newest = feed.data[0]?.created_at ?? feed.server_time;
@@ -94,8 +96,10 @@ export function useAlertFeed() {
         writeCursor(newest);
       }
       setEvents(feed.data);
-      setUnread(feed.unread_count);
-      setCapped(feed.unread_capped);
+      if (startedAt > markedAt.current) {
+        setUnread(feed.unread_count);
+        setCapped(feed.unread_capped);
+      }
       setSummary(alerts);
       setLoaded(true);
     } catch {
@@ -115,6 +119,7 @@ export function useAlertFeed() {
   }, [poll]);
 
   const markRead = useCallback(async () => {
+    markedAt.current = Date.now();
     setUnread(0);
     setCapped(false);
     try {

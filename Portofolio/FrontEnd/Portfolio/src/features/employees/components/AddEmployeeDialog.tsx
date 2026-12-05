@@ -14,7 +14,9 @@ import FormField from "@/shared/components/FormField";
 import { employeeSchema } from "@/shared/lib/validation";
 import { useFormValidation } from "@/shared/lib/useFormValidation";
 import { listSites } from "@/features/sites/api";
-import { createEmployee } from "../api";
+import { createEmployee } from "../api";
+import { t } from "@/i18n";
+import AppSelect from "@/shared/components/AppSelect";
 
 type SiteOption = { id: string; name: string };
 
@@ -92,9 +94,9 @@ export default function AddEmployeeDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Add employee</DialogTitle>
+          <DialogTitle>{t("emp.add")}</DialogTitle>
           <DialogDescription>
-            A field worker who wears a tracking device. They do not sign in.
+            {t("emp.addDesc")}
           </DialogDescription>
         </DialogHeader>
 
@@ -107,7 +109,7 @@ export default function AddEmployeeDialog({
 
           <FormField
             id="emp_full_name"
-            label="Full name"
+            label={t("common.fullName")}
             value={fullName}
             error={form.errors.full_name}
             onChange={(e) => {
@@ -119,8 +121,8 @@ export default function AddEmployeeDialog({
 
           <FormField
             id="emp_job_category"
-            label="Job category"
-            hint="Sets the daily hour limit for this worker"
+            label={t("emp.job")}
+            hint={t("emp.jobHint")}
             value={jobCategory}
             error={form.errors.job_category}
             onChange={(e) => {
@@ -132,8 +134,8 @@ export default function AddEmployeeDialog({
 
           <FormField
             id="emp_number"
-            label="Employee number"
-            hint="Optional, must be unique in your company"
+            label={t("emp.number")}
+            hint={t("emp.numberHint")}
             value={employeeNumber}
             error={form.errors.employee_number}
             onChange={(e) => {
@@ -144,20 +146,13 @@ export default function AddEmployeeDialog({
           />
 
           <div className="mb-5 grid gap-2">
-            <Label htmlFor="emp_site">Site</Label>
-            <select
+            <Label htmlFor="emp_site">{t("map.site")}</Label>
+            <AppSelect
               id="emp_site"
               value={siteId}
-              onChange={(e) => setSiteId(e.target.value)}
-              className="h-9 rounded-md border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-            >
-              <option value="">Not assigned yet</option>
-              {sites.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
+              onValueChange={setSiteId}
+              options={[{ value: "", label: t("emp.notAssignedYet") }, ...sites.map((s) => ({ value: s.id, label: s.name }))]}
+            />
           </div>
 
           <label className="mb-6 flex items-start gap-3 rounded-md border bg-secondary/40 p-4 text-sm">
@@ -169,11 +164,10 @@ export default function AddEmployeeDialog({
             />
             <span>
               <span className="font-medium">
-                I confirm this worker signed the location-tracking consent form.
+                {t("emp.consentConfirm")}
               </span>
               <span className="mt-1 block text-muted-foreground">
-                Without it the worker is saved but cannot start a shift, so no
-                position is ever recorded.
+                {t("emp.consentHint")}
               </span>
             </span>
           </label>
@@ -188,7 +182,7 @@ export default function AddEmployeeDialog({
               }}
               className="text-sm font-medium text-muted-foreground hover:text-primary"
             >
-              Import from CSV
+              {t("emp.importCsv")}
             </button>
 
             <div className="flex gap-2">
@@ -200,10 +194,10 @@ export default function AddEmployeeDialog({
                   onOpenChange(false);
                 }}
               >
-                Cancel
+                {t("common.cancel")}
               </Button>
               <Button type="submit" disabled={busy}>
-                {busy ? "Adding..." : "Add employee"}
+                {busy ? t("emp.adding") : t("emp.add")}
               </Button>
             </div>
           </DialogFooter>

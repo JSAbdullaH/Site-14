@@ -34,8 +34,8 @@
 
 @theme inline {
   --font-heading: var(--font-sans);
-  --font-sans: 'Geist Variable', sans-serif;
-  --font-pixel: 'Pixelify Sans', monospace;
+  --font-sans: 'Geist Variable', 'IBM Plex Sans Arabic', sans-serif;
+  --font-pixel: 'Pixelify Sans', 'IBM Plex Sans Arabic', monospace;
   --animate-jitter: jitter 1.2s steps(1) infinite;
   @keyframes jitter {
     0% { transform: translateY(0); }
@@ -117,6 +117,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   --background: #262624;
   --foreground: #ECEAE4;
   --card: #30302E;
@@ -202,3 +203,7 @@
   background-color: #7A776F;
 }
 
+
+:root[dir="rtl"] * {
+  letter-spacing: 0 !important;
+}

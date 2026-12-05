@@ -418,6 +418,11 @@ const referenceParams = z.object({
   reference: z.string().trim().regex(/^SITE14-R-\d{8}-[0-9A-F]{8}$/, 'Invalid reference'),
 });
 
+const reportHistoryQuery = z.object({
+  site_id: z.string().uuid('Invalid site id').optional(),
+  limit: z.coerce.number().int().min(1).max(100).default(50),
+});
+
 const halalas = z.number().int('Use whole halalas').positive('Enter a price above zero').max(100_000_000);
 
 const productFeatures = z.array(z.string().trim().min(1).max(120)).max(12, 'List at most 12 features');
@@ -527,6 +532,11 @@ const listNotificationsQuery = z.object({
     .transform((v) => v.split(',').map((t) => t.trim()).filter(Boolean))
     .pipe(z.array(z.enum(EVENT_TYPES)).min(1))
     .optional(),
+  unread_type: z
+    .string()
+    .transform((v) => v.split(',').map((t) => t.trim()).filter(Boolean))
+    .pipe(z.array(z.enum(EVENT_TYPES)).min(1))
+    .optional(),
   limit: z.coerce.number().int().min(1).max(100).default(30),
 });
 
@@ -551,6 +561,7 @@ module.exports = {
   MAX_ORDER_QUANTITY,
   generateReportQuery,
   referenceParams,
+  reportHistoryQuery,
   createTaskSchema,
   updateTaskSchema,
   listTasksQuery,

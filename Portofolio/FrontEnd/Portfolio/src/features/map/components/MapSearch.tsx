@@ -5,6 +5,7 @@ import type { Geofence, LiveWorker } from "../api";
 import { STATUS } from "./status";
 import { GLASS, initials } from "./format";
 import { newPlaceSession, placesAvailable, suggestPlaces, type PlaceHit } from "@/shared/lib/googleMaps";
+import { t } from "@/i18n";
 
 type Props = {
   workers: LiveWorker[];
@@ -171,7 +172,7 @@ export default function MapSearch({ workers, onMapIds, zones, near, onWorker, on
           type="button"
           onMouseEnter={() => setActive(i)}
           onClick={() => pick(item)}
-          className={`flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-colors ${i === active ? "bg-secondary" : ""}`}
+          className={`flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-start transition-colors ${i === active ? "bg-secondary" : ""}`}
         >
           {content}
         </button>
@@ -183,7 +184,7 @@ export default function MapSearch({ workers, onMapIds, zones, near, onWorker, on
     <div
       ref={boxRef}
       className={`pointer-events-auto ${
-        expanded ? "absolute inset-x-0 top-0 z-20 md:static md:z-auto" : "ml-auto md:ml-0"
+        expanded ? "absolute inset-x-0 top-0 z-20 md:static md:z-auto" : "ms-auto md:ms-0"
       } md:w-64 lg:w-72`}
     >
       {!expanded && (
@@ -193,7 +194,7 @@ export default function MapSearch({ workers, onMapIds, zones, near, onWorker, on
             setExpanded(true);
             requestAnimationFrame(() => inputRef.current?.focus());
           }}
-          aria-label="Search the map"
+          aria-label={t("search.title")}
           className={`inline-flex size-9 items-center justify-center rounded-full md:hidden ${GLASS}`}
         >
           <Search className="size-4" />
@@ -201,9 +202,9 @@ export default function MapSearch({ workers, onMapIds, zones, near, onWorker, on
       )}
 
       <div className={`relative ${expanded ? "block" : "hidden md:block"}`}>
-        <div className={`flex h-9 items-center gap-2 rounded-full pr-1.5 pl-3 ${GLASS} ${open ? "ring-2 ring-primary/40" : ""}`}>
+        <div className={`flex h-9 items-center gap-2 rounded-full pe-1.5 ps-3 ${GLASS} ${open ? "ring-2 ring-primary/40" : ""}`}>
           {expanded ? (
-            <button type="button" onClick={close} aria-label="Close search" className="-ml-1 inline-flex size-7 items-center justify-center rounded-full hover:bg-secondary md:hidden">
+            <button type="button" onClick={close} aria-label={t("search.close")} className="-ms-1 inline-flex size-7 items-center justify-center rounded-full hover:bg-secondary md:hidden">
               <ArrowLeft className="size-4" />
             </button>
           ) : null}
@@ -217,7 +218,7 @@ export default function MapSearch({ workers, onMapIds, zones, near, onWorker, on
             }}
             onFocus={() => setFocused(true)}
             onKeyDown={onKeyDown}
-            placeholder="Search people, zones, places"
+            placeholder={t("search.placeholder")}
             role="combobox"
             aria-expanded={open}
             aria-controls={listId}
@@ -226,18 +227,18 @@ export default function MapSearch({ workers, onMapIds, zones, near, onWorker, on
             className="min-w-0 flex-1 bg-transparent text-[13px] font-medium outline-none placeholder:font-normal placeholder:text-muted-foreground"
           />
           {query ? (
-            <button type="button" onClick={clear} aria-label="Clear search" className="inline-flex size-6 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground">
+            <button type="button" onClick={clear} aria-label={t("common.clearSearch")} className="inline-flex size-6 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground">
               <X className="size-3.5" />
             </button>
           ) : (
-            <kbd className="mr-1 hidden rounded border bg-background px-1.5 font-mono text-[10px] text-muted-foreground md:inline">/</kbd>
+            <kbd className="me-1 hidden rounded border bg-background px-1.5 font-mono text-[10px] text-muted-foreground md:inline">/</kbd>
           )}
         </div>
 
         {open && (
-          <div className={`absolute top-11 right-0 left-0 max-h-[min(60vh,440px)] overflow-y-auto overscroll-contain rounded-2xl p-1.5 md:w-[22rem] ${GLASS} animate-in fade-in slide-in-from-top-1 duration-150`}>
-            <ul id={listId} role="listbox" aria-label="Search results">
-              {people.length > 0 && <Heading>People</Heading>}
+          <div className={`absolute top-11 end-0 start-0 max-h-[min(60vh,440px)] overflow-y-auto overscroll-contain rounded-2xl p-1.5 md:w-[22rem] ${GLASS} animate-in fade-in slide-in-from-top-1 duration-150`}>
+            <ul id={listId} role="listbox" aria-label={t("search.results")}>
+              {people.length > 0 && <Heading>{t("search.people")}</Heading>}
               {people.map((w) => {
                 const s = STATUS[w.status];
                 const live = onMapIds.has(w.employee_id);
@@ -258,13 +259,13 @@ export default function MapSearch({ workers, onMapIds, zones, near, onWorker, on
                       </span>
                     </span>
                     <span className="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold" style={{ color: s.color, background: s.bg }}>
-                      {live ? s.label : "Not on map"}
+                      {live ? s.label : t("search.notOnMap")}
                     </span>
                   </>,
                 );
               })}
 
-              {zoneHits.length > 0 && <Heading>Zones</Heading>}
+              {zoneHits.length > 0 && <Heading>{t("search.zones")}</Heading>}
               {zoneHits.map((z) =>
                 row(
                   { kind: "zone", key: `z-${z.id}`, zone: z },
@@ -277,7 +278,7 @@ export default function MapSearch({ workers, onMapIds, zones, near, onWorker, on
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[13px] font-semibold">{z.name}</span>
-                      <span className="block text-xs text-muted-foreground">{z.is_outdoor ? "Outdoor zone" : "Indoor zone"}</span>
+                      <span className="block text-xs text-muted-foreground">{z.is_outdoor ? t("zone.outdoor") : t("zone.indoor")}</span>
                     </span>
                   </>,
                 ),
@@ -285,7 +286,7 @@ export default function MapSearch({ workers, onMapIds, zones, near, onWorker, on
 
               {(places.length > 0 || (wantPlaces && placesLoading)) && (
                 <Heading>
-                  Places
+                  {t("map.places")}
                   {wantPlaces && placesLoading && <Loader2 className="size-3 animate-spin" />}
                 </Heading>
               )}
@@ -307,9 +308,9 @@ export default function MapSearch({ workers, onMapIds, zones, near, onWorker, on
 
             {items.length === 0 && !(wantPlaces && placesLoading) && (
               <p className="px-3 py-6 text-center text-sm text-muted-foreground">
-                No person or zone matches “{query.trim()}”.
+                {t("map.noMatch", { q: query.trim() })}
                 {query.trim().length < PLACE_MIN_CHARS && placesAvailable() && (
-                  <span className="mt-1 block text-xs">Type a few more letters to search addresses.</span>
+                  <span className="mt-1 block text-xs">{t("search.moreLetters")}</span>
                 )}
               </p>
             )}

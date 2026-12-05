@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { SATELLITE, STREET } from "@/shared/lib/googleMaps";
+import { t } from "@/i18n";
 
 type Props = { map: google.maps.Map | null; className?: string };
 
@@ -12,11 +13,11 @@ export default function MapTypeToggle({ map, className = "" }: Props) {
     map.setMapTypeId(next);
   };
   const options = [
-    { id: SATELLITE, label: "Satellite" },
-    { id: STREET, label: "Street" },
+    { id: SATELLITE, label: t("map.satellite") },
+    { id: STREET, label: t("map.street") },
   ];
   return (
-    <div className={`absolute top-2 left-2 z-10 flex rounded-lg bg-white/95 p-0.5 text-xs font-semibold shadow-md ${className}`}>
+    <div className={`absolute top-2 start-2 z-10 flex rounded-lg bg-white/95 p-0.5 text-xs font-semibold shadow-md ${className}`}>
       {options.map((o) => (
         <button
           key={o.id}

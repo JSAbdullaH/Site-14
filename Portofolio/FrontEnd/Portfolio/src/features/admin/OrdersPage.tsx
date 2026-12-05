@@ -12,13 +12,14 @@ import ShipKeysDialog from "./components/ShipKeysDialog";
 import { cancelOrder, deliverOrder, listAdminOrders, shipOrder } from "./api";
 import { ORDER_STATUS } from "./types";
 import type { AdminOrder, OrderStatus, ShippedKey } from "./types";
+import { t, dateLocale } from "@/i18n";
 
 const FILTERS: { value: OrderStatus | undefined; label: string }[] = [
-  { value: "placed", label: "To ship" },
-  { value: "shipped", label: "Shipped" },
-  { value: "delivered", label: "Delivered" },
-  { value: "cancelled", label: "Cancelled" },
-  { value: undefined, label: "All" },
+  { value: "placed", label: t("admin.toShip") },
+  { value: "shipped", label: t("order.shipped") },
+  { value: "delivered", label: t("order.delivered") },
+  { value: "cancelled", label: t("order.cancelled") },
+  { value: undefined, label: t("common.all") },
 ];
 
 export default function OrdersPage() {
@@ -49,9 +50,9 @@ export default function OrdersPage() {
 
   async function act(order: AdminOrder, action: "ship" | "deliver" | "cancel") {
     const prompts = {
-      ship: `Mark ${order.reference_number} as shipped? New keys are made for its ${order.device_count} devices and shown once.`,
-      deliver: `Confirm ${order.company.name} received ${order.reference_number}?`,
-      cancel: `Cancel ${order.reference_number}? Its devices are removed from ${order.company.name} and the stock is returned.`,
+      ship: t("order.shipConfirm", { ref: order.reference_number, n: order.device_count }),
+      deliver: t("order.deliverConfirm", { company: order.company.name, ref: order.reference_number }),
+      cancel: t("order.cancelConfirm", { ref: order.reference_number, company: order.company.name }),
     };
     if (!window.confirm(prompts[action])) return;
     setBusy(order.id);
@@ -71,11 +72,11 @@ export default function OrdersPage() {
   }
 
   return (
-    <AdminShell title="Orders" subtitle={`${total} order${total === 1 ? "" : "s"}${status ? ` · ${FILTERS.find((f) => f.value === status)?.label.toLowerCase()}` : ""}`}>
+    <AdminShell title={t("admin.orders")} subtitle={`${t("order.count", { count: total })}${status ? ` · ${FILTERS.find((f) => f.value === status)?.label.toLowerCase()}` : ""}`}>
       {error && <p className="mb-5 rounded-md bg-danger-bg px-4 py-3 text-sm font-medium text-danger">{error}</p>}
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <div className="inline-flex rounded-md border p-0.5" role="group" aria-label="Order status">
+        <div className="inline-flex rounded-md border p-0.5" role="group" aria-label={t("admin.orderStatus")}>
           {FILTERS.map((f) => (
             <button
               key={f.label}
@@ -91,13 +92,13 @@ export default function OrdersPage() {
             </button>
           ))}
         </div>
-        <Input placeholder="Search reference or company" value={search} onChange={(e) => setSearch(e.target.value)} className="w-64" />
+        <Input placeholder={t("admin.searchOrders")} value={search} onChange={(e) => setSearch(e.target.value)} className="w-64" />
       </div>
 
       {orders === null ? (
         <Skeleton className="h-48 w-full" />
       ) : orders.length === 0 ? (
-        <EmptyState title="No orders here" description={status === "placed" ? "Every order has been shipped." : undefined} />
+        <EmptyState title={t("admin.noOrdersHere")} description={status === "placed" ? t("admin.allShipped") : undefined} />
       ) : (
         <ul className="space-y-3">
           {orders.map((o) => {
@@ -110,25 +111,25 @@ export default function OrdersPage() {
                     type="button"
                     aria-expanded={expanded}
                     onClick={() => setOpen(expanded ? null : o.id)}
-                    className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                    className="flex min-w-0 flex-1 items-center gap-3 text-start"
                   >
                     <ChevronDown className={`size-4 shrink-0 text-muted-foreground transition-transform ${expanded ? "rotate-180" : ""}`} />
                     <span className="min-w-0">
                       <span className="block truncate font-medium">{o.company.name}</span>
                       <span className="block font-mono text-xs text-muted-foreground">
-                        {o.reference_number} · {new Date(o.created_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}
+                        {o.reference_number} · {new Date(o.created_at).toLocaleString(dateLocale(), { dateStyle: "medium", timeStyle: "short" })}
                       </span>
                     </span>
                   </button>
-                  <span className="text-sm text-muted-foreground">{o.device_count} devices</span>
+                  <span className="text-sm text-muted-foreground">{t("admin.nDevices", { n: o.device_count })}</span>
                   <StatusBadge tone={badge.tone}>{badge.label}</StatusBadge>
-                  <span className="w-28 text-right font-semibold tabular-nums">{formatSar(o.total_halalas)}</span>
+                  <span className="w-28 text-end font-semibold tabular-nums">{formatSar(o.total_halalas)}</span>
                   <div className="flex gap-2">
                     {o.status === "placed" && (
                       <>
                         <Button size="sm" onClick={() => act(o, "ship")} disabled={busy === o.id}>
                           <Truck />
-                          Ship
+                          {t("admin.ship")}
                         </Button>
                         <Button size="sm" variant="ghost" onClick={() => act(o, "cancel")} disabled={busy === o.id} aria-label={`Cancel ${o.reference_number}`}>
                           <XCircle />
@@ -138,7 +139,7 @@ export default function OrdersPage() {
                     {o.status === "shipped" && (
                       <Button size="sm" variant="outline" onClick={() => act(o, "deliver")} disabled={busy === o.id}>
                         <PackageCheck />
-                        Delivered
+                        {t("order.delivered")}
                       </Button>
                     )}
                   </div>
@@ -153,7 +154,7 @@ export default function OrdersPage() {
                             <DeviceIcon type={item.device_type} className="size-4 text-muted-foreground" />
                             {item.quantity} × {item.product_name}
                             <span className="font-mono text-xs font-normal text-muted-foreground">{item.sku}</span>
-                            <span className="ml-auto font-normal tabular-nums">{formatSar(item.line_total_halalas)}</span>
+                            <span className="ms-auto font-normal tabular-nums">{formatSar(item.line_total_halalas)}</span>
                           </p>
                           <div className="mt-2 flex flex-wrap gap-1.5">
                             {item.devices.map((d) => (
@@ -167,11 +168,11 @@ export default function OrdersPage() {
                     </div>
                     <dl className="space-y-2">
                       <div>
-                        <dt className="text-xs text-muted-foreground">Ship to</dt>
+                        <dt className="text-xs text-muted-foreground">{t("admin.shipTo")}</dt>
                         <dd className="whitespace-pre-line">{o.shipping_address}</dd>
                       </div>
                       <div>
-                        <dt className="text-xs text-muted-foreground">Contact</dt>
+                        <dt className="text-xs text-muted-foreground">{t("admin.contact")}</dt>
                         <dd>
                           {o.placed_by?.full_name} · {o.contact_phone}
                           <span className="block text-xs text-muted-foreground">{o.placed_by?.email}</span>
@@ -179,12 +180,12 @@ export default function OrdersPage() {
                       </div>
                       {o.notes && (
                         <div>
-                          <dt className="text-xs text-muted-foreground">Notes</dt>
+                          <dt className="text-xs text-muted-foreground">{t("admin.notes")}</dt>
                           <dd>{o.notes}</dd>
                         </div>
                       )}
                       <div>
-                        <dt className="text-xs text-muted-foreground">Subtotal · VAT</dt>
+                        <dt className="text-xs text-muted-foreground">{t("order.subtotalVat")}</dt>
                         <dd className="tabular-nums">
                           {formatSar(o.subtotal_halalas)} · {formatSar(o.vat_halalas)}
                         </dd>

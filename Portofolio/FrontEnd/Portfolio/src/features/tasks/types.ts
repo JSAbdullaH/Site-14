@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 export type TaskStatus = "todo" | "in_progress" | "done";
 
 export type Task = {
@@ -34,9 +35,9 @@ export type TaskFilters = {
 };
 
 export const STATUS_LABEL: Record<TaskStatus, string> = {
-  todo: "To do",
-  in_progress: "In progress",
-  done: "Done",
+  todo: t("tasks.status.todo"),
+  in_progress: t("tasks.status.in_progress"),
+  done: t("tasks.status.done"),
 };
 
 export const STATUS_TONE: Record<TaskStatus, "neutral" | "info" | "ok"> = {

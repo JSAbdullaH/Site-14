@@ -10,6 +10,7 @@ import type { SessionUser } from "@/shared/lib/auth";
 import { newPassword } from "@/shared/lib/validation";
 import { z } from "zod";
 import { useFormValidation } from "@/shared/lib/useFormValidation";
+import { t } from "@/i18n";
 
 type Invitation = {
   full_name: string;
@@ -53,7 +54,7 @@ export default function AcceptInvite() {
 
     const result = form.validateAll({ password });
     const mismatch = password !== confirm;
-    if (mismatch) setConfirmError("The two passwords do not match");
+    if (mismatch) setConfirmError(t("auth.mismatch"));
     if (!result.ok || mismatch) return;
 
     setBusy(true);
@@ -76,12 +77,12 @@ export default function AcceptInvite() {
     return (
       <main className="flex min-h-screen items-center justify-center px-5">
         <div className="w-full max-w-md rounded-xl border bg-card p-8">
-          <h1 className="mb-1 text-2xl font-semibold tracking-tight">Invitation not valid</h1>
+          <h1 className="mb-1 text-2xl font-semibold tracking-tight">{t("auth.inviteInvalid")}</h1>
           <p className="text-sm text-muted-foreground">
-            {invalid}. Ask your company admin to send the invitation again.
+            {invalid}. {t("auth.askAdminAgain")}
           </p>
           <Link to="/signin" className="mt-8 inline-block text-sm font-medium text-primary">
-            Go to sign in
+            {t("auth.goSignIn")}
           </Link>
         </div>
       </main>
@@ -100,12 +101,10 @@ export default function AcceptInvite() {
         ) : (
           <>
             <h1 className="mb-1 text-2xl font-semibold tracking-tight">
-              Join {invitation.company_name}
+              {t("auth.joinCompany", { company: invitation.company_name })}
             </h1>
             <p className="mb-8 text-sm text-muted-foreground">
-              Hello {invitation.full_name}, you were invited as a{" "}
-              {ROLE_LABEL[invitation.role]}. Choose a password to finish setting
-              up your account.
+              {t("auth.inviteHello", { name: invitation.full_name, role: ROLE_LABEL[invitation.role] })}
             </p>
 
             {formError && (
@@ -115,14 +114,14 @@ export default function AcceptInvite() {
             )}
 
             <form onSubmit={submit} noValidate>
-              <FormField id="invite_email" label="Email" value={invitation.email} readOnly disabled />
+              <FormField id="invite_email" label={t("common.email")} value={invitation.email} readOnly disabled />
 
               <FormField
                 id="password"
-                label="Password"
+                label={t("common.password")}
                 type="password"
                 autoComplete="new-password"
-                hint="At least 10 characters"
+                hint={t("auth.min10")}
                 value={password}
                 error={form.errors.password}
                 onChange={(e) => {
@@ -134,7 +133,7 @@ export default function AcceptInvite() {
 
               <FormField
                 id="confirm"
-                label="Confirm password"
+                label={t("auth.confirmPassword")}
                 type="password"
                 autoComplete="new-password"
                 value={confirm}
@@ -146,7 +145,7 @@ export default function AcceptInvite() {
               />
 
               <Button type="submit" className="w-full" disabled={busy}>
-                {busy ? "Setting up..." : "Create account and sign in"}
+                {busy ? t("auth.settingUp") : t("auth.createAndSignIn")}
               </Button>
             </form>
           </>

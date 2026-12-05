@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Wordmark } from "@/shared/components/Wordmark";
 import { Reveal } from "../components/Reveal";
+import { t } from "@/i18n";
 
 export function Footer() {
   return (
@@ -8,32 +9,32 @@ export function Footer() {
       <Reveal className="wrap flex flex-col gap-14">
         <div className="flex flex-wrap gap-12 justify-between">
           <div className="flex-[1_1_260px] max-w-[320px] flex flex-col gap-3.5">
-            <Link to="/" aria-label="SITE14 home" className="self-start text-[#F4F3EF]"><Wordmark height={36} label="SITE14" /></Link>
-            <p className="text-[13.5px] leading-[1.55]">Live attendance, zones and hours for construction sites, recorded as the work happens.</p>
+            <Link to="/" aria-label={t("landing.home")} className="self-start text-[#F4F3EF]"><Wordmark height={36} label="SITE14" /></Link>
+            <p className="text-[13.5px] leading-[1.55]">{t("landing.footer.body")}</p>
           </div>
           <div className="flex-[2_1_480px] grid grid-cols-[repeat(auto-fit,_minmax(140px,_1fr))] gap-8 text-[13.5px]">
             <div className="flex flex-col gap-3">
-              <span className="text-[12px] font-semibold tracking-[.06em] text-[#fff]">PRODUCT</span>
-              <a href="#features">Live map</a>
-              <a href="#features">History</a>
-              <a href="#features">Reports</a>
-              <a href="#features">Tasks</a>
+              <span className="text-[12px] font-semibold tracking-[.06em] text-[#fff]">{t("landing.footer.product")}</span>
+              <a href="#features">{t("landing.footer.liveMap")}</a>
+              <a href="#features">{t("landing.footer.history")}</a>
+              <a href="#features">{t("landing.footer.reports")}</a>
+              <a href="#features">{t("landing.footer.tasks")}</a>
             </div>
             <div className="flex flex-col gap-3">
-              <span className="text-[12px] font-semibold tracking-[.06em] text-[#fff]">TEAM</span>
-              <a href="#team">Meet the team</a>
+              <span className="text-[12px] font-semibold tracking-[.06em] text-[#fff]">{t("landing.footer.team")}</span>
+              <a href="#team">{t("landing.meetTeam")}</a>
             </div>
             <div className="flex flex-col gap-3">
-              <span className="text-[12px] font-semibold tracking-[.06em] text-[#fff]">ACCOUNT</span>
-              <Link to="/signin">Sign in</Link>
-              <Link to="/signin">Sign up</Link>
-              <a href="#faq">FAQ</a>
+              <span className="text-[12px] font-semibold tracking-[.06em] text-[#fff]">{t("landing.footer.account")}</span>
+              <Link to="/signin">{t("auth.signIn")}</Link>
+              <Link to="/signin">{t("landing.signUp")}</Link>
+              <a href="#faq">{t("landing.nav.faq")}</a>
             </div>
           </div>
         </div>
         <div className="flex flex-wrap justify-between gap-4 pt-6 border-t border-t-[rgba(255,255,255,.08)] text-[12.5px]">
           <span>© 2026 SITE14</span>
-          <span>Riyadh, Saudi Arabia</span>
+          <span>{t("landing.footer.city")}</span>
         </div>
       </Reveal>
     </footer>

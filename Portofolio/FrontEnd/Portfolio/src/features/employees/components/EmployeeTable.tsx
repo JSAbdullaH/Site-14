@@ -17,6 +17,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { Employee } from "../types";
+import { t } from "@/i18n";
 
 type Props = {
   employees: Employee[];
@@ -53,16 +54,16 @@ export default function EmployeeTable({
                   className="size-4 accent-signal"
                   checked={employees.length > 0 && employees.every((e) => selected.has(e.id))}
                   onChange={onToggleAll}
-                  aria-label="Select all"
+                  aria-label={t("common.selectAll")}
                 />
               </TableHead>
             )}
-            <TableHead className="text-left">Name</TableHead>
-            <TableHead>Job</TableHead>
-            <TableHead>Site</TableHead>
-            <TableHead>Device</TableHead>
-            <TableHead>Status</TableHead>
-            {canEdit && <TableHead className="w-12"><span className="sr-only">Actions</span></TableHead>}
+            <TableHead className="text-start">{t("common.name")}</TableHead>
+            <TableHead>{t("worker.job")}</TableHead>
+            <TableHead>{t("map.site")}</TableHead>
+            <TableHead>{t("worker.device")}</TableHead>
+            <TableHead>{t("common.status")}</TableHead>
+            {canEdit && <TableHead className="w-12"><span className="sr-only">{t("common.actions")}</span></TableHead>}
           </TableRow>
         </TableHeader>
 
@@ -84,7 +85,7 @@ export default function EmployeeTable({
                   )}
                 </TableCell>
               )}
-              <TableCell className="text-left font-medium">
+              <TableCell className="text-start font-medium">
                 {/* name -> History page */}
                 <Link to={`/history?employee=${e.id}`} className="hover:text-signal hover:underline">
                   {e.full_name}
@@ -96,7 +97,7 @@ export default function EmployeeTable({
               </TableCell>
 
               <TableCell className="text-muted-foreground">
-                {e.site_name ?? "Unassigned"}
+                {e.site_name ?? t("emp.unassigned")}
               </TableCell>
 
               <TableCell>
@@ -110,15 +111,15 @@ export default function EmployeeTable({
                     onClick={() => onDevice?.(e)}
                     className="text-sm font-medium text-signal hover:underline"
                   >
-                    Add device
+                    {t("emp.addDevice")}
                   </button>
                 ) : (
-                  <StatusBadge tone="warn">No device</StatusBadge>
+                  <StatusBadge tone="warn">{t("status.noDevice")}</StatusBadge>
                 )}
               </TableCell>
 
               <TableCell>
-                <StatusBadge tone={active ? "ok" : "neutral"}>{active ? "Active" : "Removed"}</StatusBadge>
+                <StatusBadge tone={active ? "ok" : "neutral"}>{active ? t("common.active") : t("emp.removed")}</StatusBadge>
               </TableCell>
 
               {canEdit && (
@@ -133,24 +134,24 @@ export default function EmployeeTable({
                         <>
                           <DropdownMenuItem onClick={() => onEdit?.(e)}>
                             <Pencil />
-                            Edit details and site
+                            {t("emp.edit")}
                           </DropdownMenuItem>
                           <DropdownMenuItem onClick={() => onDevice?.(e)}>
                             <Smartphone />
-                            {e.device ? "Change device" : "Add device"}
+                            {e.device ? t("emp.changeDevice") : t("emp.addDevice")}
                           </DropdownMenuItem>
                         </>
                       )}
                       <DropdownMenuItem onClick={() => navigate(`/history?employee=${e.id}`)}>
                         <History />
-                        View history
+                        {t("emp.history")}
                       </DropdownMenuItem>
                       {active && onRemove && (
                         <>
                           <DropdownMenuSeparator />
                           <DropdownMenuItem variant="destructive" onClick={() => onRemove(e)}>
                             <UserMinus />
-                            Remove employee
+                            {t("emp.remove")}
                           </DropdownMenuItem>
                         </>
                       )}

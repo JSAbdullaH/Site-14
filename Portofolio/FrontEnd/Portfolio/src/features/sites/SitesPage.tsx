@@ -27,6 +27,7 @@ import {
 import { listSites, setActiveSiteId, updateSite } from "./api";
 import { shiftLabel } from "./types";
 import type { SiteSummary } from "./types";
+import { t } from "@/i18n";
 
 // SITE-47, SITE-48: every project site of the company, running side by side.
 export default function SitesPage() {
@@ -44,7 +45,7 @@ export default function SitesPage() {
     setError("");
     try {
       replace(await updateSite(site.id, { is_active: true }));
-      toast.success(`${site.name} is active again`);
+      toast.success(t("sites.activeAgainShort", { name: site.name }));
     } catch (err) {
       setError((err as Error).message);
     }
@@ -66,11 +67,11 @@ export default function SitesPage() {
 
   return (
     <AppShell
-      title="Sites"
+      title={t("nav.sites")}
       subtitle={
         loading
-          ? "Where your crews work"
-          : `${activeCount} active site${activeCount === 1 ? "" : "s"}`
+          ? t("sites.subtitle")
+          : t("sites.activeCount", { count: activeCount })
       }
     >
       {error && (
@@ -83,7 +84,7 @@ export default function SitesPage() {
         <div className="mb-4 flex justify-end">
           <Button onClick={() => navigate("/sites/new")}>
             <Plus />
-            New site
+            {t("sites.new")}
           </Button>
         </div>
       )}
@@ -95,15 +96,15 @@ export default function SitesPage() {
         </div>
       ) : sites.length === 0 ? (
         <EmptyState
-          title="No sites yet"
+          title={t("sites.none")}
           description={
             admin
-              ? "A site is one project: its perimeter, its shift, and the workers assigned to it."
-              : "Ask your administrator to create a site."
+              ? t("sites.noneHint")
+              : t("sites.askAdmin")
           }
           action={
             admin ? (
-              <Button onClick={() => navigate("/sites/new")}>Create a site</Button>
+              <Button onClick={() => navigate("/sites/new")}>{t("sites.createA")}</Button>
             ) : undefined
           }
         />
@@ -112,11 +113,11 @@ export default function SitesPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Site</TableHead>
-                <TableHead>Shift</TableHead>
-                <TableHead>Assigned</TableHead>
-                <TableHead>On site now</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead>{t("map.site")}</TableHead>
+                <TableHead>{t("worker.shift")}</TableHead>
+                <TableHead>{t("sites.assigned")}</TableHead>
+                <TableHead>{t("sites.onSiteNow")}</TableHead>
+                <TableHead>{t("common.status")}</TableHead>
                 <TableHead />
               </TableRow>
             </TableHeader>
@@ -145,21 +146,21 @@ export default function SitesPage() {
                   </TableCell>
                   <TableCell>
                     <StatusBadge tone={site.is_active ? "ok" : "neutral"}>
-                      {site.is_active ? "Active" : "Deactivated"}
+                      {site.is_active ? t("common.active") : t("device.health.inactive")}
                     </StatusBadge>
                   </TableCell>
-                  <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
+                  <TableCell className="text-end" onClick={(e) => e.stopPropagation()}>
                     <div className="flex items-center justify-end gap-1">
                       {site.is_active && (
                         <Button variant="ghost" size="sm" onClick={() => openOnMap(site)}>
                           <MapIcon />
-                          Open map
+                          {t("sites.openMap")}
                         </Button>
                       )}
                       {admin && (
                         <DropdownMenu>
                           <DropdownMenuTrigger
-                            aria-label={`Actions for ${site.name}`}
+                            aria-label={t("common.actionsFor", { name: site.name })}
                             className="inline-flex size-8 items-center justify-center rounded-md hover:bg-secondary"
                           >
                             <MoreHorizontal className="size-4" />
@@ -167,18 +168,18 @@ export default function SitesPage() {
                           <DropdownMenuContent align="end" className="min-w-48">
                             <DropdownMenuItem onClick={() => navigate(`/sites/${site.id}`)}>
                               <Pencil />
-                              Edit site
+                              {t("sites.edit")}
                             </DropdownMenuItem>
                             <DropdownMenuSeparator />
                             {site.is_active ? (
                               <DropdownMenuItem variant="destructive" onClick={() => setClosing(site)}>
                                 <Power />
-                                Deactivate site
+                                {t("sites.deactivate")}
                               </DropdownMenuItem>
                             ) : (
                               <DropdownMenuItem onClick={() => reactivate(site)}>
                                 <RotateCcw />
-                                Reactivate site
+                                {t("sites.reactivate")}
                               </DropdownMenuItem>
                             )}
                           </DropdownMenuContent>
@@ -196,7 +197,7 @@ export default function SitesPage() {
       <DeactivateSiteDialog site={closing} onClose={() => setClosing(null)} onDeactivated={replace} />
 
       <p className="mt-4 text-sm text-muted-foreground">
-        Zones are drawn on the live map. Open a site's map to add or edit its zones.
+        {t("sites.zonesHint")}
       </p>
     </AppShell>
   );

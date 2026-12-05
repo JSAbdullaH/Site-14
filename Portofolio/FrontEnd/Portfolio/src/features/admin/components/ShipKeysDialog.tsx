@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import type { ShippedKey } from "../types";
+import { t } from "@/i18n";
 
 type Props = { reference: string | null; keys: ShippedKey[]; onClose: () => void };
 
@@ -27,18 +28,17 @@ export default function ShipKeysDialog({ reference, keys, onClose }: Props) {
     <Dialog open={keys.length > 0} onOpenChange={(next) => !next && onClose()}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Load these keys before shipping</DialogTitle>
+          <DialogTitle>{t("admin.loadKeys")}</DialogTitle>
           <DialogDescription>
-            Order {reference} is marked as shipped. Flash each key onto its device so it connects to the customer on first
-            power-on. The keys are shown only now.
+            {t("admin.shipKeysDesc", { ref: reference })}
           </DialogDescription>
         </DialogHeader>
         <div className="max-h-80 overflow-auto rounded-md border">
           <table className="w-full text-sm">
-            <thead className="sticky top-0 bg-secondary text-left">
+            <thead className="sticky top-0 bg-secondary text-start">
               <tr>
-                <th className="px-3 py-2 font-medium">Serial</th>
-                <th className="px-3 py-2 font-medium">Key</th>
+                <th className="px-3 py-2 font-medium">{t("devices.serialShort")}</th>
+                <th className="px-3 py-2 font-medium">{t("devices.key")}</th>
               </tr>
             </thead>
             <tbody>
@@ -54,9 +54,9 @@ export default function ShipKeysDialog({ reference, keys, onClose }: Props) {
         <DialogFooter className="sm:justify-between">
           <Button variant="outline" onClick={download}>
             <Download />
-            Download CSV
+            {t("devices.downloadCsv")}
           </Button>
-          <Button onClick={onClose}>Done</Button>
+          <Button onClick={onClose}>{t("common.done")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

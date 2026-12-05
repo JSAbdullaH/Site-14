@@ -1,5 +1,6 @@
-const SAR = new Intl.NumberFormat("en-SA", { style: "currency", currency: "SAR", minimumFractionDigits: 2 });
-const SAR_SHORT = new Intl.NumberFormat("en-SA", { style: "currency", currency: "SAR", notation: "compact", maximumFractionDigits: 1 });
+import { numberLocale } from "@/i18n";
+const SAR = new Intl.NumberFormat(numberLocale(), { style: "currency", currency: "SAR", minimumFractionDigits: 2 });
+const SAR_SHORT = new Intl.NumberFormat(numberLocale(), { style: "currency", currency: "SAR", notation: "compact", maximumFractionDigits: 1 });
 
 export const formatSar = (halalas: number) => SAR.format(halalas / 100);
 

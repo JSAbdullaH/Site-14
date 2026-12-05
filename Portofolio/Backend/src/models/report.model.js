@@ -21,4 +21,29 @@ function findByReference(referenceNumber) {
   });
 }
 
-module.exports = { create, findByReference };
+function listForCompany(db, { siteId, limit }) {
+  return db.report.findMany({
+    where: siteId ? { siteId } : {},
+    orderBy: { createdAt: 'desc' },
+    take: limit,
+    select: {
+      referenceNumber: true,
+      reportType: true,
+      periodStart: true,
+      periodEnd: true,
+      fileSizeBytes: true,
+      createdAt: true,
+      site: { select: { id: true, name: true } },
+      creator: { select: { fullName: true } },
+    },
+  });
+}
+
+function findFile(db, referenceNumber) {
+  return db.report.findFirst({
+    where: { referenceNumber },
+    select: { referenceNumber: true, filePath: true },
+  });
+}
+
+module.exports = { create, findByReference, listForCompany, findFile };

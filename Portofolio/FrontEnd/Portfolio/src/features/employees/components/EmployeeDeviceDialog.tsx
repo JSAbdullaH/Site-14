@@ -16,6 +16,8 @@ import { ApiError } from "@/shared/lib/api";
 import { deviceSerial } from "@/shared/lib/validation";
 import { assignDevice, listFreeDevices, registerDevice } from "../api";
 import type { DeviceOption, Employee } from "../types";
+import { t } from "@/i18n";
+import AppSelect from "@/shared/components/AppSelect";
 
 type Mode = "existing" | "new";
 
@@ -50,13 +52,13 @@ export default function EmployeeDeviceDialog({ employee, onClose, onChanged }: P
       .catch((err: Error) => {
         setFree([]);
         setMode("new");
-        setError(`Could not load devices: ${err.message}`);
+        setError(t("errors.loadDevices", { msg: err.message }));
       });
   }, []);
 
   const working = Boolean(employee.on_shift && current);
   const shiftNote = working
-    ? `\n\n${employee.full_name} is at work right now. Their shift ends now, at the last position the device sent.`
+    ? `\n\n${t("devices.atWorkShiftEnds", { name: employee.full_name })}`
     : "";
 
   // One device per worker: the current one is taken back before the new one is given.
@@ -80,7 +82,7 @@ export default function EmployeeDeviceDialog({ employee, onClose, onChanged }: P
       cleanSerial = parsed.data;
     }
 
-    if (working && !window.confirm(`Give ${employee.full_name} a different device?${shiftNote}`)) return;
+    if (working && !window.confirm(`${t("emp.giveDifferent", { name: employee.full_name })}${shiftNote}`)) return;
 
     setBusy(true);
     try {
@@ -110,7 +112,7 @@ export default function EmployeeDeviceDialog({ employee, onClose, onChanged }: P
   }
 
   async function takeBack() {
-    if (!current || !window.confirm(`Take ${current.serial_number} back from ${employee.full_name}?${shiftNote}`)) return;
+    if (!current || !window.confirm(`${t("emp.takeBackConfirm", { serial: current.serial_number, name: employee.full_name })}${shiftNote}`)) return;
     setBusy(true);
     setError("");
     try {
@@ -142,19 +144,17 @@ export default function EmployeeDeviceDialog({ employee, onClose, onChanged }: P
             <DialogHeader>
               <DialogTitle>
                 {created.notAssigned
-                  ? `${created.serial_number} is registered`
-                  : `${created.serial_number} is now worn by ${employee.full_name}`}
+                  ? t("emp.isRegistered", { serial: created.serial_number })
+                  : t("emp.nowWornBy", { serial: created.serial_number, name: employee.full_name })}
               </DialogTitle>
               <DialogDescription>
-                Load this key onto the device. It is shown only this once; if it
-                is lost, make a new one on the Devices page.
+                {t("emp.keyOnce")}
               </DialogDescription>
             </DialogHeader>
 
             {created.notAssigned && (
               <p className="rounded-md bg-warn-bg px-4 py-3 text-sm text-warn">
-                It was not given to {employee.full_name}: {created.notAssigned} It
-                waits, unassigned, on the Devices page.
+                {t("emp.notGiven", { name: employee.full_name, reason: created.notAssigned })}
               </p>
             )}
 
@@ -165,21 +165,21 @@ export default function EmployeeDeviceDialog({ employee, onClose, onChanged }: P
             <DialogFooter className="sm:justify-between">
               <Button type="button" variant="outline" onClick={copyKey}>
                 <Copy />
-                {copied ? "Copied" : "Copy key"}
+                {copied ? t("common.copied") : t("device.copyKey")}
               </Button>
               <Button type="button" onClick={onClose}>
-                Done
+                {t("common.done")}
               </Button>
             </DialogFooter>
           </>
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle>{current ? "Change device" : "Add device"}</DialogTitle>
+              <DialogTitle>{current ? t("emp.changeDevice") : t("emp.addDevice")}</DialogTitle>
               <DialogDescription>
                 {current
-                  ? `${employee.full_name} wears ${current.serial_number}. A new device replaces it.`
-                  : `Everything the device sends is recorded for ${employee.full_name}.`}
+                  ? t("emp.wearsReplace", { name: employee.full_name, serial: current.serial_number })
+                  : t("emp.recordedFor", { name: employee.full_name })}
               </DialogDescription>
             </DialogHeader>
 
@@ -201,34 +201,31 @@ export default function EmployeeDeviceDialog({ employee, onClose, onChanged }: P
                       mode === m ? "bg-secondary" : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
-                    {m === "existing" ? "Registered device" : "New device"}
+                    {m === "existing" ? t("emp.registeredDevice") : t("emp.newDevice")}
                   </button>
                 ))}
               </div>
 
               {mode === "existing" ? (
                 <div className="mb-5 grid gap-2">
-                  <Label htmlFor="emp_device">Device</Label>
-                  <select
+                  <Label htmlFor="emp_device">{t("worker.device")}</Label>
+                  <AppSelect
                     id="emp_device"
                     value={deviceId}
                     disabled={free === null}
-                    onChange={(e) => setDeviceId(e.target.value)}
-                    className="h-9 rounded-md border border-input bg-transparent px-3 font-mono text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                  >
-                    <option value="">{free === null ? "Loading..." : "Choose an unassigned device"}</option>
-                    {(free ?? []).map((d) => (
-                      <option key={d.id} value={d.id}>
-                        {d.serial_number}
-                      </option>
-                    ))}
-                  </select>
+                    onValueChange={setDeviceId}
+                    className="font-mono"
+                    options={[
+                      { value: "", label: free === null ? t("common.loading") : t("emp.chooseDevice") },
+                      ...(free ?? []).map((d) => ({ value: d.id, label: d.serial_number })),
+                    ]}
+                  />
                 </div>
               ) : (
                 <FormField
                   id="emp_device_serial"
-                  label="Serial number"
-                  hint="As printed on the device. It is registered and given to this worker."
+                  label={t("device.serial")}
+                  hint={t("emp.serialHint")}
                   value={serial}
                   error={serialError}
                   className="font-mono"
@@ -241,23 +238,22 @@ export default function EmployeeDeviceDialog({ employee, onClose, onChanged }: P
 
               {!employee.consent_given_at && (
                 <p className="mb-5 rounded-md bg-warn-bg px-4 py-3 text-sm text-warn">
-                  {employee.full_name} has not signed the tracking consent form.
-                  Nothing the device sends is stored until they do.
+                  {t("emp.noConsent", { name: employee.full_name })}
                 </p>
               )}
 
               <DialogFooter className={current ? "sm:justify-between" : undefined}>
                 {current && (
                   <Button type="button" variant="outline" disabled={busy} onClick={takeBack}>
-                    Take back {current.serial_number}
+                    {t("emp.takeBackSerial", { serial: current.serial_number })}
                   </Button>
                 )}
                 <div className="flex gap-2">
                   <Button type="button" variant="outline" onClick={onClose}>
-                    Cancel
+                    {t("common.cancel")}
                   </Button>
                   <Button type="submit" disabled={busy || (mode === "existing" ? !deviceId : !serial.trim())}>
-                    {busy ? "Saving..." : mode === "new" ? "Register and assign" : current ? "Replace device" : "Assign device"}
+                    {busy ? t("common.savingDots") : mode === "new" ? t("emp.registerAssign") : current ? t("emp.replaceDevice") : t("emp.assignDevice")}
                   </Button>
                 </div>
               </DialogFooter>

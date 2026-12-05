@@ -1,5 +1,9 @@
 import { API_BASE } from "@/shared/lib/config";
 import { clearToken, getToken, saveToken, saveUser } from "./auth";
+import i18n, { t } from "@/i18n";
+
+const apiErrorText = (code?: string) =>
+  code && i18n.resolvedLanguage?.startsWith("ar") && i18n.exists(`apiErrors.${code}`) ? t(`apiErrors.${code}`) : "";
 
 const BASE = API_BASE;
 
@@ -88,7 +92,7 @@ export async function apiFetch<T>(
       if (!onPublicAuthPage()) {
         window.location.href = "/signin";
       }
-      throw new ApiError(401, "Your session has ended. Sign in again.", "UNAUTHENTICATED");
+      throw new ApiError(401, t("errors.session"), "UNAUTHENTICATED");
     }
   }
 
@@ -99,7 +103,7 @@ export async function apiFetch<T>(
   if (!res.ok) {
     throw new ApiError(
       res.status,
-      data?.error?.message || data?.message || "Something went wrong. Try again.",
+      apiErrorText(data?.error?.code) || data?.error?.message || data?.message || t("common.error"),
       data?.error?.code,
       data?.error?.fields,
     );
@@ -121,7 +125,7 @@ export async function apiRaw(
       if (!onPublicAuthPage()) {
         window.location.href = "/signin";
       }
-      throw new ApiError(401, "Your session has ended. Sign in again.", "UNAUTHENTICATED");
+      throw new ApiError(401, t("errors.session"), "UNAUTHENTICATED");
     }
     res = await send(path, options, fresh);
   }
@@ -131,6 +135,6 @@ export async function apiRaw(
 
 export async function apiBlob(path: string): Promise<Blob> {
   const res = await apiRaw(path);
-  if (!res.ok) throw new ApiError(res.status, "Could not download the file.");
+  if (!res.ok) throw new ApiError(res.status, t("errors.download"));
   return res.blob();
 }

@@ -10,5 +10,7 @@ router.get('/verify/:reference', validateParams(s.referenceParams), reportContro
 
 router.use(authenticate);
 router.get('/', requireRole('site_manager'), validateQuery(s.generateReportQuery), reportController.generate);
+router.get('/history', requireRole('site_manager'), validateQuery(s.reportHistoryQuery), reportController.history);
+router.get('/:reference/file', requireRole('site_manager'), validateParams(s.referenceParams), reportController.file);
 
 module.exports = router;

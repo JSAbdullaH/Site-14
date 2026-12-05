@@ -9,14 +9,16 @@ import ActivityLog from "./components/ActivityLog";
 import { acknowledgeAlert, listActivity, listAlerts } from "./api";
 import { ALERT_LABEL } from "./types";
 import type { Alert, AlertType } from "./types";
+import { t } from "@/i18n";
+import AppSelect from "@/shared/components/AppSelect";
 
 const REFRESH_MS = 10_000;
 
 const ACTIVITY_FILTERS = [
-  { value: "", label: "Everything" },
-  { value: "zone_exit,zone_enter", label: "Zones" },
-  { value: "site_enter,site_exit", label: "Arrivals and departures" },
-  { value: "device_offline,device_online", label: "Devices" },
+  { value: "", label: t("alerts.everything") },
+  { value: "zone_exit,zone_enter", label: t("search.zones") },
+  { value: "site_enter,site_exit", label: t("alerts.arrivals") },
+  { value: "device_offline,device_online", label: t("nav.devices") },
 ];
 
 export default function AlertsPage() {
@@ -66,8 +68,8 @@ export default function AlertsPage() {
 
   return (
     <AppShell
-      title="Alerts"
-      subtitle={openCount === null ? "Who is out of zone, offline or over their limits" : `${openCount} open alert${openCount === 1 ? "" : "s"}`}
+      title={t("nav.alerts")}
+      subtitle={openCount === null ? t("alerts.subtitle") : t("alerts.openCount", { count: openCount })}
     >
       {error && <p className="mb-5 rounded-md bg-danger-bg px-4 py-3 text-sm font-medium text-danger">{error}</p>}
 
@@ -81,44 +83,33 @@ export default function AlertsPage() {
       >
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <TabsList>
-            <TabsTrigger value="open">Open</TabsTrigger>
-            <TabsTrigger value="resolved">Resolved</TabsTrigger>
-            <TabsTrigger value="activity">Activity log</TabsTrigger>
+            <TabsTrigger value="open">{t("alerts.open")}</TabsTrigger>
+            <TabsTrigger value="resolved">{t("alerts.resolved")}</TabsTrigger>
+            <TabsTrigger value="activity">{t("alerts.activity")}</TabsTrigger>
           </TabsList>
 
           {tab === "activity" ? (
-            <select
-              aria-label="Show"
+            <AppSelect
+              aria-label={t("alerts.show")}
               value={activityType}
-              onChange={(e) => {
+              onValueChange={(v) => {
                 setActivity(null);
-                setActivityType(e.target.value);
+                setActivityType(v);
               }}
-              className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
-            >
-              {ACTIVITY_FILTERS.map((f) => (
-                <option key={f.label} value={f.value}>
-                  {f.label}
-                </option>
-              ))}
-            </select>
+              className="w-48"
+              options={ACTIVITY_FILTERS.map((f) => ({ value: f.value, label: f.label }))}
+            />
           ) : (
-            <select
-              aria-label="Alert type"
+            <AppSelect
+              aria-label={t("alerts.type")}
               value={type ?? ""}
-              onChange={(e) => {
+              onValueChange={(v) => {
                 setAlerts(null);
-                setType((e.target.value || undefined) as AlertType | undefined);
+                setType((v || undefined) as AlertType | undefined);
               }}
-              className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
-            >
-              <option value="">All alert types</option>
-              {(Object.keys(ALERT_LABEL) as AlertType[]).map((t) => (
-                <option key={t} value={t}>
-                  {ALERT_LABEL[t]}
-                </option>
-              ))}
-            </select>
+              className="w-48"
+              options={[{ value: "", label: t("alerts.allTypes") }, ...(Object.keys(ALERT_LABEL) as AlertType[]).map((a) => ({ value: a, label: ALERT_LABEL[a] }))]}
+            />
           )}
         </div>
 
@@ -128,8 +119,8 @@ export default function AlertsPage() {
               <Skeleton className="h-40 w-full" />
             ) : alerts.length === 0 ? (
               <EmptyState
-                title={value === "open" ? "All clear" : "No resolved alerts"}
-                description={value === "open" ? "Everyone on site is where they should be." : undefined}
+                title={value === "open" ? t("alerts.allClear") : t("alerts.noResolved")}
+                description={value === "open" ? t("alerts.allClearDesc") : undefined}
               />
             ) : (
               <AlertList alerts={alerts} now={now} busy={busy} onAcknowledge={acknowledge} />
@@ -141,7 +132,7 @@ export default function AlertsPage() {
           {activity === null ? (
             <Skeleton className="h-40 w-full" />
           ) : activity.length === 0 ? (
-            <EmptyState title="No activity yet" description="Arrivals, departures and zone changes appear here as devices report them." />
+            <EmptyState title={t("alerts.noActivity")} description={t("alerts.activityHint")} />
           ) : (
             <ActivityLog events={activity} />
           )}

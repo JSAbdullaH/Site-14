@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { clockLabel, deviceDetails, displayName, inTransit } from "../types";
 import type { Device } from "../types";
+import { t } from "@/i18n";
 
 type Props = {
   devices: Device[];
@@ -57,11 +58,11 @@ export default function DeviceTable({
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Device</TableHead>
-            <TableHead>Carried by</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead>Battery</TableHead>
-            <TableHead>Last seen</TableHead>
+            <TableHead>{t("worker.device")}</TableHead>
+            <TableHead>{t("devices.carriedBy")}</TableHead>
+            <TableHead>{t("common.status")}</TableHead>
+            <TableHead>{t("worker.battery")}</TableHead>
+            <TableHead>{t("devices.lastSeen")}</TableHead>
             {canEdit && <TableHead className="w-12" />}
           </TableRow>
         </TableHeader>
@@ -98,7 +99,7 @@ export default function DeviceTable({
                   {d.employee ? (
                     <div>
                       <p className="font-medium">{d.employee.full_name}</p>
-                      <p className="text-xs text-muted-foreground">{d.employee.site?.name ?? "No site"}</p>
+                      <p className="text-xs text-muted-foreground">{d.employee.site?.name ?? t("devices.noSite")}</p>
                     </div>
                   ) : canEdit && d.is_active ? (
                     <button
@@ -106,10 +107,10 @@ export default function DeviceTable({
                       onClick={() => onAssign(d)}
                       className="text-sm font-medium text-signal hover:underline"
                     >
-                      Assign
+                      {t("emp.assign")}
                     </button>
                   ) : (
-                    <span className="text-muted-foreground">Unassigned</span>
+                    <span className="text-muted-foreground">{t("emp.unassigned")}</span>
                   )}
                 </TableCell>
 
@@ -117,7 +118,7 @@ export default function DeviceTable({
                   {transit ? (
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-info-bg px-2.5 py-1 text-xs font-medium text-info">
                       <Truck className="size-3.5" />
-                      {d.order?.status === "shipped" ? "On its way" : "Preparing"}
+                      {d.order?.status === "shipped" ? t("devices.onWay") : t("devices.preparing")}
                     </span>
                   ) : (
                     <StatusBadge tone={health.tone}>{health.label}</StatusBadge>
@@ -133,9 +134,9 @@ export default function DeviceTable({
                   {drift && (
                     <span
                       className="block text-xs font-medium text-warn"
-                      title="Difference between the device clock and the server clock on its last call."
+                      title={t("devices.clockDiff")}
                     >
-                      Clock {drift}
+                      {t("devices.clock")} {drift}
                     </span>
                   )}
                 </TableCell>
@@ -144,7 +145,7 @@ export default function DeviceTable({
                   <TableCell>
                     <DropdownMenu>
                       <DropdownMenuTrigger
-                        aria-label={`Actions for ${displayName(d)}`}
+                        aria-label={t("common.actionsFor", { name: displayName(d) })}
                         className="inline-flex size-8 items-center justify-center rounded-md hover:bg-secondary"
                       >
                         <MoreHorizontal className="size-4" />
@@ -153,25 +154,25 @@ export default function DeviceTable({
                       <DropdownMenuContent align="end">
                         {d.is_active && (
                           <DropdownMenuItem onClick={() => onAssign(d)}>
-                            {d.employee ? "Give to another employee" : "Assign to employee"}
+                            {d.employee ? t("devices.giveOther") : t("devices.assignTo")}
                           </DropdownMenuItem>
                         )}
-                        {d.employee && <DropdownMenuItem onClick={() => onUnassign(d)}>Take back</DropdownMenuItem>}
-                        <DropdownMenuItem onClick={() => onRename(d)}>Rename</DropdownMenuItem>
+                        {d.employee && <DropdownMenuItem onClick={() => onUnassign(d)}>{t("devices.takeBack")}</DropdownMenuItem>}
+                        <DropdownMenuItem onClick={() => onRename(d)}>{t("devices.rename")}</DropdownMenuItem>
                         {d.source !== "paired" && !transit && (
-                          <DropdownMenuItem onClick={() => onNewKey(d)}>New device key</DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => onNewKey(d)}>{t("devices.newKey")}</DropdownMenuItem>
                         )}
                         <DropdownMenuSeparator />
                         <DropdownMenuItem
                           variant={d.is_active ? "destructive" : "default"}
                           onClick={() => onToggleActive(d)}
                         >
-                          {d.is_active ? "Deactivate" : "Reactivate"}
+                          {d.is_active ? t("common.deactivate") : t("common.reactivate")}
                         </DropdownMenuItem>
                         {/* Purchased devices stay in the inventory. */}
                         {d.source !== "marketplace" && (
                           <DropdownMenuItem variant="destructive" onClick={() => onRemove(d)}>
-                            Remove device
+                            {t("devices.remove")}
                           </DropdownMenuItem>
                         )}
                       </DropdownMenuContent>

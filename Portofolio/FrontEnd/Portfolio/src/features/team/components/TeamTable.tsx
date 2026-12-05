@@ -16,10 +16,11 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { t } from "@/i18n";
 
 const ROLE_LABEL = {
-  company_admin: "Company admin",
-  site_manager: "Site manager",
+  company_admin: t("roles.company_admin"),
+  site_manager: t("roles.site_manager"),
 } as const;
 
 const STATE_TONE = {
@@ -29,9 +30,9 @@ const STATE_TONE = {
 } as const;
 
 const STATE_LABEL = {
-  active: "Active",
-  pending: "Pending invitation",
-  deactivated: "Deactivated",
+  active: t("common.active"),
+  pending: t("team.pending"),
+  deactivated: t("device.health.inactive"),
 } as const;
 
 type Props = {
@@ -52,10 +53,10 @@ export default function TeamTable({
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Name</TableHead>
-            <TableHead>Email</TableHead>
-            <TableHead>Role</TableHead>
-            <TableHead>Status</TableHead>
+            <TableHead>{t("common.name")}</TableHead>
+            <TableHead>{t("common.email")}</TableHead>
+            <TableHead>{t("common.role")}</TableHead>
+            <TableHead>{t("common.status")}</TableHead>
             <TableHead className="w-12" />
           </TableRow>
         </TableHeader>
@@ -93,7 +94,7 @@ export default function TeamTable({
                     <DropdownMenuContent align="end">
                       {state === "pending" && (
                         <DropdownMenuItem onClick={() => onResend(user)}>
-                          Resend invitation
+                          {t("team.resend")}
                         </DropdownMenuItem>
                       )}
 
@@ -101,7 +102,7 @@ export default function TeamTable({
                         className="text-destructive"
                         onClick={() => onDeactivate(user)}
                       >
-                        Deactivate
+                        {t("common.deactivate")}
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>

@@ -5,6 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { assignEmployeesToSite, listEmployees, updateEmployee } from "@/features/employees/api";
 import type { Employee, ListEmployeesResponse } from "@/features/employees/types";
+import { t } from "@/i18n";
 
 type Props = {
   siteId: string;
@@ -71,10 +72,10 @@ export default function SiteEmployees({ siteId, siteActive, onChange }: Props) {
       const updated = await updateEmployee(employee.id, { site_id: toSite });
       setNotice(
         toSite
-          ? `${employee.full_name} is now assigned to this site${
-              employee.site_name ? ` (moved from ${employee.site_name})` : ""
-            }.`
-          : `${employee.full_name} is no longer assigned to this site.`,
+          ? employee.site_name
+            ? t("sites.nowAssignedMoved", { name: employee.full_name, site: employee.site_name })
+            : t("sites.nowAssigned", { name: employee.full_name })
+          : t("sites.noLongerAssigned", { name: employee.full_name }),
       );
       setResults((list) => list && list.map((e) => (e.id === updated.id ? updated : e)));
       await loadAssigned();
@@ -112,7 +113,7 @@ export default function SiteEmployees({ siteId, siteActive, onChange }: Props) {
     setAssigning(true);
     try {
       const { moved } = await assignEmployeesToSite([...selected], siteId);
-      setNotice(`${moved} employee${moved === 1 ? "" : "s"} assigned to this site.`);
+      setNotice(t("sites.assignedHere", { count: moved }));
       setSelected(new Set());
       setResults(null);
       setSearch("");
@@ -130,9 +131,9 @@ export default function SiteEmployees({ siteId, siteActive, onChange }: Props) {
 
   return (
     <section className="rounded-xl border bg-card p-8">
-      <h2 className="mb-1 text-xl font-semibold">Assigned employees</h2>
+      <h2 className="mb-1 text-xl font-semibold">{t("sites.assignedEmp")}</h2>
       <p className="mb-6 text-sm text-muted-foreground">
-        Their hours are recorded against this site. An employee belongs to one site at a time.
+        {t("sites.assignedDesc")}
       </p>
 
       {error && (
@@ -148,17 +149,17 @@ export default function SiteEmployees({ siteId, siteActive, onChange }: Props) {
 
       {siteActive ? (
         <div className="mb-6 grid gap-2">
-          <Label htmlFor="emp-search">Add an employee</Label>
+          <Label htmlFor="emp-search">{t("sites.addEmp")}</Label>
           <Input
             id="emp-search"
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by name or employee number"
+            placeholder={t("sites.searchEmp")}
           />
           <div className="flex flex-wrap items-center gap-2">
             <Button variant="outline" size="sm" onClick={showUnassigned}>
-              Show unassigned
+              {t("sites.showUnassigned")}
             </Button>
             {candidates.length > 0 && (
               <Button
@@ -168,12 +169,12 @@ export default function SiteEmployees({ siteId, siteActive, onChange }: Props) {
                   setSelected(allPicked ? new Set() : new Set(candidates.map((e) => e.id)))
                 }
               >
-                {allPicked ? "Clear selection" : "Select all"}
+                {allPicked ? t("common.clearSelection") : t("common.selectAll")}
               </Button>
             )}
             {selected.size > 0 && (
-              <Button size="sm" className="ml-auto" onClick={assignSelected} disabled={assigning}>
-                {assigning ? "Assigning…" : `Assign selected (${selected.size})`}
+              <Button size="sm" className="ms-auto" onClick={assignSelected} disabled={assigning}>
+                {assigning ? t("emp.assigning") : t("sites.assignSelected", { n: selected.size })}
               </Button>
             )}
           </div>
@@ -182,8 +183,8 @@ export default function SiteEmployees({ siteId, siteActive, onChange }: Props) {
               {candidates.length === 0 ? (
                 <li className="px-4 py-3 text-sm text-muted-foreground">
                   {search.trim()
-                    ? `No other active employee matches “${search.trim()}”.`
-                    : "Everyone active is already assigned to a site."}
+                    ? t("sites.noMatch", { q: search.trim() })
+                    : t("sites.allAssigned")}
                 </li>
               ) : (
                 candidates.map((e) => (
@@ -202,7 +203,7 @@ export default function SiteEmployees({ siteId, siteActive, onChange }: Props) {
                       </span>
                     </span>
                     <Button size="sm" variant="outline" onClick={() => move(e, siteId)} disabled={busyId !== null || assigning}>
-                      {e.site_id ? "Move here" : "Assign"}
+                      {e.site_id ? t("sites.moveHere") : t("emp.assign")}
                     </Button>
                   </li>
                 ))
@@ -212,14 +213,14 @@ export default function SiteEmployees({ siteId, siteActive, onChange }: Props) {
         </div>
       ) : (
         <p className="mb-6 text-sm text-muted-foreground">
-          Reactivate the site to assign employees to it.
+          {t("sites.reactivateToAssign")}
         </p>
       )}
 
       {assigned === null ? (
         <Skeleton className="h-24 w-full" />
       ) : assigned.data.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Nobody is assigned to this site yet.</p>
+        <p className="text-sm text-muted-foreground">{t("sites.nobody")}</p>
       ) : (
         <>
           <ul className="divide-y">
@@ -237,14 +238,14 @@ export default function SiteEmployees({ siteId, siteActive, onChange }: Props) {
                   onClick={() => move(e, null)}
                   disabled={busyId !== null}
                 >
-                  Remove
+                  {t("common.remove")}
                 </Button>
               </li>
             ))}
           </ul>
           {assigned.total > assigned.data.length && (
             <p className="mt-3 text-sm text-muted-foreground">
-              Showing {assigned.data.length} of {assigned.total}.
+              {t("common.showingOf", { n: assigned.data.length, total: assigned.total })}
             </p>
           )}
         </>

@@ -12,6 +12,7 @@ import AdminShell from "./components/AdminShell";
 import ProductDialog from "./components/ProductDialog";
 import { listAdminProducts, updateProduct } from "./api";
 import type { AdminProduct } from "./types";
+import { t } from "@/i18n";
 
 export default function ProductsPage() {
   const [products, setProducts] = useState<AdminProduct[] | null>(null);
@@ -42,12 +43,12 @@ export default function ProductsPage() {
 
   return (
     <AdminShell
-      title="Products"
-      subtitle="The devices companies can buy"
+      title={t("admin.products")}
+      subtitle={t("admin.productsDesc")}
       actions={
         <Button onClick={() => setCreating(true)}>
           <Plus />
-          New product
+          {t("admin.newProduct")}
         </Button>
       }
     >
@@ -56,17 +57,17 @@ export default function ProductsPage() {
       {products === null ? (
         <Skeleton className="h-48 w-full" />
       ) : products.length === 0 ? (
-        <EmptyState title="No products yet" description="Add the devices you sell. Companies see them in their marketplace." />
+        <EmptyState title={t("admin.noProducts")} description={t("admin.noProductsHint")} />
       ) : (
         <div className="overflow-x-auto rounded-lg border">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Product</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead>Price</TableHead>
-                <TableHead>Stock</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead>{t("admin.product")}</TableHead>
+                <TableHead>{t("reports.type")}</TableHead>
+                <TableHead>{t("admin.price")}</TableHead>
+                <TableHead>{t("admin.stock")}</TableHead>
+                <TableHead>{t("common.status")}</TableHead>
                 <TableHead className="w-40" />
               </TableRow>
             </TableHeader>
@@ -88,14 +89,14 @@ export default function ProductsPage() {
                   <TableCell className="tabular-nums">{formatSar(p.price_halalas)}</TableCell>
                   <TableCell className={`tabular-nums ${p.stock === 0 ? "text-danger" : p.stock <= 5 ? "text-warn" : ""}`}>{p.stock}</TableCell>
                   <TableCell>
-                    <StatusBadge tone={p.is_active ? "ok" : "neutral"}>{p.is_active ? "Listed" : "Hidden"}</StatusBadge>
+                    <StatusBadge tone={p.is_active ? "ok" : "neutral"}>{p.is_active ? t("admin.listed") : t("admin.hidden")}</StatusBadge>
                   </TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className="text-end">
                     <Button size="sm" variant="ghost" onClick={() => setEditing(p)}>
-                      Edit
+                      {t("common.edit")}
                     </Button>
                     <Button size="sm" variant="ghost" onClick={() => toggle(p)}>
-                      {p.is_active ? "Hide" : "List"}
+                      {p.is_active ? t("admin.hide") : t("admin.list")}
                     </Button>
                   </TableCell>
                 </TableRow>

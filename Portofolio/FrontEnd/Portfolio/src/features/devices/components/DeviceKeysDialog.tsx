@@ -11,6 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { keysCsv } from "../types";
 import type { DeviceWithKey } from "../types";
+import { t } from "@/i18n";
 
 type Props = {
   devices: DeviceWithKey[];
@@ -53,20 +54,19 @@ export default function DeviceKeysDialog({ devices, onClose }: Props) {
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>
-            {devices.length === 1 ? "Device key" : `Keys for ${devices.length} devices`}
+            {devices.length === 1 ? t("devices.deviceKey") : t("devices.keysFor", { n: devices.length })}
           </DialogTitle>
           <DialogDescription>
-            Load each key onto its device. This is the only time the keys are
-            shown: download them now and keep the file somewhere safe.
+            {t("devices.keysDesc")}
           </DialogDescription>
         </DialogHeader>
 
         <div className="max-h-80 overflow-auto rounded-md border">
           <table className="w-full text-sm">
-            <thead className="sticky top-0 bg-secondary text-left">
+            <thead className="sticky top-0 bg-secondary text-start">
               <tr>
-                <th className="px-3 py-2 font-medium">Serial</th>
-                <th className="px-3 py-2 font-medium">Key</th>
+                <th className="px-3 py-2 font-medium">{t("devices.serialShort")}</th>
+                <th className="px-3 py-2 font-medium">{t("devices.key")}</th>
               </tr>
             </thead>
             <tbody>
@@ -84,15 +84,15 @@ export default function DeviceKeysDialog({ devices, onClose }: Props) {
           <div className="flex gap-2">
             <Button type="button" variant="outline" onClick={download}>
               <Download />
-              Download CSV
+              {t("devices.downloadCsv")}
             </Button>
             <Button type="button" variant="outline" onClick={copy}>
               <Copy />
-              {copied ? "Copied" : "Copy"}
+              {copied ? t("common.copied") : t("common.copy")}
             </Button>
           </div>
           <Button type="button" onClick={onClose}>
-            Done
+            {t("common.done")}
           </Button>
         </DialogFooter>
       </DialogContent>

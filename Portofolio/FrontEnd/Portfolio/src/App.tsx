@@ -1,4 +1,6 @@
-import { Routes, Route, Navigate } from "react-router-dom";
+import { useEffect } from "react";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { syncLanguage } from "@/i18n";
 import ProtectedRoute from "@/shared/components/ProtectedRoute";
 import Landing from "@/features/landing/Landing";
 import Signin from "@/features/auth/Signin";
@@ -30,6 +32,9 @@ import PlatformSitesPage from "@/features/admin/SitesPage";
 import PlatformUsersPage from "@/features/admin/UsersPage";
 
 export default function App() {
+  const { pathname } = useLocation();
+  useEffect(() => syncLanguage(pathname), [pathname]);
+
   return (
     <Routes>
       <Route path="/" element={<Landing />} />

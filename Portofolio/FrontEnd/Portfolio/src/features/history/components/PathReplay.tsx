@@ -7,6 +7,7 @@ import { toPath } from "@/features/map/api";
 import type { MovementHistory } from "../types";
 import { clock, formatMinutes } from "../format";
 import { MAP_STYLES, SATELLITE, dashed, fitPoints, hoverTip, htmlOverlay, useGoogleMaps, type HtmlOverlay } from "@/shared/lib/googleMaps";
+import { t } from "@/i18n";
 
 type Props = { history: MovementHistory };
 
@@ -163,8 +164,8 @@ export default function PathReplay({ history }: Props) {
   if (steps.length === 0) {
     return (
       <EmptyState
-        title="Nothing to replay"
-        description="The device sent no positions for this worker on the chosen day."
+        title={t("history.nothingReplay")}
+        description={t("history.noPositions")}
       />
     );
   }
@@ -179,7 +180,7 @@ export default function PathReplay({ history }: Props) {
         <MapTypeToggle map={map} />
         {(error || !api) && (
           <p className="absolute inset-0 flex items-center justify-center p-6 text-center text-sm text-muted-foreground">
-            {error ?? "Loading map…"}
+            {error ?? t("map.loading")}
           </p>
         )}
       </div>
@@ -195,7 +196,7 @@ export default function PathReplay({ history }: Props) {
             }}
           >
             {playing ? <Pause /> : atEnd ? <RotateCcw /> : <Play />}
-            {playing ? "Pause" : atEnd ? "Replay" : "Play"}
+            {playing ? t("common.pause") : atEnd ? t("history.replay") : t("common.play")}
           </Button>
           <div className="flex gap-1">
             {/* 1x 4x 10x -> setSpeed() */}
@@ -210,10 +211,10 @@ export default function PathReplay({ history }: Props) {
               </Button>
             ))}
           </div>
-          <div className="ml-auto text-right text-sm">
+          <div className="ms-auto text-end text-sm">
             <span className="text-lg font-semibold tabular-nums">{clock(step.at)}</span>
-            <span className="ml-2 text-muted-foreground">
-              {step.zone ?? `${step.site}, outside any zone`}
+            <span className="ms-2 text-muted-foreground">
+              {step.zone ?? t("history.outsideZone", { site: step.site })}
             </span>
           </div>
         </div>
@@ -228,21 +229,20 @@ export default function PathReplay({ history }: Props) {
             setPlaying(false);
             setIndex(Number(e.target.value));
           }}
-          aria-label="Replay position"
+          aria-label={t("history.replayPos")}
           className="mt-4 w-full accent-[#DB4406]"
         />
         <div className="mt-1 flex justify-between text-xs tabular-nums text-muted-foreground">
           <span>{clock(steps[0].at)}</span>
           <span>
-            Position {index + 1} of {steps.length}
+            {t("history.positionOf", { n: index + 1, total: steps.length })}
           </span>
           <span>{clock(steps[steps.length - 1].at)}</span>
         </div>
 
         {step.gapAfter !== null && (
           <p className="mt-3 rounded-md bg-warn-bg px-3 py-2 text-sm font-medium text-warn">
-            After this point the device stopped reporting for {formatMinutes(step.gapAfter)}. The dashed line is a
-            jump, not a route.
+            {t("history.gapNote", { d: formatMinutes(step.gapAfter) })}
           </p>
         )}
       </div>

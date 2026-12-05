@@ -8,6 +8,7 @@ import TeamTable from "./TeamTable";
 import InviteDialog from "./InviteDialog";
 import { listUsers, resendInvitation, deactivateUser } from "../api";
 import type { User } from "../types";
+import { t } from "@/i18n";
 
 export default function ManagersTab() {
   const [users, setUsers] = useState<User[]>([]);
@@ -63,7 +64,7 @@ export default function ManagersTab() {
   return (
     <>
       <p className="mb-4 text-sm text-muted-foreground">
-        Managers sign in to SITE14 and run sites. They are invited by email.
+        {t("team.managersDesc")}
       </p>
 
       {error && (
@@ -74,14 +75,14 @@ export default function ManagersTab() {
 
       <div className="mb-4 flex items-center justify-between gap-4">
         <Input
-          placeholder="Search by name or email"
+          placeholder={t("team.search")}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           className="max-w-sm"
         />
         <Button onClick={() => setInviteOpen(true)}>
           <Plus />
-          Invite manager
+          {t("team.invite")}
         </Button>
       </div>
 
@@ -92,15 +93,15 @@ export default function ManagersTab() {
         </div>
       ) : filtered.length === 0 ? (
         <EmptyState
-          title={query ? "No matching managers" : "No managers yet"}
+          title={query ? t("team.noMatch") : t("team.none")}
           description={
             query
-              ? "Try a different name or email."
-              : "Invite a manager so they can sign in and run a site."
+              ? t("team.tryOther")
+              : t("team.noneHint")
           }
           action={
             !query ? (
-              <Button onClick={() => setInviteOpen(true)}>Invite manager</Button>
+              <Button onClick={() => setInviteOpen(true)}>{t("team.invite")}</Button>
             ) : undefined
           }
         />

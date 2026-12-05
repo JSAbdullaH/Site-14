@@ -16,6 +16,8 @@ import { useFormValidation } from "@/shared/lib/useFormValidation";
 import { addCorrection } from "../api";
 import { FIELD_LABELS, formatMinutes, longDate } from "../format";
 import type { CorrectableField, DailyRecord } from "../types";
+import { t } from "@/i18n";
+import AppSelect from "@/shared/components/AppSelect";
 
 type Props = {
   record: DailyRecord;
@@ -98,10 +100,9 @@ export default function CorrectionForm({ record, open, onOpenChange, onSaved }: 
     <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Correct the record</DialogTitle>
+          <DialogTitle>{t("history.correctTitle")}</DialogTitle>
           <DialogDescription>
-            {record.employee.full_name}, {longDate(record.date)}. The recorded value stays visible next to
-            your correction.
+            {t("history.correctDesc", { name: record.employee.full_name, date: longDate(record.date) })}
           </DialogDescription>
         </DialogHeader>
 
@@ -111,32 +112,26 @@ export default function CorrectionForm({ record, open, onOpenChange, onSaved }: 
           )}
 
           <div className="mb-5 grid gap-2">
-            <Label htmlFor="correction_field">What to correct</Label>
+            <Label htmlFor="correction_field">{t("history.whatCorrect")}</Label>
             {/* What to correct -> setField() */}
-            <select
+            <AppSelect
               id="correction_field"
               value={field}
-              onChange={(e) => {
-                setField(e.target.value as CorrectableField);
+              onValueChange={(v) => {
+                setField(v as CorrectableField);
                 setServerErrors({});
                 form.reset();
               }}
-              className={inputClass}
-            >
-              {(["worked_minutes", "first_seen", "last_seen"] as const).map((f) => (
-                <option key={f} value={f}>
-                  {FIELD_LABELS[f]}
-                </option>
-              ))}
-            </select>
+              options={(["worked_minutes", "first_seen", "last_seen"] as const).map((f) => ({ value: f, label: FIELD_LABELS[f] }))}
+            />
             <p className="text-sm text-muted-foreground">
-              Recorded now: <span className="font-medium text-foreground">{shown(current.value)}</span>
-              {current.corrected && <> (originally {shown(current.original)})</>}
+              {t("history.recordedNow")} <span className="font-medium text-foreground">{shown(current.value)}</span>
+              {current.corrected && <> {t("history.originally", { v: shown(current.original) })}</>}
             </p>
           </div>
 
           <div className="mb-5 grid gap-2">
-            <Label htmlFor={field === "worked_minutes" ? "correction_hours" : "correction_clock"}>Correct value</Label>
+            <Label htmlFor={field === "worked_minutes" ? "correction_hours" : "correction_clock"}>{t("history.correctValue")}</Label>
             {field === "worked_minutes" ? (
               <div className="flex items-center gap-2">
                 <input
@@ -162,7 +157,7 @@ export default function CorrectionForm({ record, open, onOpenChange, onSaved }: 
                   onChange={(e) => setMinutes(e.target.value)}
                   className={`${inputClass} w-20`}
                 />
-                <span className="text-sm text-muted-foreground">min</span>
+                <span className="text-sm text-muted-foreground">{t("time.minUnit")}</span>
               </div>
             ) : (
               <input
@@ -178,7 +173,7 @@ export default function CorrectionForm({ record, open, onOpenChange, onSaved }: 
           </div>
 
           <div className="mb-5 grid gap-2">
-            <Label htmlFor="correction_reason">Reason</Label>
+            <Label htmlFor="correction_reason">{t("history.reason")}</Label>
             <textarea
               id="correction_reason"
               rows={3}
@@ -189,7 +184,7 @@ export default function CorrectionForm({ record, open, onOpenChange, onSaved }: 
                 form.handleChange({ ...values, reason: e.target.value });
               }}
               onBlur={() => form.handleBlur("reason", values)}
-              placeholder="For example: device left in the site office, supervisor confirmed exit at 15:10"
+              placeholder={t("history.reasonPh")}
               className={`${inputClass} h-auto py-2`}
             />
             {(form.errors.reason ?? serverErrors.reason) && (
@@ -200,11 +195,11 @@ export default function CorrectionForm({ record, open, onOpenChange, onSaved }: 
           <DialogFooter>
             {/* Cancel -> close() */}
             <Button type="button" variant="outline" onClick={close}>
-              Cancel
+              {t("common.cancel")}
             </Button>
             {/* Save correction -> submit() */}
             <Button type="submit" disabled={busy}>
-              {busy ? "Saving..." : "Save correction"}
+              {busy ? t("common.savingDots") : t("history.saveCorrection")}
             </Button>
           </DialogFooter>
         </form>

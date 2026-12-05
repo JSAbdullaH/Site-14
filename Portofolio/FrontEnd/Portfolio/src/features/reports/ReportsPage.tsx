@@ -7,8 +7,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ApiError } from "@/shared/lib/api";
 import { listSites } from "@/features/sites/api";
-import { generateReport, verifyReport } from "./api";
-import type { GeneratedReport, ReportType, ReportVerification } from "./types";
+import { downloadIssuedReport, generateReport, listIssuedReports, verifyReport } from "./api";
+import type { IssuedReport, ReportType, ReportVerification } from "./types";
+import { t, dateLocale } from "@/i18n";
+import AppSelect from "@/shared/components/AppSelect";
 
 type SiteOption = { id: string; name: string };
 
@@ -26,20 +28,20 @@ const daysBetween = (from: string, to: string) =>
   Math.round((Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 86_400_000) + 1;
 
 const niceDate = (iso: string) =>
-  new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  new Date(`${iso}T12:00:00Z`).toLocaleDateString(dateLocale(), { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
-const periodLabel = (from: string, to: string) => (from === to ? niceDate(from) : `${niceDate(from)} to ${niceDate(to)}`);
+const periodLabel = (from: string, to: string) => (from === to ? niceDate(from) : t("reports.range", { from: niceDate(from), to: niceDate(to) }));
 
 type Preset = { id: string; label: string; range: () => { from: string; to: string } };
 
 const PRESETS: Preset[] = [
-  { id: "today", label: "Today", range: () => ({ from: riyadhToday(), to: riyadhToday() }) },
-  { id: "yesterday", label: "Yesterday", range: () => ({ from: shiftDays(riyadhToday(), -1), to: shiftDays(riyadhToday(), -1) }) },
-  { id: "7d", label: "Last 7 days", range: () => ({ from: shiftDays(riyadhToday(), -6), to: riyadhToday() }) },
-  { id: "month", label: "This month", range: () => ({ from: `${riyadhToday().slice(0, 7)}-01`, to: riyadhToday() }) },
+  { id: "today", label: t("common.today"), range: () => ({ from: riyadhToday(), to: riyadhToday() }) },
+  { id: "yesterday", label: t("reports.yesterday"), range: () => ({ from: shiftDays(riyadhToday(), -1), to: shiftDays(riyadhToday(), -1) }) },
+  { id: "7d", label: t("reports.last7"), range: () => ({ from: shiftDays(riyadhToday(), -6), to: riyadhToday() }) },
+  { id: "month", label: t("reports.thisMonth"), range: () => ({ from: `${riyadhToday().slice(0, 7)}-01`, to: riyadhToday() }) },
   {
     id: "last-month",
-    label: "Last month",
+    label: t("reports.lastMonth"),
     range: () => {
       const firstOfThis = `${riyadhToday().slice(0, 7)}-01`;
       const lastOfPrev = shiftDays(firstOfThis, -1);
@@ -72,7 +74,21 @@ export default function ReportsPage() {
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [issued, setIssued] = useState<(GeneratedReport & { site: string; from: string; to: string })[]>([]);
+  const [issued, setIssued] = useState<IssuedReport[]>([]);
+  const [issuedError, setIssuedError] = useState("");
+  const [fresh, setFresh] = useState<Record<string, Blob>>({});
+
+  const loadIssued = () =>
+    listIssuedReports()
+      .then((list) => {
+        setIssued(list);
+        setIssuedError("");
+      })
+      .catch((err) => setIssuedError(err instanceof ApiError ? err.message : t("reports.historyError")));
+
+  useEffect(() => {
+    loadIssued();
+  }, []);
 
   useEffect(() => {
     listSites(true)
@@ -80,7 +96,7 @@ export default function ReportsPage() {
         setSites(res.data.map((s) => ({ id: s.id, name: s.name })));
         if (res.data.length) setSiteId(res.data[0].id);
       })
-      .catch((err) => setSitesError(err instanceof ApiError ? err.message : "Could not load sites."));
+      .catch((err) => setSitesError(err instanceof ApiError ? err.message : t("reports.loadSitesError")));
   }, []);
 
   const rangeInvalid = from > to;
@@ -99,16 +115,30 @@ export default function ReportsPage() {
     setError("");
     try {
       const report = await generateReport({ siteId, reportType, from, to });
-      setIssued((list) => [{ ...report, site: siteName, from, to }, ...list]);
+      setFresh((map) => ({ ...map, [report.reference]: report.blob }));
+      setIssued((list) => [
+        {
+          reference_number: report.reference,
+          report_type: reportType,
+          period_start: from,
+          period_end: to,
+          file_size_bytes: report.blob.size,
+          issued_at: new Date().toISOString(),
+          issued_by: "",
+          site: { id: siteId, name: siteName },
+        },
+        ...list.filter((r) => r.reference_number !== report.reference),
+      ]);
+      loadIssued();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not generate the report.");
+      setError(err instanceof ApiError ? err.message : t("reports.generateError"));
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <AppShell title="Reports" subtitle="Issue an attendance register and verify one">
+    <AppShell title={t("nav.reports")} subtitle={t("reports.subtitle")}>
       {sitesError && (
         <p className="mb-5 rounded-md bg-warn-bg px-4 py-3 text-sm font-medium text-warn">{sitesError}</p>
       )}
@@ -121,35 +151,28 @@ export default function ReportsPage() {
                 <FileText className="size-5" />
               </span>
               <div>
-                <h2 className="text-base font-semibold">Attendance register</h2>
+                <h2 className="text-base font-semibold">{t("reports.register")}</h2>
                 <p className="mt-0.5 text-sm text-muted-foreground">
-                  Every hour comes from recorded device sessions. Each PDF carries a reference number and a fingerprint, so a
-                  client can confirm the copy they hold is the one you issued.
+                  {t("reports.registerDesc")}
                 </p>
               </div>
             </div>
 
             <div className="grid gap-5">
               <div className="grid gap-2">
-                <Label htmlFor="rep_site">Site</Label>
-                <select
+                <Label htmlFor="rep_site">{t("map.site")}</Label>
+                <AppSelect
                   id="rep_site"
                   value={siteId}
-                  onChange={(e) => setSiteId(e.target.value)}
-                  className="h-10 rounded-md border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                >
-                  {sites.length === 0 && <option value="">No active sites</option>}
-                  {sites.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name}
-                    </option>
-                  ))}
-                </select>
+                  onValueChange={setSiteId}
+                  className="h-10"
+                  options={sites.length === 0 ? [{ value: "", label: t("tasks.noSites") }] : sites.map((s) => ({ value: s.id, label: s.name }))}
+                />
               </div>
 
               <div className="grid gap-2">
-                <Label>Period</Label>
-                <div className="flex flex-wrap gap-1.5" role="group" aria-label="Quick periods">
+                <Label>{t("reports.period")}</Label>
+                <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("reports.quick")}>
                   {PRESETS.map((p) => {
                     const on = preset?.id === p.id;
                     return (
@@ -174,25 +197,25 @@ export default function ReportsPage() {
                 <div className="mt-1 grid gap-3 sm:grid-cols-2">
                   <div className="grid gap-1.5">
                     <Label htmlFor="rep_from" className="text-xs text-muted-foreground">
-                      From
+                      {t("reports.from")}
                     </Label>
                     <Input id="rep_from" type="date" value={from} max={today} onChange={(e) => e.target.value && setFrom(e.target.value)} aria-invalid={rangeInvalid} />
                   </div>
                   <div className="grid gap-1.5">
                     <Label htmlFor="rep_to" className="text-xs text-muted-foreground">
-                      To
+                      {t("reports.to")}
                     </Label>
                     <Input id="rep_to" type="date" value={to} max={today} onChange={(e) => e.target.value && setTo(e.target.value)} aria-invalid={rangeInvalid || future} />
                   </div>
                 </div>
                 {rangeInvalid ? (
-                  <p className="text-sm font-medium text-destructive">The start date is after the end date.</p>
+                  <p className="text-sm font-medium text-destructive">{t("reports.startAfterEnd")}</p>
                 ) : future ? (
-                  <p className="text-sm font-medium text-destructive">A register cannot cover days that have not happened yet.</p>
+                  <p className="text-sm font-medium text-destructive">{t("reports.future")}</p>
                 ) : (
                   <p className="text-sm text-muted-foreground">
-                    <span className="font-medium capitalize text-foreground">{reportType}</span> register · {days} day{days === 1 ? "" : "s"}
-                    {to === today && " · today is still in progress, so its hours are provisional"}
+                    <span className="font-medium capitalize text-foreground">{reportType}</span> {t("reports.registerDays", { count: days })}
+                    {to === today && ` · ${t("reports.todayProvisional")}`}
                   </p>
                 )}
               </div>
@@ -205,7 +228,7 @@ export default function ReportsPage() {
             <div className="mt-6 flex flex-wrap items-center gap-3 border-t pt-5">
               <Button size="lg" onClick={handleGenerate} disabled={!canGenerate}>
                 {busy ? <Loader2 className="animate-spin" /> : <FileText />}
-                {busy ? "Generating…" : "Generate report"}
+                {busy ? t("reports.generating") : t("reports.generate")}
               </Button>
               {siteName && !rangeInvalid && !future && (
                 <span className="text-sm text-muted-foreground">
@@ -215,12 +238,14 @@ export default function ReportsPage() {
             </div>
           </section>
 
+          {issuedError && <p className="rounded-md bg-warn-bg px-4 py-3 text-sm font-medium text-warn">{issuedError}</p>}
+
           {issued.length > 0 && (
             <section className="rounded-xl border bg-background">
-              <h2 className="border-b px-5 py-3 text-sm font-semibold">Issued now</h2>
+              <h2 className="border-b px-5 py-3 text-sm font-semibold">{t("reports.issuedList")}</h2>
               <ul className="divide-y">
                 {issued.map((r) => (
-                  <IssuedRow key={r.reference} report={r} />
+                  <IssuedRow key={r.reference_number} report={r} blob={fresh[r.reference_number]} />
                 ))}
               </ul>
             </section>
@@ -233,41 +258,87 @@ export default function ReportsPage() {
   );
 }
 
-function IssuedRow({ report }: { report: GeneratedReport & { site: string; from: string; to: string } }) {
+function IssuedRow({ report, blob }: { report: IssuedReport; blob?: Blob }) {
   const [url, setUrl] = useState<string>();
+  const [loading, setLoading] = useState(false);
+  const [rowError, setRowError] = useState("");
+  const filename = `${report.reference_number}.pdf`;
+
   useEffect(() => {
-    const next = URL.createObjectURL(report.blob);
+    if (!blob) return;
+    const next = URL.createObjectURL(blob);
     setUrl(next);
     return () => URL.revokeObjectURL(next);
-  }, [report.blob]);
+  }, [blob]);
+
+  async function fetchUrl() {
+    if (url) return url;
+    setLoading(true);
+    setRowError("");
+    try {
+      const next = URL.createObjectURL(await downloadIssuedReport(report.reference_number));
+      setUrl(next);
+      return next;
+    } catch (err) {
+      setRowError(err instanceof ApiError ? err.message : t("errors.download"));
+      return null;
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function download() {
+    const target = await fetchUrl();
+    if (!target) return;
+    const a = document.createElement("a");
+    a.href = target;
+    a.download = filename;
+    a.click();
+  }
+
+  async function open() {
+    const tab = url ? null : window.open("", "_blank");
+    const target = await fetchUrl();
+    if (!target) {
+      tab?.close();
+      return;
+    }
+    if (tab) tab.location.href = target;
+    else window.open(target, "_blank", "noopener");
+  }
 
   return (
     <li className="flex flex-wrap items-center gap-3 px-5 py-4">
       <CheckCircle2 className="size-5 shrink-0 text-ok" />
       <div className="min-w-0 flex-1">
-        <p className="font-mono text-sm font-semibold">{report.reference}</p>
+        <p className="font-mono text-sm font-semibold">{report.reference_number}</p>
         <p className="text-sm text-muted-foreground">
-          {report.site} · {periodLabel(report.from, report.to)}
+          {report.site.name} · {periodLabel(report.period_start, report.period_end)}
         </p>
+        <p className="text-xs text-muted-foreground">
+          {new Date(report.issued_at).toLocaleString(dateLocale(), { dateStyle: "medium", timeStyle: "short" })} · {report.issued_by}
+        </p>
+        {rowError && <p className="mt-1 text-xs font-medium text-danger">{rowError}</p>}
       </div>
-      <div className="flex w-full gap-2 pl-8 sm:w-auto sm:pl-0">
-        <a
-          href={url}
-          download={report.filename}
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground hover:opacity-90"
+      <div className="flex w-full gap-2 ps-8 sm:w-auto sm:ps-0">
+        <button
+          type="button"
+          onClick={download}
+          disabled={loading}
+          className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-60"
         >
-          <Download className="size-4" />
-          Download
-        </a>
-        <a
-          href={url}
-          target="_blank"
-          rel="noopener"
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium hover:bg-secondary"
+          {loading ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}
+          {t("reports.download")}
+        </button>
+        <button
+          type="button"
+          onClick={open}
+          disabled={loading}
+          className="inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium hover:bg-secondary disabled:opacity-60"
         >
           <ExternalLink className="size-4" />
-          Open
-        </a>
+          {t("reports.open")}
+        </button>
       </div>
     </li>
   );
@@ -298,7 +369,7 @@ function VerifyPanel() {
       setChecked(found);
       if (file) setFileCheck({ name: file.name, matches: (await sha256Hex(file)) === found.sha256 });
     } catch (err) {
-      setCheckError(err instanceof ApiError ? err.message : "Could not check this reference.");
+      setCheckError(err instanceof ApiError ? err.message : t("reports.checkError"));
     } finally {
       setChecking(false);
     }
@@ -308,7 +379,7 @@ function VerifyPanel() {
     // The issued file is named after its reference; otherwise use the one typed in.
     const ref = REFERENCE.exec(file.name)?.[0] ?? REFERENCE.exec(lookup)?.[0];
     if (!ref) {
-      setCheckError("Type the reference printed at the bottom of the report first, then choose the file again.");
+      setCheckError(t("reports.typeRef"));
       setChecked(null);
       setFileCheck(null);
       return;
@@ -331,8 +402,8 @@ function VerifyPanel() {
           <ShieldCheck className="size-5" />
         </span>
         <div>
-          <h2 className="text-base font-semibold">Check a report</h2>
-          <p className="mt-0.5 text-sm text-muted-foreground">Confirm who issued a register, and that a copy is unchanged.</p>
+          <h2 className="text-base font-semibold">{t("reports.check")}</h2>
+          <p className="mt-0.5 text-sm text-muted-foreground">{t("reports.checkDesc")}</p>
         </div>
       </div>
 
@@ -350,8 +421,8 @@ function VerifyPanel() {
         }`}
       >
         <FileUp className="size-6 text-muted-foreground" />
-        <span className="text-sm font-medium">Drop the PDF here, or choose it</span>
-        <span className="text-xs text-muted-foreground">Checked in your browser. The file is not uploaded.</span>
+        <span className="text-sm font-medium">{t("reports.drop")}</span>
+        <span className="text-xs text-muted-foreground">{t("reports.local")}</span>
       </button>
       <input
         ref={inputRef}
@@ -367,13 +438,13 @@ function VerifyPanel() {
 
       <div className="my-4 flex items-center gap-3 text-xs text-muted-foreground">
         <span className="h-px flex-1 bg-border" />
-        or by reference
+        {t("reports.orByRef")}
         <span className="h-px flex-1 bg-border" />
       </div>
 
       <div className="flex gap-2">
         <Input
-          aria-label="Reference number"
+          aria-label={t("reports.reference")}
           placeholder="SITE14-R-20261104-A3F91C08"
           value={lookup}
           onChange={(e) => setLookup(e.target.value)}
@@ -381,7 +452,7 @@ function VerifyPanel() {
           className="font-mono text-[13px]"
         />
         <Button type="button" variant="outline" onClick={() => verify(lookup)} disabled={checking || !lookup.trim()}>
-          {checking ? <Loader2 className="animate-spin" /> : "Check"}
+          {checking ? <Loader2 className="animate-spin" /> : t("reports.checkBtn")}
         </Button>
       </div>
 
@@ -393,10 +464,10 @@ function VerifyPanel() {
         >
           {fileCheck.matches ? <ShieldCheck className="mt-px size-4 shrink-0" /> : <ShieldAlert className="mt-px size-4 shrink-0" />}
           <p>
-            <span className="font-semibold">{fileCheck.matches ? "Genuine and unchanged." : "This file does not match."}</span>{" "}
+            <span className="font-semibold">{fileCheck.matches ? t("reports.genuine") : t("reports.noMatch")}</span>{" "}
             {fileCheck.matches
-              ? `${fileCheck.name} is exactly the register that was issued.`
-              : `${fileCheck.name} differs from the issued register: it was edited, or it is another report.`}
+              ? t("reports.exactMatch", { name: fileCheck.name })
+              : t("reports.differs", { name: fileCheck.name })}
           </p>
         </div>
       )}
@@ -406,20 +477,20 @@ function VerifyPanel() {
           {!fileCheck && (
             <p className="flex items-center gap-1.5 font-medium text-ok">
               <CheckCircle2 className="size-4" />
-              This reference was issued
+              {t("reports.wasIssued")}
             </p>
           )}
-          <Row label="Site" value={checked.site} />
-          <Row label="Client" value={checked.client ?? "—"} />
-          <Row label="Period" value={periodLabel(checked.period_start, checked.period_end)} />
-          <Row label="Type" value={checked.report_type.charAt(0).toUpperCase() + checked.report_type.slice(1)} />
-          <Row label="Issued by" value={checked.issued_by} />
+          <Row label={t("map.site")} value={checked.site} />
+          <Row label={t("sites.client")} value={checked.client ?? "—"} />
+          <Row label={t("reports.period")} value={periodLabel(checked.period_start, checked.period_end)} />
+          <Row label={t("reports.type")} value={checked.report_type.charAt(0).toUpperCase() + checked.report_type.slice(1)} />
+          <Row label={t("reports.issuedBy")} value={checked.issued_by} />
           <Row
-            label="Issued at"
-            value={new Date(checked.issued_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}
+            label={t("reports.issuedAt")}
+            value={new Date(checked.issued_at).toLocaleString(dateLocale(), { dateStyle: "medium", timeStyle: "short" })}
           />
           <div className="grid gap-1 border-t pt-2.5">
-            <dt className="text-muted-foreground">Fingerprint (SHA-256)</dt>
+            <dt className="text-muted-foreground">{t("reports.fingerprint")}</dt>
             <dd className="font-mono text-[11px] break-all">{checked.sha256}</dd>
           </div>
         </dl>
@@ -432,7 +503,7 @@ function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex justify-between gap-4">
       <dt className="text-muted-foreground">{label}</dt>
-      <dd className="text-right font-medium">{value}</dd>
+      <dd className="text-end font-medium">{value}</dd>
     </div>
   );
 }

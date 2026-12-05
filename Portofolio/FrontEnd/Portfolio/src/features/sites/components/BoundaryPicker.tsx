@@ -26,6 +26,7 @@ import {
   selfIntersects,
 } from "../geometry";
 import PlaceSearch from "./PlaceSearch";
+import { t } from "@/i18n";
 
 const FALLBACK_CENTER: LatLng = { lat: 24.7136, lng: 46.6753 };
 const MAX_UNDO = 50;
@@ -205,14 +206,14 @@ export default function BoundaryPicker({
         <div
           ref={containerRef}
           className="absolute inset-0"
-          aria-label="Site boundary map"
+          aria-label={t("sites.boundaryMap")}
         />
         <MapTypeToggle map={map} />
         {map && (
           <PlaceSearch
             map={map}
             onPick={goTo}
-            className="top-12 right-2 left-2 @md:top-2 @md:left-auto @md:w-72"
+            className="top-12 end-2 start-2 @md:top-2 @md:start-auto @md:w-72"
           />
         )}
 
@@ -221,15 +222,15 @@ export default function BoundaryPicker({
             <p className="flex items-center gap-2 rounded-full bg-background/95 px-4 py-2 text-xs font-medium shadow-md">
               <MousePointerClick className="size-4 shrink-0 text-primary" />
               {corners.length === 0
-                ? "Find the site, then click its corners on the map"
-                : `${3 - corners.length} more corner${corners.length === 2 ? "" : "s"} to close the shape`}
+                ? t("sites.findHint")
+                : t("sites.moreCorners", { count: 3 - corners.length })}
             </p>
           </div>
         )}
 
         {(error || !api) && (
           <p className="absolute inset-0 flex items-center justify-center p-6 text-center text-sm text-muted-foreground">
-            {error ?? "Loading map…"}
+            {error ?? t("map.loading")}
           </p>
         )}
       </div>
@@ -241,7 +242,7 @@ export default function BoundaryPicker({
         >
           <AlertTriangle className="size-4 shrink-0" />
           <span className="min-w-0 flex-1 font-medium">
-            The outline crosses itself, so it has no clear inside.
+            {t("sites.crossesShort")}
           </span>
           <Button
             type="button"
@@ -251,21 +252,21 @@ export default function BoundaryPicker({
             onClick={() => changeRef.current(orderAroundCentre(corners))}
           >
             <Wand2 />
-            Fix shape
+            {t("sites.fix")}
           </Button>
         </div>
       )}
 
       <div className="@container rounded-lg border bg-secondary/40 px-4 py-3">
         <div className="flex flex-col gap-3 @xl:flex-row @xl:items-center">
-          <dl className="grid grid-cols-3 gap-4 @xl:mr-auto @xl:gap-6">
-            <Stat label="Corners" value={String(corners.length)} />
+          <dl className="grid grid-cols-3 gap-4 @xl:me-auto @xl:gap-6">
+            <Stat label={t("sites.corners")} value={String(corners.length)} />
             <Stat
-              label="Area"
+              label={t("sites.area")}
               value={closed && !crossing ? formatArea(area) : "—"}
             />
             <Stat
-              label="Perimeter"
+              label={t("sites.perimeter")}
               value={
                 closed && !crossing ? formatLength(perimeterM(corners)) : "—"
               }
@@ -278,10 +279,10 @@ export default function BoundaryPicker({
               size="sm"
               disabled={!closed || !map}
               onClick={fit}
-              title="Zoom to the boundary"
+              title={t("sites.zoomBoundary")}
             >
               <Maximize2 />
-              Fit
+              {t("sites.fit")}
             </Button>
             <Button
               type="button"
@@ -291,7 +292,7 @@ export default function BoundaryPicker({
               onClick={undo}
             >
               <Undo2 />
-              Undo
+              {t("common.undo")}
             </Button>
             <Button
               type="button"
@@ -301,7 +302,7 @@ export default function BoundaryPicker({
               onClick={() => changeRef.current([])}
             >
               <Eraser />
-              Clear
+              {t("common.clear")}
             </Button>
           </div>
         </div>

@@ -1,4 +1,5 @@
 import type { DeviceType } from "./deviceTypes";
+import { t, dateLocale } from "@/i18n";
 
 export type PresenceEventType = "site_enter" | "site_exit" | "zone_enter" | "zone_exit" | "device_offline" | "device_online";
 
@@ -25,6 +26,8 @@ export type NotificationsResponse = {
   server_time: string;
 };
 
+export const UNREAD_TYPES: PresenceEventType[] = ["zone_exit", "device_offline"];
+
 export type AlertSummary = { open: number; unacknowledged: number; by_type: Record<string, number> };
 
 export const EVENT_TONE: Record<PresenceEventType, "ok" | "warn" | "danger" | "info" | "neutral"> = {
@@ -40,34 +43,34 @@ export function describeEvent(e: PresenceEvent) {
   const name = e.employee.full_name;
   switch (e.type) {
     case "zone_exit":
-      return { title: `${name} is out of zone`, detail: `Left ${e.zone_name ?? "the work zone"} · ${e.site.name}` };
+      return { title: t("presence.outOfZone", { name }), detail: `${t("alerts.leftZone", { zone: e.zone_name ?? t("alerts.theWorkZone") })} · ${e.site.name}` };
     case "zone_enter":
       return {
-        title: `${name} entered ${e.zone_name ?? "a zone"}`,
-        detail: e.from_zone_name ? `Moved from ${e.from_zone_name} · ${e.site.name}` : e.site.name,
+        title: t("presence.entered", { name, zone: e.zone_name ?? t("alerts.aZone") }),
+        detail: e.from_zone_name ? `${t("presence.movedFrom", { zone: e.from_zone_name })} · ${e.site.name}` : e.site.name,
       };
     case "site_enter":
-      return { title: `${name} arrived on site`, detail: e.site.name };
+      return { title: t("presence.arrived", { name }), detail: e.site.name };
     case "site_exit":
-      return { title: `${name} left the site`, detail: e.site.name };
+      return { title: t("presence.left", { name }), detail: e.site.name };
     case "device_offline":
-      return { title: `${name} is offline`, detail: `Device stopped sending · ${e.site.name}` };
+      return { title: t("presence.offline", { name }), detail: `${t("presence.stoppedSending")} · ${e.site.name}` };
     case "device_online":
-      return { title: `${name} is back online`, detail: e.site.name };
+      return { title: t("presence.online", { name }), detail: e.site.name };
   }
 }
 
 export function sinceLabel(iso: string, now = Date.now()) {
   const s = Math.max(0, Math.round((now - Date.parse(iso)) / 1000));
-  if (s < 60) return "just now";
-  if (s < 3600) return `${Math.floor(s / 60)} min ago`;
-  if (s < 86_400) return `${Math.floor(s / 3600)} h ${Math.floor((s % 3600) / 60)} min ago`;
-  return new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  if (s < 60) return t("time.justNow");
+  if (s < 3600) return t("time.minAgo", { n: Math.floor(s / 60) });
+  if (s < 86_400) return t("time.hMinAgo", { h: Math.floor(s / 3600), m: Math.floor((s % 3600) / 60) });
+  return new Date(iso).toLocaleString(dateLocale(), { dateStyle: "medium", timeStyle: "short" });
 }
 
 export function durationLabel(seconds: number) {
-  if (seconds < 60) return `${seconds} s`;
+  if (seconds < 60) return t("time.s", { n: seconds });
   const m = Math.floor(seconds / 60);
-  if (m < 60) return `${m} min`;
-  return `${Math.floor(m / 60)} h ${m % 60} min`;
+  if (m < 60) return t("time.min", { n: m });
+  return t("time.hMin", { h: Math.floor(m / 60), m: m % 60 });
 }

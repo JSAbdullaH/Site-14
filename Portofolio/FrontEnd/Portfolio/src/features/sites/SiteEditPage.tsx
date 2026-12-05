@@ -16,6 +16,7 @@ import DeactivateSiteDialog from "./components/DeactivateSiteDialog";
 import { createSite, deactivateSite, getSite, setActiveSiteId, updateSite } from "./api";
 import type { Site } from "./types";
 import { selfIntersects } from "./geometry";
+import { t } from "@/i18n";
 
 type Field = "name" | "client" | "shift_start" | "shift_end" | "boundary";
 type Fields = Partial<Record<Field, string>>;
@@ -26,8 +27,8 @@ const MAX_CORNERS = 499;
 // The picked corners as a closed GeoJSON ring ([longitude, latitude] pairs), or the reason it is invalid.
 function toRing(corners: LatLng[]): { ring: LngLat[] } | { error: string } {
   const distinct = new Set(corners.map((p) => `${p.lat},${p.lng}`)).size;
-  if (distinct < 3) return { error: "Click at least three corners on the map" };
-  if (corners.length > MAX_CORNERS) return { error: `Use at most ${MAX_CORNERS} corners` };
+  if (distinct < 3) return { error: t("sites.threeCorners") };
+  if (corners.length > MAX_CORNERS) return { error: t("sites.maxCorners", { n: MAX_CORNERS }) };
   const ring: LngLat[] = corners.map((p) => [p.lng, p.lat]);
   ring.push([ring[0][0], ring[0][1]]);
   return { ring };
@@ -51,7 +52,7 @@ function shiftMinutes(start: string, end: string) {
 const durationText = (minutes: number) => {
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
-  return m ? `${h} h ${m} min` : `${h} h`;
+  return m ? t("time.hMin", { h, m }) : t("time.h", { n: h });
 };
 
 function Card({ step, icon, title, description, action, children }: {
@@ -68,7 +69,7 @@ function Card({ step, icon, title, description, action, children }: {
         <span className="relative mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-foreground">
           {icon}
           {step !== undefined && (
-            <span className="absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
+            <span className="absolute -top-1.5 -end-1.5 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
               {step}
             </span>
           )}
@@ -151,10 +152,10 @@ export default function SiteEditPage() {
     setFormError("");
     setNotice("");
     const local: Fields = {};
-    if (!name.trim()) local.name = "Give the site a name";
-    if (!ring) local.boundary = "error" in parsed ? parsed.error : "Mark the corners of the site";
-    else if (selfIntersects(corners)) local.boundary = "The outline crosses itself. Use Fix shape under the map.";
-    if (shiftStart === shiftEnd) local.shift_end = "The shift must end at a different time than it starts";
+    if (!name.trim()) local.name = t("sites.giveName");
+    if (!ring) local.boundary = "error" in parsed ? parsed.error : t("sites.markCorners");
+    else if (selfIntersects(corners)) local.boundary = t("sites.crosses");
+    if (shiftStart === shiftEnd) local.shift_end = t("sites.shiftSame");
     setFields(local);
     if (Object.keys(local).length || !ring) return;
 
@@ -170,7 +171,7 @@ export default function SiteEditPage() {
       if (editing && id) {
         const saved = await updateSite(id, body);
         fill(saved);
-        setNotice(`Saved the changes to ${saved.name}.`);
+        setNotice(t("sites.savedChanges", { name: saved.name }));
       } else {
         // Switch to the new site, and stay on it to assign its employees.
         const saved = await createSite(body);
@@ -196,7 +197,7 @@ export default function SiteEditPage() {
       }
     }
     setFields(next);
-    setFormError(other || (Object.keys(next).length ? "Check the highlighted fields." : (err as Error).message));
+    setFormError(other || (Object.keys(next).length ? t("common.checkFields") : (err as Error).message));
   }
 
   const [closing, setClosing] = useState(false);
@@ -213,7 +214,7 @@ export default function SiteEditPage() {
         await deactivateSite(site.id);
         setSite({ ...site, is_active: false });
       }
-      setNotice(active ? `${site.name} is active again.` : `${site.name} is deactivated. Its records are kept.`);
+      setNotice(active ? t("sites.activeAgain", { name: site.name }) : t("sites.deactivatedKept", { name: site.name }));
     } catch (err) {
       setFormError((err as Error).message);
     } finally {
@@ -232,13 +233,13 @@ export default function SiteEditPage() {
       className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-primary"
     >
       <ArrowLeft className="size-4" />
-      All sites
+      {t("sites.all")}
     </Link>
   );
 
   if (editing && loadError) {
     return (
-      <AppShell title="Site">
+      <AppShell title={t("map.site")}>
         {back}
         <p className="rounded-md bg-danger-bg px-4 py-3 text-sm font-medium text-danger">{loadError}</p>
       </AppShell>
@@ -258,8 +259,8 @@ export default function SiteEditPage() {
 
   return (
     <AppShell
-      title={editing ? site?.name ?? "Site" : "New site"}
-      subtitle={editing ? site?.client ?? undefined : "A project with its own perimeter and shift"}
+      title={editing ? site?.name ?? t("map.site") : t("sites.new")}
+      subtitle={editing ? site?.client ?? undefined : t("sites.newDesc")}
     >
       {back}
 
@@ -287,10 +288,10 @@ export default function SiteEditPage() {
                 </p>
               )}
 
-              <Card step={1} icon={<Building2 className="size-4" />} title="Site details" description="How the site appears across SITE14.">
+              <Card step={1} icon={<Building2 className="size-4" />} title={t("sites.details")} description={t("sites.detailsDesc")}>
                 <FormField
                   id="name"
-                  label="Site name"
+                  label={t("sites.name")}
                   value={name}
                   onChange={(e) => {
                     setName(e.target.value);
@@ -298,16 +299,16 @@ export default function SiteEditPage() {
                   }}
                   required
                   maxLength={120}
-                  placeholder="Al Malqa Tower"
+                  placeholder={t("sites.namePh")}
                   error={fields.name}
                 />
                 <FormField
                   id="client"
-                  label="Client"
+                  label={t("sites.client")}
                   value={client}
                   onChange={(e) => setClient(e.target.value)}
                   maxLength={150}
-                  placeholder="Optional: who the project is for"
+                  placeholder={t("sites.clientPh")}
                   error={fields.client}
                 />
               </Card>
@@ -315,8 +316,8 @@ export default function SiteEditPage() {
               <Card
                 step={2}
                 icon={<Clock className="size-4" />}
-                title="Working hours"
-                description="Hours worked outside them count as overtime."
+                title={t("sites.chkHours")}
+                description={t("sites.overtime")}
                 action={
                   shiftStart !== shiftEnd && (
                     <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-xs font-medium">
@@ -329,7 +330,7 @@ export default function SiteEditPage() {
                 <div className="grid grid-cols-2 gap-4">
                   <FormField
                     id="shift-start"
-                    label="Starts"
+                    label={t("sites.starts")}
                     type="time"
                     value={shiftStart}
                     onChange={(e) => setShiftStart(e.target.value)}
@@ -338,7 +339,7 @@ export default function SiteEditPage() {
                   />
                   <FormField
                     id="shift-end"
-                    label="Ends"
+                    label={t("sites.ends")}
                     type="time"
                     value={shiftEnd}
                     onChange={(e) => setShiftEnd(e.target.value)}
@@ -347,7 +348,7 @@ export default function SiteEditPage() {
                   />
                 </div>
                 {night && shiftStart !== shiftEnd && (
-                  <p className="-mt-2 mb-5 text-sm text-muted-foreground">Night shift: it ends the next morning.</p>
+                  <p className="-mt-2 mb-5 text-sm text-muted-foreground">{t("sites.night")}</p>
                 )}
               </Card>
 
@@ -355,26 +356,26 @@ export default function SiteEditPage() {
                 {!editing && (
                   <>
                     <div className="mb-3 flex items-center justify-between text-sm">
-                      <span className="font-semibold">Ready to create</span>
-                      <span className="text-muted-foreground tabular-nums">{readyCount} of 3</span>
+                      <span className="font-semibold">{t("sites.ready")}</span>
+                      <span className="text-muted-foreground tabular-nums">{t("sites.readyOf", { n: readyCount })}</span>
                     </div>
                     <div className="mb-4 h-1.5 overflow-hidden rounded-full bg-secondary">
                       <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${(readyCount / 3) * 100}%` }} />
                     </div>
                     <ul className="mb-5 grid gap-2.5">
-                      <ChecklistItem done={ready.name}>A site name</ChecklistItem>
-                      <ChecklistItem done={ready.hours}>Working hours</ChecklistItem>
-                      <ChecklistItem done={ready.boundary}>A boundary with at least 3 corners</ChecklistItem>
+                      <ChecklistItem done={ready.name}>{t("sites.chkName")}</ChecklistItem>
+                      <ChecklistItem done={ready.hours}>{t("sites.chkHours")}</ChecklistItem>
+                      <ChecklistItem done={ready.boundary}>{t("sites.chkBoundary")}</ChecklistItem>
                       <li className="flex items-center gap-2.5 text-sm text-muted-foreground">
                         <Users className="size-5 p-0.5" />
-                        Then assign employees to it
+                        {t("sites.chkAssign")}
                       </li>
                     </ul>
                   </>
                 )}
                 <div className="flex flex-wrap items-center gap-2">
                   <Button type="submit" disabled={busy} className="flex-1">
-                    {busy ? "Saving..." : editing ? "Save changes" : "Create site"}
+                    {busy ? t("common.savingDots") : editing ? t("common.saveChanges") : t("sites.create")}
                   </Button>
                   {editing && site ? (
                     <Button
@@ -383,11 +384,11 @@ export default function SiteEditPage() {
                       disabled={busy}
                       onClick={() => (site.is_active ? setClosing(true) : setActive(true))}
                     >
-                      {site.is_active ? "Deactivate" : "Reactivate"}
+                      {site.is_active ? t("common.deactivate") : t("common.reactivate")}
                     </Button>
                   ) : (
                     <Button type="button" variant="ghost" onClick={() => navigate("/sites")}>
-                      Cancel
+                      {t("common.cancel")}
                     </Button>
                   )}
                 </div>
@@ -397,8 +398,8 @@ export default function SiteEditPage() {
             <Card
               step={3}
               icon={<MapPinned className="size-4" />}
-              title="Site boundary"
-              description="Search the address, then click the corners of the site in any order. Drag a corner to move it; click it to remove it."
+              title={t("map.siteBoundary")}
+              description={t("sites.boundaryHint")}
             >
               <div className="pb-5">
                 <BoundaryPicker
@@ -422,7 +423,7 @@ export default function SiteEditPage() {
                 onClose={() => setClosing(false)}
                 onDeactivated={() => {
                   setSite({ ...site, is_active: false });
-                  setNotice(`${site.name} is deactivated. Its records are kept.`);
+                  setNotice(t("sites.deactivatedKept", { name: site.name }));
                 }}
               />
               <div className="mt-6 max-w-[1200px]">

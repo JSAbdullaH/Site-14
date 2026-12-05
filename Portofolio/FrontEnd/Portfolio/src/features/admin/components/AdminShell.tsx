@@ -4,15 +4,16 @@ import { LogoMark } from "@/shared/components/Logo";
 import { ArrowLeft, Building2, Cpu, LayoutDashboard, LogOut, MapPinned, Package, ShoppingCart, Users } from "lucide-react";
 import { clearPlatformSession, getPlatformAdmin } from "@/shared/lib/platformAuth";
 import { flags } from "@/shared/lib/flags";
+import { t } from "@/i18n";
 
 const ALL_NAV = [
-  { to: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
-  { to: "/admin/orders", label: "Orders", icon: ShoppingCart, market: true },
-  { to: "/admin/products", label: "Products", icon: Package, market: true },
-  { to: "/admin/companies", label: "Companies", icon: Building2 },
-  { to: "/admin/sites", label: "Sites", icon: MapPinned },
-  { to: "/admin/users", label: "Users", icon: Users },
-  { to: "/admin/devices", label: "All devices", icon: Cpu },
+  { to: "/admin", label: t("admin.overview"), icon: LayoutDashboard, exact: true },
+  { to: "/admin/orders", label: t("admin.orders"), icon: ShoppingCart, market: true },
+  { to: "/admin/products", label: t("admin.products"), icon: Package, market: true },
+  { to: "/admin/companies", label: t("admin.companies"), icon: Building2 },
+  { to: "/admin/sites", label: t("nav.sites"), icon: MapPinned },
+  { to: "/admin/users", label: t("admin.users"), icon: Users },
+  { to: "/admin/devices", label: t("admin.allDevices"), icon: Cpu },
 ];
 
 const NAV = ALL_NAV.filter((n) => !n.market || flags.marketplace);
@@ -34,7 +35,7 @@ export default function AdminShell({ title, subtitle, actions, children }: Props
       <aside className="flex w-60 shrink-0 flex-col bg-ink px-3 py-6 text-white">
         <div className="mb-8 px-3">
           <LogoMark size={30} label="SITE14" className="mb-2 text-white" />
-          <p className="text-[11px] font-semibold tracking-[0.14em] text-white/50 uppercase">Owner console</p>
+          <p className="text-[11px] font-semibold tracking-[0.14em] text-white/50 uppercase">{t("admin.console")}</p>
         </div>
         <nav className="flex flex-col gap-1">
           {NAV.map(({ to, label, icon: Icon, exact }) => {
@@ -55,12 +56,12 @@ export default function AdminShell({ title, subtitle, actions, children }: Props
           })}
         </nav>
         <div className="mt-auto border-t border-white/10 px-3 pt-4">
-          <p className="truncate text-sm font-medium">{admin?.full_name ?? "Owner"}</p>
+          <p className="truncate text-sm font-medium">{admin?.full_name ?? t("admin.owner")}</p>
           <p className="truncate text-xs text-white/50">{admin?.email}</p>
           {admin?.kind === "user" && (
             <Link to="/home" className="mt-3 inline-flex items-center gap-2 text-sm text-white/70 hover:text-white">
               <ArrowLeft className="size-4" />
-              Back to {admin.company?.name ?? "my company"}
+              {t("admin.backTo", { name: admin.company?.name ?? t("admin.myCompany") })}
             </Link>
           )}
           <button
@@ -69,7 +70,7 @@ export default function AdminShell({ title, subtitle, actions, children }: Props
             className="mt-3 inline-flex items-center gap-2 text-sm text-white/70 hover:text-white"
           >
             <LogOut className="size-4" />
-            Sign out
+            {t("common.signOut")}
           </button>
         </div>
       </aside>

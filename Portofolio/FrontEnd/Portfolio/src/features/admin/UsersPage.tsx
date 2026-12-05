@@ -16,38 +16,39 @@ import { getPlatformAdmin } from "@/shared/lib/platformAuth";
 import AdminShell from "./components/AdminShell";
 import { listPlatformUsers, updatePlatformUser } from "./api";
 import type { PlatformUser } from "./types";
+import { t, dateLocale } from "@/i18n";
 
 type Change = { user: PlatformUser; body: Parameters<typeof updatePlatformUser>[1] };
 
-const ROLE = { company_admin: "Company admin", site_manager: "Site manager" } as const;
+const ROLE = { company_admin: t("roles.company_admin"), site_manager: t("roles.site_manager") } as const;
 
 function describe({ user: u, body }: Change) {
   if (body.is_platform_admin === true)
     return {
-      title: `Give ${u.full_name} owner-portal access?`,
-      description: "They can open this portal with their company account and manage every company on SITE14.",
-      confirmLabel: "Give access",
+      title: t("admin.giveOwner", { name: u.full_name }),
+      description: t("admin.giveDesc"),
+      confirmLabel: t("admin.give"),
     };
   if (body.is_platform_admin === false)
     return {
-      title: `Take owner-portal access from ${u.full_name}?`,
-      description: "They are signed out of this portal at once. Their company account keeps working.",
-      confirmLabel: "Take access away",
+      title: t("admin.takeOwner", { name: u.full_name }),
+      description: t("admin.takeDesc"),
+      confirmLabel: t("admin.take"),
     };
   if (body.is_active === false)
     return {
       title: `Deactivate ${u.full_name}?`,
-      description: `They are signed out everywhere and can no longer sign in to ${u.company.name}.`,
-      details: u.is_platform_admin ? ["They also lose owner-portal access."] : undefined,
-      confirmLabel: "Deactivate",
+      description: t("admin.signedOutDesc", { company: u.company.name }),
+      details: u.is_platform_admin ? [t("admin.alsoLose")] : undefined,
+      confirmLabel: t("common.deactivate"),
     };
   if (body.is_active === true)
-    return { title: `Reactivate ${u.full_name}?`, description: "They can sign in again.", confirmLabel: "Reactivate", tone: "default" as const };
+    return { title: t("admin.reactivateQ", { name: u.full_name }), description: t("admin.canSignIn"), confirmLabel: t("common.reactivate"), tone: "default" as const };
   const role = body.role ? ROLE[body.role] : "";
   return {
-    title: `Make ${u.full_name} ${role.toLowerCase()}?`,
-    description: "They are signed out so the new role applies the next time they sign in.",
-    confirmLabel: `Make ${role.toLowerCase()}`,
+    title: t("admin.makeRoleQ", { name: u.full_name, role: role.toLowerCase() }),
+    description: t("admin.roleSignOut"),
+    confirmLabel: t("admin.makeRole", { role: role.toLowerCase() }),
     tone: "default" as const,
   };
 }
@@ -81,33 +82,33 @@ export default function UsersPage() {
   const confirm = change ? describe(change) : null;
 
   return (
-    <AdminShell title="Users" subtitle={`${total} user${total === 1 ? "" : "s"} across every company`}>
+    <AdminShell title={t("admin.users")} subtitle={t("admin.usersAcross", { count: total })}>
       {error && <p className="mb-5 rounded-md bg-danger-bg px-4 py-3 text-sm font-medium text-danger">{error}</p>}
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <Input placeholder="Search name, email or company" value={search} onChange={(e) => setSearch(e.target.value)} className="w-72" />
+        <Input placeholder={t("admin.searchUsers")} value={search} onChange={(e) => setSearch(e.target.value)} className="w-72" />
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={staffOnly} onChange={(e) => setStaffOnly(e.target.checked)} />
-          Only owner-portal access
+          {t("admin.onlyOwner")}
         </label>
       </div>
 
       {users === null ? (
         <Skeleton className="h-48 w-full" />
       ) : users.length === 0 ? (
-        <EmptyState title="No users found" />
+        <EmptyState title={t("admin.noUsers")} />
       ) : (
         <div className="overflow-x-auto rounded-lg border">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>User</TableHead>
-                <TableHead>Company</TableHead>
-                <TableHead>Role</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Joined</TableHead>
+                <TableHead>{t("admin.user")}</TableHead>
+                <TableHead>{t("admin.company")}</TableHead>
+                <TableHead>{t("common.role")}</TableHead>
+                <TableHead>{t("common.status")}</TableHead>
+                <TableHead>{t("admin.joined")}</TableHead>
                 <TableHead className="w-12">
-                  <span className="sr-only">Actions</span>
+                  <span className="sr-only">{t("common.actions")}</span>
                 </TableHead>
               </TableRow>
             </TableHeader>
@@ -120,7 +121,7 @@ export default function UsersPage() {
                       <p className="flex items-center gap-1.5 font-medium">
                         {u.full_name}
                         {u.is_platform_admin && (
-                          <span title="Owner-portal access" className="inline-flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-[11px] font-semibold text-accent-foreground">
+                          <span title={t("admin.ownerAccess")} className="inline-flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-[11px] font-semibold text-accent-foreground">
                             <ShieldCheck className="size-3" />
                             SITE14
                           </span>
@@ -133,19 +134,19 @@ export default function UsersPage() {
                     <TableCell>{ROLE[u.role]}</TableCell>
                     <TableCell>
                       {u.invitation_pending ? (
-                        <span className="text-warn">Invited</span>
+                        <span className="text-warn">{t("admin.invited")}</span>
                       ) : u.is_active ? (
-                        <span className="text-ok">Active</span>
+                        <span className="text-ok">{t("common.active")}</span>
                       ) : (
-                        <span className="text-muted-foreground">Deactivated</span>
+                        <span className="text-muted-foreground">{t("device.health.inactive")}</span>
                       )}
                     </TableCell>
-                    <TableCell className="text-muted-foreground">{new Date(u.created_at).toLocaleDateString()}</TableCell>
+                    <TableCell className="text-muted-foreground">{new Date(u.created_at).toLocaleDateString(dateLocale())}</TableCell>
                     <TableCell>
                       {!u.invitation_pending && (
                         <DropdownMenu>
                           <DropdownMenuTrigger
-                            aria-label={`Actions for ${u.full_name}`}
+                            aria-label={t("common.actionsFor", { name: u.full_name })}
                             className="inline-flex size-8 items-center justify-center rounded-md hover:bg-secondary"
                           >
                             <MoreHorizontal className="size-4" />
@@ -153,12 +154,12 @@ export default function UsersPage() {
                           <DropdownMenuContent align="end">
                             {u.is_active && !u.is_platform_admin && (
                               <DropdownMenuItem onClick={() => setChange({ user: u, body: { is_platform_admin: true } })}>
-                                Give owner-portal access
+                                {t("admin.giveAccess")}
                               </DropdownMenuItem>
                             )}
                             {u.is_platform_admin && !self && (
                               <DropdownMenuItem onClick={() => setChange({ user: u, body: { is_platform_admin: false } })}>
-                                Take owner-portal access away
+                                {t("admin.takeAccess")}
                               </DropdownMenuItem>
                             )}
                             {u.is_active && (
@@ -167,7 +168,7 @@ export default function UsersPage() {
                                   setChange({ user: u, body: { role: u.role === "company_admin" ? "site_manager" : "company_admin" } })
                                 }
                               >
-                                {u.role === "company_admin" ? "Make site manager" : "Make company admin"}
+                                {u.role === "company_admin" ? t("admin.makeManager") : t("admin.makeAdmin")}
                               </DropdownMenuItem>
                             )}
                             {!self && (
@@ -177,7 +178,7 @@ export default function UsersPage() {
                                   variant={u.is_active ? "destructive" : "default"}
                                   onClick={() => setChange({ user: u, body: { is_active: !u.is_active } })}
                                 >
-                                  {u.is_active ? "Deactivate" : "Reactivate"}
+                                  {u.is_active ? t("common.deactivate") : t("common.reactivate")}
                                 </DropdownMenuItem>
                               </>
                             )}

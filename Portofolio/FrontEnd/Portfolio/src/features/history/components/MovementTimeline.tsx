@@ -1,21 +1,22 @@
 ﻿import EmptyState from "@/shared/components/EmptyState";
 import type { HistoryEvent, MovementHistory } from "../types";
 import { clock, formatMinutes } from "../format";
+import { t } from "@/i18n";
 
 type Props = { history: MovementHistory };
 
 function describe(e: HistoryEvent) {
   switch (e.type) {
     case "arrived":
-      return `Arrived at ${e.site}`;
+      return t("history.arrivedAt", { site: e.site });
     case "entered_zone":
       return `Entered ${e.zone?.name ?? "a zone"}`;
     case "left_zone":
-      return `Left ${e.zone?.name ?? "the zone"}`;
+      return t("alerts.leftZone", { zone: e.zone?.name ?? t("history.theZone") });
     case "offline":
-      return `Device stopped reporting${e.minutes ? ` for ${formatMinutes(e.minutes)}` : ""}`;
+      return `${t("history.deviceStopped")}${e.minutes ? t("history.forDuration", { d: formatMinutes(e.minutes) }) : ""}`;
     case "back_online":
-      return "Device reporting again";
+      return t("history.reportingAgain");
     case "left_site":
       return `Left ${e.site}`;
   }
@@ -34,8 +35,8 @@ export default function MovementTimeline({ history }: Props) {
   if (history.sessions.length === 0) {
     return (
       <EmptyState
-        title="No movements on this day"
-        description="The device sent no positions for this worker on the chosen day."
+        title={t("history.noMoves")}
+        description={t("history.noPositions")}
       />
     );
   }
@@ -47,7 +48,7 @@ export default function MovementTimeline({ history }: Props) {
           <div className="flex flex-wrap items-center justify-between gap-2 border-b px-5 py-3 text-sm">
             <span className="font-semibold">{s.site.name}</span>
             <span className="tabular-nums text-muted-foreground">
-              {clock(s.started_at)} to {s.ended_at ? clock(s.ended_at) : "now"} · {s.points.length} positions
+              {t("history.sessionSpan", { from: clock(s.started_at), to: s.ended_at ? clock(s.ended_at) : t("history.now"), n: s.points.length })}
             </span>
           </div>
           <ol className="px-5 py-4">
@@ -58,10 +59,10 @@ export default function MovementTimeline({ history }: Props) {
                 <li key={`${e.type}-${e.at}-${i}`} className="relative flex gap-4 pb-4 last:pb-0">
                   {!last && (
                     <span
-                      className={`absolute left-[3.85rem] top-4 bottom-0 w-px ${offline ? "border-l border-dashed border-warn" : "bg-border"}`}
+                      className={`absolute start-[3.85rem] top-4 bottom-0 w-px ${offline ? "border-s border-dashed border-warn" : "bg-border"}`}
                     />
                   )}
-                  <span className="w-12 shrink-0 pt-0.5 text-right text-sm tabular-nums text-muted-foreground">
+                  <span className="w-12 shrink-0 pt-0.5 text-end text-sm tabular-nums text-muted-foreground">
                     {clock(e.at)}
                   </span>
                   <span className={`relative z-10 mt-1.5 size-2.5 shrink-0 rounded-full ${DOT[e.type]}`} />

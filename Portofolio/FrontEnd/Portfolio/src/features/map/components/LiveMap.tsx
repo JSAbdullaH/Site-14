@@ -43,6 +43,7 @@ import {
   type HtmlOverlay,
   type PlaceHit,
 } from "@/shared/lib/googleMaps";
+import { t } from "@/i18n";
 
 const POLL_MS = 7000;
 const DEFAULT_OFFLINE_MS = 3 * 60_000;
@@ -297,7 +298,7 @@ export default function LiveMap({ siteId, notice, siteSwitcher }: Props) {
     setSelectedWorker(null);
     setSelectedZone(null);
     setMode({ kind: "view" });
-    refreshZones().catch((err: Error) => toast.error(`Could not load zones: ${err.message}`));
+    refreshZones().catch((err: Error) => toast.error(t("errors.loadZones", { msg: err.message })));
   }, [refreshZones]);
 
   useEffect(() => {
@@ -550,7 +551,7 @@ export default function LiveMap({ siteId, notice, siteSwitcher }: Props) {
       zIndex: 3,
       clickable: modeRef.current.kind !== "drawing",
     });
-    const untip = hoverTip(api, map, outline, siteName || "Site boundary");
+    const untip = hoverTip(api, map, outline, siteName || t("map.siteBoundary"));
     siteShapesRef.current = { shapes: [mask, halo, outline], outline, untip };
   }, [api, ready, siteBoundary, siteName]);
 
@@ -700,13 +701,13 @@ export default function LiveMap({ siteId, notice, siteSwitcher }: Props) {
 
   async function removeZone() {
     if (mode.kind !== "editing") return;
-    if (!window.confirm("Deactivate this zone? Its history is kept.")) return;
+    if (!window.confirm(t("map.deactivateZoneConfirm"))) return;
     setSaving(true);
     try {
       await deactivateZone(mode.zoneId);
       await refreshZones();
       setMode({ kind: "view" });
-      toast.success("Zone deactivated");
+      toast.success(t("map.zoneDeactivated"));
     } catch (err) {
       setZoneError((err as Error).message);
     } finally {
@@ -786,7 +787,7 @@ export default function LiveMap({ siteId, notice, siteSwitcher }: Props) {
     if (!api || !map) return;
     const at = await placeLocation(hit);
     if (!at) {
-      toast.error(`Could not find “${hit.title}” on the map`);
+      toast.error(t("map.notFound", { name: hit.title }));
       return;
     }
     clearPlacePin();
@@ -816,7 +817,7 @@ export default function LiveMap({ siteId, notice, siteSwitcher }: Props) {
   const viewing = mode.kind === "view";
   const loading = Boolean(siteId) && lastSync === null && !pollError;
   const rightPanel = Boolean((worker && viewing) || (zone && viewing) || mode.kind === "naming" || editingZone);
-  const message = notice ?? (mapsError ? mapsError : !api ? "Loading map…" : null);
+  const message = notice ?? (mapsError ? mapsError : !api ? t("map.loading") : null);
 
   return (
     <div
@@ -855,10 +856,10 @@ export default function LiveMap({ siteId, notice, siteSwitcher }: Props) {
               </span>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold">
-                  {draftCount === 0 ? "Click the map to place the first corner" : `${draftCount} corner${draftCount === 1 ? "" : "s"} placed`}
+                  {draftCount === 0 ? t("map.firstCorner") : t("map.cornersPlaced", { count: draftCount })}
                 </p>
                 <p className="hidden text-xs text-muted-foreground sm:block">
-                  {draftCount >= 3 ? "Click the first corner or press Enter to finish · Esc to cancel" : "Draw inside the yellow site boundary · Esc to cancel"}
+                  {draftCount >= 3 ? t("map.finishHint") : t("map.drawInside")}
                 </p>
               </div>
               <div className="flex gap-1.5">
@@ -866,8 +867,8 @@ export default function LiveMap({ siteId, notice, siteSwitcher }: Props) {
                   type="button"
                   onClick={undoPoint}
                   disabled={draftCount === 0}
-                  title="Undo last corner (Backspace)"
-                  aria-label="Undo last corner"
+                  title={t("map.undoCornerKey")}
+                  aria-label={t("map.undoCorner")}
                   className="inline-flex size-9 items-center justify-center rounded-lg border bg-background transition-colors hover:bg-secondary disabled:opacity-40"
                 >
                   <Undo2 className="size-4" />
@@ -875,8 +876,8 @@ export default function LiveMap({ siteId, notice, siteSwitcher }: Props) {
                 <button
                   type="button"
                   onClick={cancelZone}
-                  aria-label="Cancel drawing"
-                  title="Cancel (Esc)"
+                  aria-label={t("map.cancelDrawing")}
+                  title={t("map.cancelEsc")}
                   className="inline-flex size-9 items-center justify-center rounded-lg border bg-background transition-colors hover:bg-secondary"
                 >
                   <X className="size-4" />
@@ -888,7 +889,7 @@ export default function LiveMap({ siteId, notice, siteSwitcher }: Props) {
                   className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3.5 text-[13px] font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-40"
                 >
                   <Check className="size-4" />
-                  Finish
+                  {t("map.finish")}
                 </button>
               </div>
             </div>
@@ -900,12 +901,12 @@ export default function LiveMap({ siteId, notice, siteSwitcher }: Props) {
               <button
                 type="button"
                 onClick={() => toggleTeam(false)}
-                aria-label="Show team list"
-                title="Show team list"
-                className={`pointer-events-auto hidden h-9 items-center gap-2 rounded-full pr-3 pl-2.5 text-[13px] font-semibold lg:inline-flex ${GLASS}`}
+                aria-label={t("map.showTeam")}
+                title={t("map.showTeam")}
+                className={`pointer-events-auto hidden h-9 items-center gap-2 rounded-full pe-3 ps-2.5 text-[13px] font-semibold lg:inline-flex ${GLASS}`}
               >
                 <PanelLeftOpen className="size-4.5" />
-                Team
+                {t("map.team")}
                 <span className="rounded-full bg-ok-bg px-1.5 text-[12px] tabular-nums text-ok">{live.length}</span>
                 {counts.out_of_zone > 0 && (
                   <span className="rounded-full bg-danger px-1.5 text-[12px] font-bold tabular-nums text-white">
@@ -934,7 +935,7 @@ export default function LiveMap({ siteId, notice, siteSwitcher }: Props) {
             )}
 
             <div className="order-last w-full md:order-none md:w-auto md:min-w-0 md:flex-1">
-              <div className="pointer-events-auto -mr-2 flex max-w-full gap-1.5 overflow-x-auto pr-6 [mask-image:linear-gradient(to_right,black_calc(100%-28px),transparent)] [scrollbar-width:none] md:w-fit">
+              <div className="pointer-events-auto -me-2 flex max-w-full gap-1.5 overflow-x-auto pe-6 [mask-image:linear-gradient(to_right,black_calc(100%-28px),transparent)] [scrollbar-width:none] md:w-fit">
                 {FILTER_STATUSES.filter((k) => counts[k] > 0 || k === "in_zone" || k === "out_of_zone").map((k) => {
                   const active = filter === k;
                   const s = STATUS[k];
@@ -944,7 +945,7 @@ export default function LiveMap({ siteId, notice, siteSwitcher }: Props) {
                       type="button"
                       aria-pressed={active}
                       onClick={() => setFilter(active ? null : k)}
-                      title={`${s.hint}. Click to show only these.`}
+                      title={`${s.hint}. ${t("map.clickOnly")}`}
                       className={`inline-flex h-9 shrink-0 items-center gap-2 rounded-full px-3 text-[13px] font-semibold transition-all ${
                         active ? "text-white shadow-md" : `${GLASS} text-foreground hover:bg-card`
                       } ${filter && !active ? "opacity-60 hover:opacity-100" : ""}`}
@@ -969,11 +970,11 @@ export default function LiveMap({ siteId, notice, siteSwitcher }: Props) {
                 type="button"
                 onClick={startDrawing}
                 disabled={!ready || !siteId}
-                aria-label="Draw zone"
-                className="pointer-events-auto ml-auto inline-flex h-9 items-center gap-1.5 rounded-full bg-ink px-2.5 sm:px-4 text-[13px] font-semibold text-white shadow-md transition-opacity hover:opacity-90 disabled:opacity-50"
+                aria-label={t("map.drawZone")}
+                className="pointer-events-auto ms-auto inline-flex h-9 items-center gap-1.5 rounded-full bg-ink px-2.5 sm:px-4 text-[13px] font-semibold text-white shadow-md transition-opacity hover:opacity-90 disabled:opacity-50"
               >
                 <PenLine className="size-4" />
-                <span className="hidden sm:inline">Draw zone</span>
+                <span className="hidden sm:inline">{t("map.drawZone")}</span>
               </button>
             )}
           </div>
@@ -983,7 +984,7 @@ export default function LiveMap({ siteId, notice, siteSwitcher }: Props) {
           <div className="absolute top-16 left-1/2 w-max max-w-[92%] -translate-x-1/2 md:top-[4.5rem]">
             <div className="flex items-center gap-2 rounded-full bg-danger px-4 py-2 text-[13px] font-semibold text-white shadow-lg">
               <WifiOff className="size-4" />
-              Connection lost. Positions are hidden until the map reconnects.
+              {t("map.connectionLost")}
             </div>
           </div>
         )}
@@ -997,14 +998,14 @@ export default function LiveMap({ siteId, notice, siteSwitcher }: Props) {
         {viewing && lastSync !== null && !stale && live.length === 0 && workers.length > 0 && !worker && !zone && (
           <div className="absolute bottom-[124px] left-1/2 w-max max-w-[90%] -translate-x-1/2 lg:bottom-8">
             <div className={`rounded-full px-4 py-2 text-[13px] font-medium text-muted-foreground ${GLASS}`}>
-              No one is live on the map right now
+              {t("map.noneLive")}
             </div>
           </div>
         )}
 
         {/* Bottom offsets keep Google's logo and terms (bottom corners) visible, as its terms require. */}
         <MapControls
-          className={`absolute right-2 bottom-[124px] transition-[right] duration-200 lg:bottom-8 ${rightPanel ? "md:right-[21.5rem]" : "md:right-3"}`}
+          className={`absolute end-2 bottom-[124px] transition-[right] duration-200 lg:bottom-8 ${rightPanel ? "md:end-[21.5rem]" : "md:end-3"}`}
           base={base}
           fullscreen={fullscreen}
           onZoomIn={() => zoomBy(1)}
@@ -1072,20 +1073,20 @@ function LivePill({
   if (loading) {
     text = (
       <>
-        <Loader2 className="size-3.5 animate-spin text-muted-foreground" /> Connecting…
+        <Loader2 className="size-3.5 animate-spin text-muted-foreground" /> {t("map.connecting")}
       </>
     );
   } else if (stale) {
     dot = "bg-danger";
-    text = "Offline";
+    text = t("map.offline");
   } else if (pollError) {
     dot = "bg-warn";
-    text = "Reconnecting…";
+    text = t("map.reconnecting");
   } else {
     // Phones show just the green dot when all is well, so the top bar fits on one row.
     text = (
       <>
-        <span className="sr-only sm:not-sr-only">Live</span>
+        <span className="sr-only sm:not-sr-only">{t("map.live")}</span>
         <span className="hidden font-normal text-muted-foreground sm:inline">
           · {lastSync ? (ago(new Date(lastSync).toISOString(), now) ?? "now") : "now"}
         </span>
@@ -1095,7 +1096,7 @@ function LivePill({
   return (
     <div
       role="status"
-      title={pollError ? `Live positions: ${pollError}` : "Positions refresh every few seconds"}
+      title={pollError ? t("map.livePositions", { err: pollError }) : t("map.refreshHint")}
       className={`pointer-events-auto inline-flex h-9 min-w-9 items-center justify-center gap-2 rounded-full px-3 text-[13px] font-semibold sm:px-3.5 ${GLASS}`}
     >
       {!loading && <span className={`size-2 rounded-full ${dot} ${!pollError && !stale ? "s14-live-dot" : ""}`} />}

@@ -10,6 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { t } from "@/i18n";
 
 type Props = {
   open: boolean;
@@ -58,7 +59,7 @@ export default function ConfirmDialog({
       onOpenChange(false);
     } catch (err) {
       setBusy(false);
-      setError((err as Error).message || "Something went wrong. Try again.");
+      setError((err as Error).message || t("common.error"));
     }
   }
 
@@ -104,7 +105,7 @@ export default function ConfirmDialog({
 
         <DialogFooter>
           <Button variant="outline" onClick={() => change(false)} disabled={busy}>
-            Cancel
+            {t("common.cancel")}
           </Button>
           <Button
             onClick={confirm}

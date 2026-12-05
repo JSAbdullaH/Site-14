@@ -8,6 +8,7 @@ import { formatSar } from "@/shared/lib/money";
 import AdminShell from "./components/AdminShell";
 import { listCompanies } from "./api";
 import type { AdminCompany } from "./types";
+import { t, dateLocale } from "@/i18n";
 
 export default function CompaniesPage() {
   const [companies, setCompanies] = useState<AdminCompany[] | null>(null);
@@ -29,27 +30,27 @@ export default function CompaniesPage() {
   }, [search]);
 
   return (
-    <AdminShell title="Companies" subtitle={`${total} compan${total === 1 ? "y" : "ies"} using SITE14`}>
+    <AdminShell title={t("admin.companies")} subtitle={t("admin.companiesUsing", { count: total })}>
       {error && <p className="mb-5 rounded-md bg-danger-bg px-4 py-3 text-sm font-medium text-danger">{error}</p>}
-      <Input placeholder="Search companies" value={search} onChange={(e) => setSearch(e.target.value)} className="mb-4 w-64" />
+      <Input placeholder={t("admin.searchCompanies")} value={search} onChange={(e) => setSearch(e.target.value)} className="mb-4 w-64" />
 
       {companies === null ? (
         <Skeleton className="h-48 w-full" />
       ) : companies.length === 0 ? (
-        <EmptyState title="No companies found" />
+        <EmptyState title={t("admin.noCompanies")} />
       ) : (
         <div className="overflow-x-auto rounded-lg border">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Company</TableHead>
-                <TableHead>Owner</TableHead>
-                <TableHead>Team</TableHead>
-                <TableHead>Sites</TableHead>
-                <TableHead>Devices</TableHead>
-                <TableHead>Orders</TableHead>
-                <TableHead>Spent</TableHead>
-                <TableHead>Joined</TableHead>
+                <TableHead>{t("admin.company")}</TableHead>
+                <TableHead>{t("admin.owner")}</TableHead>
+                <TableHead>{t("nav.team")}</TableHead>
+                <TableHead>{t("nav.sites")}</TableHead>
+                <TableHead>{t("nav.devices")}</TableHead>
+                <TableHead>{t("admin.orders")}</TableHead>
+                <TableHead>{t("admin.spent")}</TableHead>
+                <TableHead>{t("admin.joined")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -70,19 +71,19 @@ export default function CompaniesPage() {
                     )}
                   </TableCell>
                   <TableCell className="tabular-nums">
-                    {c.users} users
-                    <span className="block text-xs text-muted-foreground">{c.employees} employees</span>
+                    {t("admin.nUsers", { n: c.users })}
+                    <span className="block text-xs text-muted-foreground">{t("admin.nEmployees", { n: c.employees })}</span>
                   </TableCell>
                   <TableCell className="tabular-nums">{c.sites}</TableCell>
                   <TableCell className="tabular-nums">
                     <Link to={`/admin/devices?company=${c.id}`} className="hover:underline">
                       {c.devices}
                     </Link>
-                    <span className="block text-xs text-ok">{c.devices_online} online</span>
+                    <span className="block text-xs text-ok">{t("admin.nOnline", { n: c.devices_online })}</span>
                   </TableCell>
                   <TableCell className="tabular-nums">{c.orders}</TableCell>
                   <TableCell className="tabular-nums">{formatSar(c.spent_halalas)}</TableCell>
-                  <TableCell className="text-muted-foreground">{new Date(c.created_at).toLocaleDateString()}</TableCell>
+                  <TableCell className="text-muted-foreground">{new Date(c.created_at).toLocaleDateString(dateLocale())}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

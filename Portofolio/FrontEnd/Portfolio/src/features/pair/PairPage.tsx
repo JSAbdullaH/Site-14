@@ -16,6 +16,7 @@ import { claimPairing, disconnectDevice, forgetStoredDevice, loadStoredDevice, l
 import { detectThisDevice } from "./detect";
 import { detectPlatform } from "./geolocation";
 import type { DetectedDevice, PairingInfo } from "./types";
+import { t } from "@/i18n";
 
 const clean = (value: string) => value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
 const pretty = (code: string) => (code.length > 4 ? `${code.slice(0, 4)}-${code.slice(4)}` : code);
@@ -47,7 +48,7 @@ export default function PairPage() {
       setInfo(await lookupPairing(value));
     } catch (err) {
       setInfo(null);
-      setError(err instanceof ApiError ? err.message : "Could not check the code. Try again.");
+      setError(err instanceof ApiError ? err.message : t("pair.checkError"));
     } finally {
       setBusy(false);
     }
@@ -61,7 +62,7 @@ export default function PairPage() {
   function submitCode(e: FormEvent) {
     e.preventDefault();
     if (code.length === 8) check(code);
-    else setError("Enter the 8-character code shown on the screen.");
+    else setError(t("pair.enter8"));
   }
 
   async function connect() {
@@ -87,12 +88,12 @@ export default function PairPage() {
         device_type: res.device.device_type,
       });
       if (!saved) {
-        setError("This browser blocks storage, so it cannot stay connected. Turn off private browsing and try again.");
+        setError(t("pair.storage"));
         return;
       }
       navigate("/tracker", { replace: true });
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not connect. Try again.");
+      setError(err instanceof ApiError ? err.message : t("pair.connectError"));
     } finally {
       setBusy(false);
     }
@@ -101,8 +102,8 @@ export default function PairPage() {
   if (needsApp && !stored) {
     return (
       <PairLayout>
-        <h1 className="text-2xl font-semibold tracking-tight">Connect this iPhone</h1>
-        <p className="mt-1 mb-6 text-sm text-muted-foreground">Your company uses SITE14 to record time on site.</p>
+        <h1 className="text-2xl font-semibold tracking-tight">{t("pair.iphone")}</h1>
+        <p className="mt-1 mb-6 text-sm text-muted-foreground">{t("pair.uses")}</p>
         <GetAppCard code={code} />
       </PairLayout>
     );
@@ -113,9 +114,9 @@ export default function PairPage() {
       <PairLayout>
         <div className="rounded-xl border bg-background p-6 text-center">
           <CheckCircle2 className="mx-auto size-10 text-ok" />
-          <h1 className="mt-3 text-xl font-semibold">Already connected</h1>
+          <h1 className="mt-3 text-xl font-semibold">{t("pair.already")}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            This {DEVICE_TYPE_LABEL[stored.device_type].toLowerCase()} is connected to {stored.company_name} as{" "}
+            {t("pair.connectedAs", { type: DEVICE_TYPE_LABEL[stored.device_type].toLowerCase(), company: stored.company_name })}{" "}
             <span className="font-mono">{stored.serial_number}</span>.
           </p>
           <div className="mt-6 grid gap-2">
@@ -123,18 +124,18 @@ export default function PairPage() {
               to="/tracker"
               className="inline-flex h-10 items-center justify-center rounded-lg bg-primary text-sm font-medium text-primary-foreground"
             >
-              Open tracker
+              {t("pair.openTracker")}
             </Link>
             <Button
               variant="ghost"
               onClick={() => {
-                if (!window.confirm("Disconnect this device? It stops sending its location and is removed from your company. Your company can connect it again later.")) return;
+                if (!window.confirm(t("pair.disconnectConfirm"))) return;
                 disconnectDevice(stored).catch(() => {});
                 forgetStoredDevice();
                 setStored(null);
               }}
             >
-              Connect to a different company
+              {t("pair.different")}
             </Button>
           </div>
         </div>
@@ -144,9 +145,9 @@ export default function PairPage() {
 
   return (
     <PairLayout>
-      <h1 className="text-2xl font-semibold tracking-tight">Connect this device</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">{t("pair.connect")}</h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        Your company uses SITE14 to record time on site. Once connected, this device shares its location while you are at work.
+        {t("pair.usesLong")}
       </p>
 
       {error && (
@@ -157,7 +158,7 @@ export default function PairPage() {
 
       {!info ? (
         <form onSubmit={submitCode} className="mt-6 rounded-xl border bg-background p-5" noValidate>
-          <Label htmlFor="pair_code">Pairing code</Label>
+          <Label htmlFor="pair_code">{t("pair.code")}</Label>
           <Input
             id="pair_code"
             value={pretty(code)}
@@ -172,16 +173,16 @@ export default function PairPage() {
             inputMode="text"
             className="mt-2 h-12 text-center font-mono text-2xl tracking-[0.2em]"
           />
-          <p className="mt-2 text-xs text-muted-foreground">Shown next to the QR code on your manager's screen.</p>
+          <p className="mt-2 text-xs text-muted-foreground">{t("pair.codeHint")}</p>
           <Button type="submit" className="mt-5 h-10 w-full" disabled={busy || code.length !== 8}>
             {busy ? <Loader2 className="animate-spin" /> : null}
-            Continue
+            {t("common.continue")}
           </Button>
         </form>
       ) : (
         <div className="mt-6 space-y-4">
           <div className="rounded-xl border bg-background p-5">
-            <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Connecting to</p>
+            <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{t("pair.connectingTo")}</p>
             <p className="mt-2 flex items-center gap-2 text-lg font-semibold">
               <Building2 className="size-5 text-muted-foreground" />
               {info.company_name}
@@ -189,13 +190,13 @@ export default function PairPage() {
             {info.employee && (
               <p className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
                 <UserRound className="size-4" />
-                Carried by {info.employee.full_name}
+                {t("pair.carriedBy", { name: info.employee.full_name })}
               </p>
             )}
           </div>
 
           <div className="rounded-xl border bg-background p-5">
-            <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Detected device</p>
+            <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{t("pair.detected")}</p>
             {!detected || !deviceType ? (
               <Skeleton className="mt-3 h-14 w-full" />
             ) : (
@@ -206,13 +207,13 @@ export default function PairPage() {
                   </span>
                   <div className="min-w-0">
                     <p className="font-semibold">{DEVICE_TYPE_LABEL[deviceType]}</p>
-                    <p className="truncate text-sm text-muted-foreground">{detected.summary || "Browser device"}</p>
+                    <p className="truncate text-sm text-muted-foreground">{detected.summary || t("pair.browserDevice")}</p>
                   </div>
                 </div>
 
                 {detected.choices.length > 1 && (
                   <fieldset className="mt-4">
-                    <legend className="mb-2 text-sm font-medium">Is this right?</legend>
+                    <legend className="mb-2 text-sm font-medium">{t("pair.right")}</legend>
                     <div className="flex flex-wrap gap-2">
                       {detected.choices.map((t) => (
                         <button
@@ -234,12 +235,12 @@ export default function PairPage() {
 
                 {!info.label && (
                   <div className="mt-4 grid gap-2">
-                    <Label htmlFor="device_name">Name (optional)</Label>
+                    <Label htmlFor="device_name">{t("pair.nameOpt")}</Label>
                     <Input
                       id="device_name"
                       value={name}
                       maxLength={80}
-                      placeholder="For example: Ahmed's phone"
+                      placeholder={t("pair.namePh")}
                       onChange={(e) => setName(e.target.value)}
                     />
                   </div>
@@ -250,13 +251,13 @@ export default function PairPage() {
 
           {!window.isSecureContext && (
             <p className="rounded-md bg-warn-bg px-4 py-3 text-sm text-warn">
-              This page is not on a secure (https) address, so the browser will not share the location. Ask your administrator for the https link.
+              {t("pair.insecure")}
             </p>
           )}
 
           <Button className="h-11 w-full" onClick={connect} disabled={busy || !detected}>
             {busy ? <Loader2 className="animate-spin" /> : null}
-            Connect device
+            {t("pair.connectDevice")}
           </Button>
           <button
             type="button"
@@ -267,7 +268,7 @@ export default function PairPage() {
               navigate("/pair", { replace: true });
             }}
           >
-            Use a different code
+            {t("pair.otherCode")}
           </button>
         </div>
       )}

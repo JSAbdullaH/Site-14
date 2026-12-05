@@ -16,6 +16,8 @@ import { listEmployees } from "@/features/employees/api";
 import type { Employee } from "@/features/employees/types";
 import { createTask } from "../api";
 import { todayInRiyadh } from "../types";
+import { t } from "@/i18n";
+import AppSelect from "@/shared/components/AppSelect";
 
 type SiteOption = { id: string; name: string };
 
@@ -28,8 +30,6 @@ type Props = {
   defaultEmployeeId?: string;
 };
 
-const selectClass =
-  "h-9 rounded-md border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive";
 
 export default function NewTaskDialog({
   open,
@@ -80,11 +80,11 @@ export default function NewTaskDialog({
 
   function validate() {
     const next: Record<string, string> = {};
-    if (title.trim().length < 2) next.title = "Enter a task title";
-    if (title.trim().length > 150) next.title = "Use at most 150 characters";
-    if (!siteId) next.site_id = "Choose a site";
-    if (!employeeId) next.employee_id = "Choose an employee";
-    if (!scheduledFor) next.scheduled_for = "Choose a day";
+    if (title.trim().length < 2) next.title = t("tasks.enterTitle");
+    if (title.trim().length > 150) next.title = t("validation.max150");
+    if (!siteId) next.site_id = t("map.chooseSite");
+    if (!employeeId) next.employee_id = t("tasks.chooseEmployee");
+    if (!scheduledFor) next.scheduled_for = t("tasks.chooseDay");
     setErrors(next);
     return Object.keys(next).length === 0;
   }
@@ -116,8 +116,8 @@ export default function NewTaskDialog({
     <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>New task</DialogTitle>
-          <DialogDescription>Give a worker a piece of work for a day.</DialogDescription>
+          <DialogTitle>{t("tasks.new")}</DialogTitle>
+          <DialogDescription>{t("tasks.newDesc")}</DialogDescription>
         </DialogHeader>
 
         <form onSubmit={submit} noValidate>
@@ -129,8 +129,8 @@ export default function NewTaskDialog({
 
           <FormField
             id="task_title"
-            label="Task"
-            placeholder="Pour the second floor slab"
+            label={t("tasks.task")}
+            placeholder={t("tasks.titlePh")}
             value={title}
             maxLength={150}
             error={errors.title}
@@ -138,46 +138,33 @@ export default function NewTaskDialog({
           />
 
           <div className="mb-5 grid gap-2">
-            <Label htmlFor="task_site">Site</Label>
-            <select
+            <Label htmlFor="task_site">{t("map.site")}</Label>
+            <AppSelect
               id="task_site"
               value={siteId}
-              aria-invalid={Boolean(errors.site_id)}
-              onChange={(e) => {
-                setSiteId(e.target.value);
+              invalid={Boolean(errors.site_id)}
+              onValueChange={(v) => {
+                setSiteId(v);
                 setEmployeeId("");
               }}
-              className={selectClass}
-            >
-              <option value="">Choose a site</option>
-              {sites.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
+              options={[{ value: "", label: t("map.chooseSite") }, ...sites.map((s) => ({ value: s.id, label: s.name }))]}
+            />
             {errors.site_id && <p className="text-sm font-medium text-destructive">{errors.site_id}</p>}
           </div>
 
           <div className="mb-5 grid gap-2">
-            <Label htmlFor="task_employee">Employee</Label>
-            <select
+            <Label htmlFor="task_employee">{t("tasks.employee")}</Label>
+            <AppSelect
               id="task_employee"
               value={employeeId}
               disabled={!siteId}
-              aria-invalid={Boolean(errors.employee_id)}
-              onChange={(e) => setEmployeeId(e.target.value)}
-              className={selectClass}
-            >
-              <option value="">
-                {siteId && employees.length === 0 ? "No active workers on this site" : "Choose an employee"}
-              </option>
-              {employees.map((emp) => (
-                <option key={emp.id} value={emp.id}>
-                  {emp.full_name}
-                </option>
-              ))}
-            </select>
+              invalid={Boolean(errors.employee_id)}
+              onValueChange={setEmployeeId}
+              options={[
+                { value: "", label: siteId && employees.length === 0 ? t("tasks.noWorkers") : t("tasks.chooseEmployee") },
+                ...employees.map((emp) => ({ value: emp.id, label: emp.full_name })),
+              ]}
+            />
             {errors.employee_id && (
               <p className="text-sm font-medium text-destructive">{errors.employee_id}</p>
             )}
@@ -185,7 +172,7 @@ export default function NewTaskDialog({
 
           <FormField
             id="task_day"
-            label="Day"
+            label={t("tasks.day")}
             type="date"
             value={scheduledFor}
             error={errors.scheduled_for}
@@ -194,10 +181,10 @@ export default function NewTaskDialog({
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={close}>
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button type="submit" disabled={busy}>
-              {busy ? "Creating..." : "Create task"}
+              {busy ? t("common.creating") : t("tasks.create")}
             </Button>
           </DialogFooter>
         </form>

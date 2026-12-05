@@ -6,6 +6,7 @@ import FormField from "@/shared/components/FormField";
 import { apiFetch } from "@/shared/lib/api";
 import { resetPasswordSchema } from "@/shared/lib/validation";
 import { useFormValidation } from "@/shared/lib/useFormValidation";
+import { t } from "@/i18n";
 
 export default function ResetPassword() {
   const [params] = useSearchParams();
@@ -28,7 +29,7 @@ export default function ResetPassword() {
     const result = form.validateAll({ token, password });
     const mismatch = password !== confirm;
 
-    if (mismatch) setConfirmError("The two passwords do not match");
+    if (mismatch) setConfirmError(t("auth.mismatch"));
     if (!result.ok || mismatch) return;
 
     setBusy(true);
@@ -49,15 +50,15 @@ export default function ResetPassword() {
     return (
       <main className="flex min-h-screen items-center justify-center px-5">
         <div className="w-full max-w-md rounded-xl border bg-card p-8">
-          <h1 className="mb-1 text-2xl font-semibold tracking-tight">Link not valid</h1>
+          <h1 className="mb-1 text-2xl font-semibold tracking-tight">{t("auth.linkInvalid")}</h1>
           <p className="text-sm text-muted-foreground">
-            This page needs the link from your email. Ask for a new one.
+            {t("auth.needLink")}
           </p>
           <Link
             to="/forgot-password"
             className="mt-8 inline-block text-sm font-medium text-primary"
           >
-            Send a new link
+            {t("auth.newLink")}
           </Link>
         </div>
       </main>
@@ -68,10 +69,10 @@ export default function ResetPassword() {
     <main className="flex min-h-screen items-center justify-center px-5">
       <div className="w-full max-w-md rounded-xl border bg-card p-8">
         <h1 className="mb-1 text-2xl font-semibold tracking-tight">
-          Set a new password
+          {t("auth.setNew")}
         </h1>
         <p className="mb-8 text-sm text-muted-foreground">
-          Choose a password you have not used before.
+          {t("auth.newHint")}
         </p>
 
         {formError && (
@@ -83,9 +84,9 @@ export default function ResetPassword() {
         <form onSubmit={submit} noValidate>
           <FormField
             id="password"
-            label="New password"
+            label={t("auth.newPassword")}
             type="password"
-            hint="At least 10 characters"
+            hint={t("auth.min10")}
             value={password}
             error={form.errors.password}
             onChange={(e) => {
@@ -97,7 +98,7 @@ export default function ResetPassword() {
 
           <FormField
             id="confirm"
-            label="Confirm new password"
+            label={t("auth.confirmNew")}
             type="password"
             value={confirm}
             error={confirmError}
@@ -108,14 +109,14 @@ export default function ResetPassword() {
           />
 
           <Button type="submit" className="w-full" disabled={busy}>
-            {busy ? "Saving..." : "Save password"}
+            {busy ? t("common.savingDots") : t("auth.savePassword")}
           </Button>
 
           <Link
             to="/signin"
             className="mt-5 inline-block text-sm font-medium text-muted-foreground hover:text-primary"
           >
-            Back to sign in
+            {t("auth.backSignIn")}
           </Link>
         </form>
       </div>

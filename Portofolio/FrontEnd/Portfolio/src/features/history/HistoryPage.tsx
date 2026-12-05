@@ -17,6 +17,8 @@ import PathReplay from "./components/PathReplay";
 import { getDailyRecord, getHistory } from "./api";
 import { longDate, shiftDay, todayInRiyadh } from "./format";
 import type { DailyRecord, MovementHistory } from "./types";
+import { t } from "@/i18n";
+import AppSelect from "@/shared/components/AppSelect";
 
 const fieldClass =
   "h-9 rounded-md border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50";
@@ -91,47 +93,33 @@ export default function HistoryPage() {
   const record = view?.record;
 
   return (
-    <AppShell title="History" subtitle="A worker's day: attendance, time per zone, alerts and corrections">
+    <AppShell title={t("nav.history")} subtitle={t("history.subtitle")}>
       <div className="mb-6 flex flex-wrap items-end gap-3 rounded-xl border bg-background p-4">
         <div className="grid min-w-0 flex-1 gap-1.5 sm:flex-none">
-          <Label htmlFor="history_employee">Employee</Label>
-          <select
+          <Label htmlFor="history_employee">{t("tasks.employee")}</Label>
+          <AppSelect
             id="history_employee"
             value={employeeId}
-            onChange={(e) => choose({ employee: e.target.value })}
-            className={`${fieldClass} w-full sm:w-72`}
-          >
-            <option value="">Choose an employee</option>
-            {/* Linked from elsewhere, but not in the first 100: keep it selectable. */}
-            {employeeId && !chosen && record && <option value={employeeId}>{record.employee.full_name}</option>}
-            <optgroup label="Active">
-              {active.map((e) => (
-                <option key={e.id} value={e.id}>
-                  {e.full_name}
-                  {e.employee_number ? ` (${e.employee_number})` : ""}
-                </option>
-              ))}
-            </optgroup>
-            {removed.length > 0 && (
-              <optgroup label="Removed">
-                {removed.map((e) => (
-                  <option key={e.id} value={e.id}>
-                    {e.full_name}
-                    {e.employee_number ? ` (${e.employee_number})` : ""}
-                  </option>
-                ))}
-              </optgroup>
-            )}
-          </select>
+            onValueChange={(v) => choose({ employee: v })}
+            className="w-full sm:w-72"
+            options={[
+              { value: "", label: t("tasks.chooseEmployee") },
+              ...(employeeId && !chosen && record ? [{ value: employeeId, label: record.employee.full_name }] : []),
+            ]}
+            groups={[
+              { label: t("common.active"), options: active.map((e) => ({ value: e.id, label: `${e.full_name}${e.employee_number ? ` · ${e.employee_number}` : ""}` })) },
+              { label: t("emp.removed"), options: removed.map((e) => ({ value: e.id, label: `${e.full_name}${e.employee_number ? ` · ${e.employee_number}` : ""}` })) },
+            ]}
+          />
         </div>
 
         <div className="grid gap-1.5">
-          <Label htmlFor="history_date">Day</Label>
+          <Label htmlFor="history_date">{t("tasks.day")}</Label>
           <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={() => choose({ date: shiftDay(date, -1) })}
-              aria-label="Previous day"
+              aria-label={t("history.prev")}
               className="inline-flex size-9 items-center justify-center rounded-md border border-input hover:bg-secondary"
             >
               <ChevronLeft className="size-4" />
@@ -148,7 +136,7 @@ export default function HistoryPage() {
               type="button"
               onClick={() => choose({ date: shiftDay(date, 1) })}
               disabled={date >= today}
-              aria-label="Next day"
+              aria-label={t("history.next")}
               className="inline-flex size-9 items-center justify-center rounded-md border border-input hover:bg-secondary disabled:pointer-events-none disabled:opacity-40"
             >
               <ChevronRight className="size-4" />
@@ -157,10 +145,10 @@ export default function HistoryPage() {
               <button
                 type="button"
                 onClick={() => choose({ date: "" })}
-                className="ml-1 inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium text-primary hover:bg-secondary"
+                className="ms-1 inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium text-primary hover:bg-secondary"
               >
                 <CalendarDays className="size-4" />
-                Today
+                {t("common.today")}
               </button>
             )}
           </div>
@@ -169,15 +157,15 @@ export default function HistoryPage() {
 
       {listError && (
         <p className="mb-5 rounded-md bg-warn-bg px-4 py-3 text-sm font-medium text-warn">
-          Could not load the employee list: {listError}
+          {t("history.listError", { msg: listError })}
         </p>
       )}
       {error && <p className="mb-5 rounded-md bg-danger-bg px-4 py-3 text-sm font-medium text-danger">{error}</p>}
 
       {!employeeId ? (
         <EmptyState
-          title="Choose an employee"
-          description="Pick a worker and a day to see their record, their movements and any corrections."
+          title={t("tasks.chooseEmployee")}
+          description={t("history.pick")}
         />
       ) : loading ? (
         <div className="space-y-4" aria-busy="true">
@@ -198,7 +186,7 @@ export default function HistoryPage() {
             <div className="min-w-0 flex-1">
               <h2 className="flex flex-wrap items-center gap-2 text-lg font-semibold leading-tight">
                 {record.employee.full_name}
-                {chosen && chosen.status !== "active" && <StatusBadge tone="neutral">Removed</StatusBadge>}
+                {chosen && chosen.status !== "active" && <StatusBadge tone="neutral">{t("emp.removed")}</StatusBadge>}
               </h2>
               <p className="mt-0.5 text-sm text-muted-foreground">
                 {record.employee.job_category}
@@ -210,20 +198,20 @@ export default function HistoryPage() {
               className="inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium hover:bg-secondary"
             >
               <FileText className="size-4" />
-              Issue a report
+              {t("history.issueReport")}
             </Link>
           </div>
 
           <Tabs value={tab} onValueChange={(v) => choose({ tab: v === "record" ? "" : (v as Tab) })}>
             <TabsList className="mb-5">
-              <TabsTrigger value="record">Daily record</TabsTrigger>
+              <TabsTrigger value="record">{t("history.daily")}</TabsTrigger>
               <TabsTrigger value="movement">
-                Movement
+                {t("history.movement")}
                 {view.movement.sessions.length > 0 && (
-                  <span className="ml-1.5 text-xs tabular-nums text-muted-foreground">{view.movement.sessions.length}</span>
+                  <span className="ms-1.5 text-xs tabular-nums text-muted-foreground">{view.movement.sessions.length}</span>
                 )}
               </TabsTrigger>
-              <TabsTrigger value="replay">Replay</TabsTrigger>
+              <TabsTrigger value="replay">{t("history.replay")}</TabsTrigger>
             </TabsList>
             <TabsContent value="record">
               <DailyRecordView record={record} onCorrect={() => setCorrecting(true)} />
@@ -243,7 +231,7 @@ export default function HistoryPage() {
           />
         </>
       ) : !error ? (
-        <EmptyState title="Nothing to show" description="Pick another employee or day." />
+        <EmptyState title={t("history.nothing")} description={t("history.pickOther")} />
       ) : null}
     </AppShell>
   );

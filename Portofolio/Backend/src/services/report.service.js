@@ -322,8 +322,30 @@ async function verify(referenceNumber) {
   };
 }
 
+async function history(auth, { site_id: siteId, limit }) {
+  const rows = await reportModel.listForCompany(auth.db, { siteId, limit });
+  return rows.map((r) => ({
+    reference_number: r.referenceNumber,
+    report_type: r.reportType,
+    period_start: r.periodStart.toISOString().slice(0, 10),
+    period_end: r.periodEnd.toISOString().slice(0, 10),
+    file_size_bytes: r.fileSizeBytes,
+    issued_at: r.createdAt.toISOString(),
+    issued_by: r.creator.fullName,
+    site: { id: r.site.id, name: r.site.name },
+  }));
+}
+
+async function file(auth, referenceNumber) {
+  const row = await reportModel.findFile(auth.db, referenceNumber);
+  if (!row) throw new AppError(404, 'NOT_FOUND', 'No report was issued with this reference');
+  const pdf = await fs.readFile(path.join(STORAGE, path.basename(row.filePath))).catch(() => null);
+  if (!pdf) throw new AppError(410, 'REPORT_FILE_MISSING', 'The PDF for this report is no longer stored on the server');
+  return { reference: row.referenceNumber, pdf };
+}
+
 process.on('beforeExit', async () => {
   if (browser) await browser.close().catch(() => {});
 });
 
-module.exports = { generate, verify, buildDailyRecords, getBrowser, openPage };
+module.exports = { generate, verify, history, file, buildDailyRecords, getBrowser, openPage };

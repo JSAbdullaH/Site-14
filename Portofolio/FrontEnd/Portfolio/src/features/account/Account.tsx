@@ -1,8 +1,10 @@
 ﻿import { useEffect, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { toast } from "sonner";
-import { Building2, KeyRound, Lock, Monitor, Moon, Palette, ShieldCheck, Sun, UserRound } from "lucide-react";
+import { Building2, KeyRound, Lock, Monitor, Moon, Palette, ShieldCheck, Sun, UserRound, Languages } from "lucide-react";
 import { useTheme } from "next-themes";
+import { useTranslation } from "react-i18next";
+import { setLanguage, t, dateLocale } from "@/i18n";
 import AppShell from "@/shared/components/AppShell";
 import FormField from "@/shared/components/FormField";
 import { Button } from "@/components/ui/button";
@@ -23,7 +25,7 @@ type Company = {
 };
 
 const sinceText = (iso?: string) =>
-  iso ? new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "long" }) : null;
+  iso ? new Date(iso).toLocaleDateString(dateLocale(), { year: "numeric", month: "long" }) : null;
 
 function initials(name?: string) {
   return (name ?? "?")
@@ -49,9 +51,9 @@ function LockedField({ id, label, value, hint }: { id: string; label: string; va
           readOnly
           aria-readonly="true"
           aria-describedby={`${id}_hint`}
-          className="cursor-default bg-muted/50 pr-9 text-muted-foreground"
+          className="cursor-default bg-muted/50 pe-9 text-muted-foreground"
         />
-        <Lock className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+        <Lock className="pointer-events-none absolute top-1/2 end-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
       </div>
       <p id={`${id}_hint`} className="text-sm text-muted-foreground">
         {hint}
@@ -69,14 +71,14 @@ function RoleBadge({ role }: { role?: Role | string }) {
   );
 }
 
-function Section({ icon, title, description, children }: { icon: ReactNode; title: string; description: string; children: ReactNode }) {
+function Section({ icon, title, description, children }: { icon: ReactNode; title: string; description?: string; children: ReactNode }) {
   return (
     <section className="rounded-xl border bg-card">
       <header className="flex items-start gap-3 border-b px-6 py-5">
         <span className="mt-0.5 text-muted-foreground">{icon}</span>
         <div>
           <h2 className="text-lg font-semibold">{title}</h2>
-          <p className="text-sm text-muted-foreground">{description}</p>
+          {description && <p className="text-sm text-muted-foreground">{description}</p>}
         </div>
       </header>
       <div className="px-6 pt-6 pb-1">{children}</div>
@@ -89,25 +91,32 @@ function SaveBar({ dirty, busy, onReset }: { dirty: boolean; busy: boolean; onRe
     <div className="-mx-6 mt-1 flex items-center justify-end gap-2 border-t bg-muted/30 px-6 py-3">
       {dirty && (
         <Button type="button" variant="ghost" onClick={onReset} disabled={busy}>
-          Discard
+          {t("common.discard")}
         </Button>
       )}
       <Button type="submit" disabled={!dirty || busy}>
-        {busy ? "Saving..." : "Save changes"}
+        {busy ? t("common.savingDots") : t("common.saveChanges")}
       </Button>
     </div>
   );
 }
 
 const THEMES = [
-  { value: "light", label: "Light", icon: Sun },
-  { value: "dark", label: "Dark", icon: Moon },
-  { value: "system", label: "System", icon: Monitor },
+  { value: "light", label: t("account.light"), icon: Sun },
+  { value: "dark", label: t("account.dark"), icon: Moon },
+  { value: "system", label: t("account.system"), icon: Monitor },
+] as const;
+
+const LANGUAGES = [
+  { value: "en", label: "English" },
+  { value: "ar", label: "العربية" },
 ] as const;
 
 export default function Account() {
   const admin = isAdmin();
   const { theme, setTheme } = useTheme();
+  const { t, i18n } = useTranslation();
+  const language = i18n.resolvedLanguage === "ar" ? "ar" : "en";
   const [me, setMe] = useState<Me | null>(() => getUser());
   const [name, setName] = useState(() => getUser()?.full_name ?? "");
   const [nameError, setNameError] = useState("");
@@ -148,7 +157,7 @@ export default function Account() {
     e.preventDefault();
     const trimmed = name.trim();
     if (trimmed.length < 2) {
-      setNameError("Name needs at least 2 characters");
+      setNameError(t("account.nameMin"));
       return;
     }
     setSavingProfile(true);
@@ -158,7 +167,7 @@ export default function Account() {
       setMe(updated);
       setName(updated.full_name);
       saveUser({ id: updated.id, full_name: updated.full_name, email: updated.email, role: updated.role });
-      toast.success("Your name is updated");
+      toast.success(t("account.nameSaved"));
     } catch (err) {
       setNameError(fieldError(err, "full_name") ?? (err as Error).message);
     } finally {
@@ -173,7 +182,7 @@ export default function Account() {
     if (companyName.trim() !== company.name) body.name = companyName.trim();
     if (cr.trim() !== (company.commercial_registration ?? "")) body.commercial_registration = cr.trim() || null;
     if (typeof body.name === "string" && body.name.length < 2) {
-      setCompanyErrors({ name: "Company name needs at least 2 characters" });
+      setCompanyErrors({ name: t("account.companyMin") });
       return;
     }
     setSavingCompany(true);
@@ -183,7 +192,7 @@ export default function Account() {
       setCompany(updated);
       setCompanyName(updated.name);
       setCr(updated.commercial_registration ?? "");
-      toast.success("Company details are updated");
+      toast.success(t("account.companySaved"));
     } catch (err) {
       const nameErr = fieldError(err, "name");
       const crErr = fieldError(err, "commercial_registration");
@@ -207,20 +216,20 @@ export default function Account() {
   const memberSince = sinceText(me?.created_at);
 
   return (
-    <AppShell title="Account" subtitle="Your profile and company">
+    <AppShell title={t("nav.account")} subtitle={t("account.subtitle")}>
       <div className="flex max-w-3xl flex-col gap-6">
         <section className="flex flex-col gap-4 rounded-xl border bg-card p-6 sm:flex-row sm:items-center">
           <span className="flex size-16 shrink-0 items-center justify-center rounded-full bg-primary text-xl font-semibold text-primary-foreground">
             {initials(me?.full_name)}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-xl font-semibold">{me?.full_name ?? "Your account"}</p>
+            <p className="truncate text-xl font-semibold">{me?.full_name ?? t("account.yours")}</p>
             <p className="truncate text-sm text-muted-foreground">{me?.email}</p>
             {(company || memberSince) && (
               <p className="mt-1 truncate text-sm text-muted-foreground">
                 {company?.name}
                 {company && memberSince ? " · " : ""}
-                {memberSince ? `Member since ${memberSince}` : ""}
+                {memberSince ? t("account.memberSince", { date: memberSince }) : ""}
               </p>
             )}
           </div>
@@ -229,11 +238,11 @@ export default function Account() {
           </div>
         </section>
 
-        <Section icon={<UserRound className="size-5" />} title="Your profile" description="How you appear to your team.">
+        <Section icon={<UserRound className="size-5" />} title={t("account.profile")} description={t("account.profileDesc")}>
           <form onSubmit={saveProfile} noValidate>
             <FormField
               id="u_name"
-              label="Full name"
+              label={t("common.fullName")}
               value={name}
               maxLength={120}
               autoComplete="name"
@@ -243,12 +252,12 @@ export default function Account() {
               }}
               error={nameError}
             />
-            <LockedField id="u_email" label="Email" value={me?.email ?? ""} hint="You sign in with this email, so it cannot be changed here." />
+            <LockedField id="u_email" label={t("common.email")} value={me?.email ?? ""} hint={t("account.emailLocked")} />
             <LockedField
               id="u_role"
-              label="Role"
+              label={t("common.role")}
               value={roleLabel(me?.role)}
-              hint={`${me?.role ? `${ROLE_DESCRIPTION[me.role] ?? ""} ` : ""}Roles are set by a company admin and cannot be changed here.`}
+              hint={`${me?.role ? `${ROLE_DESCRIPTION[me.role] ?? ""} ` : ""}${t("account.rolesHint")}`}
             />
             <SaveBar dirty={profileDirty} busy={savingProfile} onReset={() => { setName(me?.full_name ?? ""); setNameError(""); }} />
           </form>
@@ -256,8 +265,8 @@ export default function Account() {
 
         <Section
           icon={<Building2 className="size-5" />}
-          title="Company details"
-          description={admin ? "Shown on reports and invitations." : "Only a company admin can change these."}
+          title={t("account.company")}
+          description={admin ? t("account.companyDesc") : t("account.onlyAdmin")}
         >
           {loadError && <p className="mb-5 rounded-md bg-warn-bg px-4 py-3 text-sm font-medium text-warn">{loadError}</p>}
 
@@ -270,7 +279,7 @@ export default function Account() {
             <form onSubmit={saveCompany} noValidate>
               <FormField
                 id="c_name"
-                label="Company name"
+                label={t("common.companyName")}
                 value={companyName}
                 maxLength={150}
                 autoComplete="organization"
@@ -282,17 +291,16 @@ export default function Account() {
               />
               <FormField
                 id="c_cr"
-                label="Commercial register"
+                label={t("common.cr")}
                 value={cr}
                 maxLength={50}
-                placeholder="Not set"
+                placeholder={t("common.notSet")}
                 inputMode="numeric"
                 onChange={(e) => {
                   setCr(e.target.value);
                   setCompanyErrors((x) => ({ ...x, cr: undefined }));
                 }}
                 error={companyErrors.cr}
-                hint="Optional. Leave empty to remove it."
               />
               <SaveBar
                 dirty={companyDirty}
@@ -306,20 +314,20 @@ export default function Account() {
             </form>
           ) : company ? (
             <>
-              <LockedField id="c_name" label="Company name" value={company.name} hint="Ask a company admin to change it." />
+              <LockedField id="c_name" label={t("common.companyName")} value={company.name} hint={t("account.askAdmin")} />
               <LockedField
                 id="c_cr"
-                label="Commercial register"
-                value={company.commercial_registration ?? "Not set"}
-                hint="Ask a company admin to change it."
+                label={t("common.cr")}
+                value={company.commercial_registration ?? t("common.notSet")}
+                hint={t("account.askAdmin")}
               />
             </>
           ) : null}
         </Section>
 
-        <Section icon={<Palette className="size-5" />} title="Appearance" description="System follows the light or dark setting of your device.">
+        <Section icon={<Palette className="size-5" />} title={t("account.appearance")}>
           <div className="pb-5">
-            <div role="radiogroup" aria-label="Theme" className="inline-flex rounded-lg bg-secondary p-1 text-sm font-medium">
+            <div role="radiogroup" aria-label={t("account.theme")} className="inline-flex rounded-lg bg-secondary p-1 text-sm font-medium">
               {THEMES.map(({ value, label, icon: Icon }) => (
                 <button
                   key={value}
@@ -336,18 +344,37 @@ export default function Account() {
                 </button>
               ))}
             </div>
+            <p className="mt-5 mb-2 text-sm font-medium">{t("settings.language")}</p>
+            <div role="radiogroup" aria-label={t("settings.language")} className="inline-flex rounded-lg bg-secondary p-1 text-sm font-medium">
+              {LANGUAGES.map(({ value, label }) => (
+                <button
+                  key={value}
+                  type="button"
+                  role="radio"
+                  lang={value}
+                  aria-checked={language === value}
+                  onClick={() => setLanguage(value)}
+                  className={`inline-flex items-center gap-2 rounded-md px-4 py-2 transition-colors ${
+                    language === value ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  <Languages className="size-4" />
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
         </Section>
 
-        <Section icon={<KeyRound className="size-5" />} title="Password" description="We email you a one-time link to set a new one.">
+        <Section icon={<KeyRound className="size-5" />} title={t("common.password")} description={t("account.passwordDesc")}>
           <div className="pb-5">
             {resetSent ? (
               <p className="rounded-md bg-ok-bg px-4 py-3 text-sm text-ok">
-                If an account exists for <span className="font-medium">{me?.email}</span>, we sent a link to set a new password.
+                {t("account.ifExists")} <span className="font-medium">{me?.email}</span>{t("account.linkSent")}
               </p>
             ) : (
               <Button onClick={sendReset} disabled={sendingReset || !me?.email} variant="outline">
-                {sendingReset ? "Sending..." : "Send password link"}
+                {sendingReset ? t("common.sending") : t("account.sendLink")}
               </Button>
             )}
           </div>

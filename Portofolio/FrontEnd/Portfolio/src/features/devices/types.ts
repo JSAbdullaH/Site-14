@@ -1,5 +1,6 @@
 import { deviceSerial } from "@/shared/lib/validation";
 import type { DeviceHealth, DeviceSource, DeviceType } from "@/shared/lib/deviceTypes";
+import { t } from "@/i18n";
 
 export type { DeviceHealth, DeviceSource, DeviceType };
 
@@ -92,7 +93,7 @@ export function inTransit(d: Device) {
 
 export function clockLabel(offset: number | null) {
   if (offset === null || Math.abs(offset) < 5) return null;
-  return offset > 0 ? `${offset} s slow` : `${-offset} s fast`;
+  return offset > 0 ? t("devices.clockSlow", { n: offset }) : t("devices.clockFast", { n: -offset });
 }
 
 export function parseSerials(text: string) {

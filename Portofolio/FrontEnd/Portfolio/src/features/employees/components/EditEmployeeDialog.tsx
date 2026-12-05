@@ -17,6 +17,8 @@ import { useFormValidation } from "@/shared/lib/useFormValidation";
 import { listSites } from "@/features/sites/api";
 import { updateEmployee } from "../api";
 import type { Employee, UpdateEmployeeInput } from "../types";
+import { t } from "@/i18n";
+import AppSelect from "@/shared/components/AppSelect";
 
 type SiteOption = { id: string; name: string };
 
@@ -57,7 +59,7 @@ export default function EditEmployeeDialog({ employee, onClose, onSaved }: Props
   // The current site stays choosable even if it was deactivated since.
   const siteOptions =
     employee.site_id && !sites.some((s) => s.id === employee.site_id)
-      ? [{ id: employee.site_id, name: employee.site_name ?? "Current site" }, ...sites]
+      ? [{ id: employee.site_id, name: employee.site_name ?? t("emp.currentSite") }, ...sites]
       : sites;
 
   async function submit(e: FormEvent) {
@@ -97,9 +99,9 @@ export default function EditEmployeeDialog({ employee, onClose, onSaved }: Props
     <Dialog open onOpenChange={(next) => !next && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Edit {employee.full_name}</DialogTitle>
+          <DialogTitle>{t("emp.editTitle", { name: employee.full_name })}</DialogTitle>
           <DialogDescription>
-            Moving a worker to another site sends their hours there from now on.
+            {t("emp.moveHint")}
           </DialogDescription>
         </DialogHeader>
 
@@ -112,7 +114,7 @@ export default function EditEmployeeDialog({ employee, onClose, onSaved }: Props
 
           <FormField
             id="edit_full_name"
-            label="Full name"
+            label={t("common.fullName")}
             value={fullName}
             error={form.errors.full_name}
             onChange={(e) => {
@@ -124,8 +126,8 @@ export default function EditEmployeeDialog({ employee, onClose, onSaved }: Props
 
           <FormField
             id="edit_job_category"
-            label="Job category"
-            hint="Sets the daily hour limit for this worker"
+            label={t("emp.job")}
+            hint={t("emp.jobHint")}
             value={jobCategory}
             error={form.errors.job_category}
             onChange={(e) => {
@@ -137,8 +139,8 @@ export default function EditEmployeeDialog({ employee, onClose, onSaved }: Props
 
           <FormField
             id="edit_number"
-            label="Employee number"
-            hint="Optional, must be unique in your company"
+            label={t("emp.number")}
+            hint={t("emp.numberHint")}
             value={employeeNumber}
             error={form.errors.employee_number}
             onChange={(e) => {
@@ -149,20 +151,13 @@ export default function EditEmployeeDialog({ employee, onClose, onSaved }: Props
           />
 
           <div className="mb-5 grid gap-2">
-            <Label htmlFor="edit_site">Site</Label>
-            <select
+            <Label htmlFor="edit_site">{t("map.site")}</Label>
+            <AppSelect
               id="edit_site"
               value={siteId}
-              onChange={(e) => setSiteId(e.target.value)}
-              className="h-9 rounded-md border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-            >
-              <option value="">Not assigned</option>
-              {siteOptions.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
+              onValueChange={setSiteId}
+              options={[{ value: "", label: t("emp.notAssigned") }, ...siteOptions.map((s) => ({ value: s.id, label: s.name }))]}
+            />
           </div>
 
           <label className="mb-6 flex items-start gap-3 rounded-md border bg-secondary/40 p-4 text-sm">
@@ -174,21 +169,20 @@ export default function EditEmployeeDialog({ employee, onClose, onSaved }: Props
             />
             <span>
               <span className="font-medium">
-                This worker signed the location-tracking consent form.
+                {t("emp.consentSigned")}
               </span>
               <span className="mt-1 block text-muted-foreground">
-                Without it, nothing their device sends is stored. Consent cannot
-                be withdrawn while they are on site.
+                {t("emp.consentEditHint")}
               </span>
             </span>
           </label>
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button type="submit" disabled={busy}>
-              {busy ? "Saving..." : "Save changes"}
+              {busy ? t("common.savingDots") : t("common.saveChanges")}
             </Button>
           </DialogFooter>
         </form>

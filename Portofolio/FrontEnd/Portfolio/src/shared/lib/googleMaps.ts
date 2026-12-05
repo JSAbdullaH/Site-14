@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import "./googleMaps.css";
+import i18n, { t } from "@/i18n";
 
 const KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined;
 
@@ -11,13 +12,13 @@ let authFailed = false;
 const authListeners = new Set<() => void>();
 
 const AUTH_ERROR =
-  "Google Maps rejected the API key. Check that the Maps JavaScript API is enabled, billing is on, and this domain is allowed for the key.";
+  t("maps.keyRejected");
 
 export function loadGoogleMaps(): Promise<Maps> {
   if (loading) return loading;
   loading = new Promise<Maps>((resolve, reject) => {
     if (!KEY) {
-      reject(new Error("Google Maps key is missing. Set VITE_GOOGLE_MAPS_API_KEY in .env.local."));
+      reject(new Error(t("maps.keyMissing")));
       return;
     }
     const w = window as unknown as Record<string, unknown>;
@@ -34,12 +35,12 @@ export function loadGoogleMaps(): Promise<Maps> {
       }
     };
     const script = document.createElement("script");
-    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(KEY)}&v=weekly&loading=async&callback=__s14MapsReady`;
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(KEY)}&v=weekly&language=${i18n.resolvedLanguage?.startsWith("ar") ? "ar" : "en"}&loading=async&callback=__s14MapsReady`;
     script.async = true;
     script.onerror = () => {
       script.remove();
       loading = null;
-      reject(new Error("Could not reach Google Maps. Check the internet connection."));
+      reject(new Error(t("maps.unreachable")));
     };
     document.head.appendChild(script);
   });

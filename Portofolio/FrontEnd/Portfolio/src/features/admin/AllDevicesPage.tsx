@@ -11,8 +11,9 @@ import type { DeviceType } from "@/shared/lib/deviceTypes";
 import AdminShell from "./components/AdminShell";
 import { listAllDevices } from "./api";
 import type { AdminDevice } from "./types";
+import { t } from "@/i18n";
+import AppSelect from "@/shared/components/AppSelect";
 
-const selectClass = "h-9 rounded-md border border-input bg-transparent px-3 text-sm";
 
 export default function AllDevicesPage() {
   const [params, setParams] = useSearchParams();
@@ -38,28 +39,16 @@ export default function AllDevicesPage() {
   }, [search, type, health, company]);
 
   return (
-    <AdminShell title="All devices" subtitle={`${total} device${total === 1 ? "" : "s"} across every company`}>
+    <AdminShell title={t("admin.allDevices")} subtitle={t("admin.devicesAcross", { count: total })}>
       {error && <p className="mb-5 rounded-md bg-danger-bg px-4 py-3 text-sm font-medium text-danger">{error}</p>}
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <Input placeholder="Search serial, name, model or company" value={search} onChange={(e) => setSearch(e.target.value)} className="w-72" />
-        <select aria-label="Device type" value={type} onChange={(e) => setType(e.target.value as DeviceType | "")} className={selectClass}>
-          <option value="">All types</option>
-          {DEVICE_TYPES.map((t) => (
-            <option key={t} value={t}>
-              {DEVICE_TYPE_LABEL[t]}
-            </option>
-          ))}
-        </select>
-        <select aria-label="Status" value={health} onChange={(e) => setHealth(e.target.value)} className={selectClass}>
-          <option value="">Any status</option>
-          <option value="online">Online</option>
-          <option value="offline">Offline</option>
-          <option value="never">Never connected</option>
-        </select>
+        <Input placeholder={t("admin.searchDevices")} value={search} onChange={(e) => setSearch(e.target.value)} className="w-72" />
+        <AppSelect aria-label={t("devices.type")} value={type} onValueChange={(v) => setType(v as DeviceType | "")} className="w-44" options={[{ value: "", label: t("devices.allTypes") }, ...DEVICE_TYPES.map((d) => ({ value: d, label: DEVICE_TYPE_LABEL[d] }))]} />
+        <AppSelect aria-label={t("common.status")} value={health} onValueChange={setHealth} className="w-44" options={[{ value: "", label: t("tasks.anyStatus") }, { value: "online", label: t("device.health.online") }, { value: "offline", label: t("device.health.offline") }, { value: "never", label: t("device.health.never") }]} />
         {company && (
           <button type="button" className="text-sm font-medium text-signal hover:underline" onClick={() => setParams({})}>
-            Show every company
+            {t("admin.allCompanies")}
           </button>
         )}
       </div>
@@ -67,18 +56,18 @@ export default function AllDevicesPage() {
       {devices === null ? (
         <Skeleton className="h-48 w-full" />
       ) : devices.length === 0 ? (
-        <EmptyState title="No devices found" />
+        <EmptyState title={t("admin.noDevices")} />
       ) : (
         <div className="overflow-x-auto rounded-lg border">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Device</TableHead>
-                <TableHead>Company</TableHead>
-                <TableHead>Carried by</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Battery</TableHead>
-                <TableHead>Last seen</TableHead>
+                <TableHead>{t("worker.device")}</TableHead>
+                <TableHead>{t("admin.company")}</TableHead>
+                <TableHead>{t("devices.carriedBy")}</TableHead>
+                <TableHead>{t("common.status")}</TableHead>
+                <TableHead>{t("worker.battery")}</TableHead>
+                <TableHead>{t("devices.lastSeen")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -101,7 +90,7 @@ export default function AllDevicesPage() {
                       </div>
                     </TableCell>
                     <TableCell>{d.company.name}</TableCell>
-                    <TableCell>{d.employee?.full_name ?? <span className="text-muted-foreground">Unassigned</span>}</TableCell>
+                    <TableCell>{d.employee?.full_name ?? <span className="text-muted-foreground">{t("emp.unassigned")}</span>}</TableCell>
                     <TableCell>
                       <StatusBadge tone={badge.tone}>{badge.label}</StatusBadge>
                     </TableCell>

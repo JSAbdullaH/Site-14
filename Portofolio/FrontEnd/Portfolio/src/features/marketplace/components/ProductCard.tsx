@@ -2,6 +2,7 @@ import { Minus, Plus } from "lucide-react";
 import { formatSar } from "@/shared/lib/money";
 import type { Product } from "../types";
 import PixelDevice, { PIXEL_COLOR } from "./PixelDevice";
+import { t } from "@/i18n";
 
 type Props = {
   product: Product;
@@ -21,14 +22,14 @@ const pill =
 export default function ProductCard({ product, inCart, canBuy, onAdd, onRemove }: Props) {
   const soldOut = !product.in_stock;
   const atLimit = inCart >= product.stock;
-  const stockNote = soldOut ? "Out of stock" : product.stock <= 10 ? `Only ${product.stock} left · plus VAT` : "plus VAT";
+  const stockNote = soldOut ? t("market.out") : product.stock <= 10 ? `Only ${product.stock} left · plus VAT` : "plus VAT";
 
   return (
     <article className="relative flex flex-col gap-5 bg-white px-6 pt-7 pb-6 text-[#1A1A1A] transition-transform duration-300 hover:-translate-y-1">
       <div aria-hidden="true" className={`${holesX} -top-[7px]`} />
       <div aria-hidden="true" className={`${holesX} -bottom-[7px]`} />
-      <div aria-hidden="true" className={`${holesY} -left-[7px]`} />
-      <div aria-hidden="true" className={`${holesY} -right-[7px]`} />
+      <div aria-hidden="true" className={`${holesY} -start-[7px]`} />
+      <div aria-hidden="true" className={`${holesY} -end-[7px]`} />
 
       <div className="flex h-52 items-center justify-center overflow-hidden bg-[radial-gradient(#BDBAB4_1px,transparent_1.3px)] bg-[length:5px_5px]">
         {product.image_url ? (
@@ -66,7 +67,7 @@ export default function ProductCard({ product, inCart, canBuy, onAdd, onRemove }
             </div>
           ) : (
             <button type="button" onClick={onAdd} disabled={soldOut} className={`${pill} bg-[#1A1A1A] text-white hover:bg-[#DB4406]`}>
-              Add to cart
+              {t("market.add")}
             </button>
           ))}
       </div>

@@ -19,6 +19,8 @@ import { DEVICE_TYPE_LABEL } from "@/shared/lib/deviceTypes";
 import { cancelPairing, createPairing, getPairing, listActiveEmployees } from "../api";
 import { deviceDetails, displayName, pairUrl } from "../types";
 import type { EmployeeOption, NewPairing, Pairing } from "../types";
+import { t } from "@/i18n";
+import AppSelect from "@/shared/components/AppSelect";
 
 type Props = {
   open: boolean;
@@ -158,12 +160,9 @@ export default function ConnectDeviceDialog({ open, onOpenChange, onConnected }:
         {step === "setup" && (
           <form onSubmit={start} noValidate>
             <DialogHeader>
-              <DialogTitle>Connect a device</DialogTitle>
+              <DialogTitle>{t("devices.connect")}</DialogTitle>
               <DialogDescription>
-                Turn a phone, tablet or laptop into a tracker. You get a QR
-                code and a link. Open it on the device and it connects to your
-                company on its own. iPhones connect through the SITE14 app, which
-                also brings the Apple Watch.
+                {t("devices.connectDesc")}
               </DialogDescription>
             </DialogHeader>
 
@@ -172,42 +171,37 @@ export default function ConnectDeviceDialog({ open, onOpenChange, onConnected }:
             )}
 
             <div className="mt-5 grid gap-2">
-              <Label htmlFor="pair_employee">Who will carry it</Label>
-              <select
+              <Label htmlFor="pair_employee">{t("devices.whoCarries")}</Label>
+              <AppSelect
                 id="pair_employee"
                 value={employeeId}
                 disabled={employees === null}
-                onChange={(e) => setEmployeeId(e.target.value)}
-                className="h-9 rounded-md border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-              >
-                <option value="">{employees === null ? "Loading..." : "Decide later"}</option>
-                {free.map((e) => (
-                  <option key={e.id} value={e.id}>
-                    {e.full_name}
-                    {e.site_name ? ` · ${e.site_name}` : " · no site"}
-                  </option>
-                ))}
-              </select>
-              <p className="text-xs text-muted-foreground">Only employees without a device are listed.</p>
+                onValueChange={setEmployeeId}
+                options={[
+                  { value: "", label: employees === null ? t("common.loading") : t("devices.later") },
+                  ...free.map((e) => ({ value: e.id, label: `${e.full_name} · ${e.site_name ?? t("common.noSite")}` })),
+                ]}
+              />
+              <p className="text-xs text-muted-foreground">{t("devices.onlyWithout")}</p>
             </div>
 
             <div className="mt-4 mb-6 grid gap-2">
-              <Label htmlFor="pair_label">Device name</Label>
+              <Label htmlFor="pair_label">{t("devices.name")}</Label>
               <Input
                 id="pair_label"
                 value={label}
                 maxLength={80}
-                placeholder="Detected automatically"
+                placeholder={t("devices.detected")}
                 onChange={(e) => setLabel(e.target.value)}
               />
             </div>
 
             <DialogFooter>
               <Button type="button" variant="outline" onClick={close}>
-                Cancel
+                {t("common.cancel")}
               </Button>
               <Button type="submit" disabled={busy}>
-                {busy ? "Creating..." : "Show QR code"}
+                {busy ? t("common.creating") : t("devices.showQr")}
               </Button>
             </DialogFooter>
           </form>
@@ -216,11 +210,10 @@ export default function ConnectDeviceDialog({ open, onOpenChange, onConnected }:
         {step === "waiting" && pairing && (
           <>
             <DialogHeader>
-              <DialogTitle>Scan with the device</DialogTitle>
+              <DialogTitle>{t("devices.scan")}</DialogTitle>
               <DialogDescription>
-                Point the device camera at the code, or open the link on it. On
-                iPhone, scan it from the SITE14 app.
-                {pairing.employee ? ` It will be given to ${pairing.employee.full_name}.` : ""}
+                {t("devices.pointCamera")}
+                {pairing.employee ? ` ${t("devices.willBeGiven", { name: pairing.employee.full_name })}` : ""}
               </DialogDescription>
             </DialogHeader>
 
@@ -228,21 +221,21 @@ export default function ConnectDeviceDialog({ open, onOpenChange, onConnected }:
               <div className="grid min-w-0 items-center justify-items-center gap-4 sm:grid-cols-[auto_minmax(0,1fr)] sm:justify-items-stretch sm:gap-5">
                 <div className="rounded-xl border bg-white p-2.5">
                   {qr ? (
-                    <img src={qr} alt={`QR code for ${link}`} className="size-44 sm:size-48" />
+                    <img src={qr} alt={t("devices.qrFor", { link })} className="size-44 sm:size-48" />
                   ) : (
                     <Skeleton className="size-44 sm:size-48" />
                   )}
                 </div>
 
-                <div className="min-w-0 text-center sm:text-left">
-                  <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Or type this code</p>
+                <div className="min-w-0 text-center sm:text-start">
+                  <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{t("devices.orType")}</p>
                   <p className="mt-1 font-mono text-2xl font-semibold tracking-[0.15em] whitespace-nowrap sm:text-3xl">{pairing.code}</p>
-                  <p className="mt-3 text-xs font-medium tracking-wide text-muted-foreground uppercase">At</p>
+                  <p className="mt-3 text-xs font-medium tracking-wide text-muted-foreground uppercase">{t("devices.at")}</p>
                   <p className="mt-1 font-mono text-xs text-foreground [overflow-wrap:anywhere]">{pairBase}</p>
                 </div>
               </div>
 
-              <div className="flex min-w-0 items-center gap-2 rounded-md border bg-secondary/50 py-1.5 pr-1.5 pl-3">
+              <div className="flex min-w-0 items-center gap-2 rounded-md border bg-secondary/50 py-1.5 pe-1.5 ps-3">
                 <Link2 className="size-4 shrink-0 text-muted-foreground" />
                 <span className="flex min-w-0 flex-1 font-mono text-xs" title={link}>
                   <span className="truncate">{pairHost}</span>
@@ -250,7 +243,7 @@ export default function ConnectDeviceDialog({ open, onOpenChange, onConnected }:
                 </span>
                 <Button type="button" size="sm" variant="ghost" className="shrink-0" onClick={copyLink}>
                   <Copy />
-                  {copied ? "Copied" : "Copy link"}
+                  {copied ? t("common.copied") : t("devices.copyLink")}
                 </Button>
               </div>
 
@@ -259,13 +252,13 @@ export default function ConnectDeviceDialog({ open, onOpenChange, onConnected }:
                   <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-60" />
                   <span className="relative inline-flex size-2 rounded-full bg-primary" />
                 </span>
-                Waiting for the device · expires in {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, "0")}
+                {t("devices.waitingExpires")} {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, "0")}
               </p>
             </div>
 
             <DialogFooter className="mt-2">
               <Button type="button" variant="outline" onClick={close}>
-                Cancel
+                {t("common.cancel")}
               </Button>
             </DialogFooter>
           </>
@@ -274,19 +267,19 @@ export default function ConnectDeviceDialog({ open, onOpenChange, onConnected }:
         {step === "expired" && (
           <>
             <DialogHeader>
-              <DialogTitle>The code expired</DialogTitle>
-              <DialogDescription>No device used it in time. Make a new one to try again.</DialogDescription>
+              <DialogTitle>{t("devices.expired")}</DialogTitle>
+              <DialogDescription>{t("devices.expiredDesc")}</DialogDescription>
             </DialogHeader>
             <div className="flex justify-center py-6">
               <TimerOff className="size-12 text-muted-foreground" />
             </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={close}>
-                Close
+                {t("common.close")}
               </Button>
               <Button type="button" onClick={() => start()} disabled={busy}>
                 <RefreshCw />
-                New code
+                {t("devices.newCode")}
               </Button>
             </DialogFooter>
           </>
@@ -297,11 +290,10 @@ export default function ConnectDeviceDialog({ open, onOpenChange, onConnected }:
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
                 <CheckCircle2 className="size-5 text-ok" />
-                Device connected
+                {t("devices.connected")}
               </DialogTitle>
               <DialogDescription>
-                It is now part of your company and sending
-                {device.browser?.startsWith("SITE14 app") ? " from the SITE14 app." : " from its browser."}
+                {device.browser?.startsWith("SITE14 app") ? t("devices.sendingApp") : t("devices.sendingBrowser")}
               </DialogDescription>
             </DialogHeader>
 
@@ -321,16 +313,16 @@ export default function ConnectDeviceDialog({ open, onOpenChange, onConnected }:
 
             <p className="text-sm text-muted-foreground">
               {device.employee
-                ? `Assigned to ${device.employee.full_name}.`
-                : "Not assigned yet. Assign it from the device list to start recording shifts."}
+                ? t("devices.assignedTo", { name: device.employee.full_name })
+                : t("devices.notAssigned")}
             </p>
 
             <DialogFooter>
               <Button type="button" variant="outline" onClick={reset}>
-                Connect another
+                {t("devices.connectAnother")}
               </Button>
               <Button type="button" onClick={close}>
-                Done
+                {t("common.done")}
               </Button>
             </DialogFooter>
           </>

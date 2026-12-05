@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Layers, Maximize2, Minimize2, Minus, Plus, Scan } from "lucide-react";
 import { GLASS } from "./format";
+import { t } from "@/i18n";
 
 export type BaseLayer = "satellite" | "street";
 
@@ -43,22 +44,22 @@ export default function MapControls({
   return (
     <div className={`pointer-events-auto flex flex-col gap-2 ${className}`}>
       <div className={group}>
-        <Control label="Zoom in" onClick={onZoomIn}>
+        <Control label={t("map.zoomIn")} onClick={onZoomIn}>
           <Plus className="size-4.5" />
         </Control>
-        <Control label="Zoom out" onClick={onZoomOut}>
+        <Control label={t("map.zoomOut")} onClick={onZoomOut}>
           <Minus className="size-4.5" />
         </Control>
       </div>
       <div className={group}>
-        <Control label="Fit the site" onClick={onFit}>
+        <Control label={t("map.fit")} onClick={onFit}>
           <Scan className="size-4.5" />
         </Control>
-        <Control label={base === "satellite" ? "Switch to street map" : "Switch to satellite"} onClick={onToggleBase}>
+        <Control label={base === "satellite" ? t("map.toStreet") : t("map.toSatellite")} onClick={onToggleBase}>
           <Layers className="size-4.5" />
         </Control>
         {typeof document !== "undefined" && document.fullscreenEnabled && (
-          <Control label={fullscreen ? "Exit full screen" : "Full screen"} onClick={onToggleFullscreen}>
+          <Control label={fullscreen ? t("map.exitFull") : t("map.full")} onClick={onToggleFullscreen}>
             {fullscreen ? <Minimize2 className="size-4.5" /> : <Maximize2 className="size-4.5" />}
           </Control>
         )}

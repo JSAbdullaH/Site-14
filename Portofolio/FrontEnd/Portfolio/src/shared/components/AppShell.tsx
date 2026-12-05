@@ -26,22 +26,23 @@ import { useAlertFeed } from "@/shared/lib/useAlertFeed";
 import { Toaster } from "@/components/ui/sonner";
 import { flags } from "@/shared/lib/flags";
 import NotificationBell from "./NotificationBell";
+import { useTranslation } from "react-i18next";
 
 type NavItem = { to: string; label: string; icon: LucideIcon; soon?: boolean; badge?: number };
 
 const MAIN: NavItem[] = [
-  { to: "/home", label: "Map", icon: MapIcon },
-  { to: "/alerts", label: "Alerts", icon: Bell },
-  { to: "/sites", label: "Sites", icon: Building2 },
-  { to: "/tasks", label: "Tasks", icon: ListChecks },
-  { to: "/team", label: "Team", icon: Users },
+  { to: "/home", label: "nav.map", icon: MapIcon },
+  { to: "/alerts", label: "nav.alerts", icon: Bell },
+  { to: "/sites", label: "nav.sites", icon: Building2 },
+  { to: "/tasks", label: "nav.tasks", icon: ListChecks },
+  { to: "/team", label: "nav.team", icon: Users },
 ];
 
 const RECORDS: NavItem[] = [
-  { to: "/devices", label: "Devices", icon: Smartphone },
-  ...(flags.marketplace ? [{ to: "/marketplace", label: "Marketplace", icon: Store }] : []),
-  { to: "/history", label: "History", icon: History },
-  { to: "/reports", label: "Reports", icon: FileText },
+  { to: "/devices", label: "nav.devices", icon: Smartphone },
+  ...(flags.marketplace ? [{ to: "/marketplace", label: "nav.marketplace", icon: Store }] : []),
+  { to: "/history", label: "nav.history", icon: History },
+  { to: "/reports", label: "nav.reports", icon: FileText },
 ];
 
 const SIDEBAR_KEY = "site14_sidebar";
@@ -64,11 +65,17 @@ function initials(name?: string) {
 
 
 export default function AppShell({ title, subtitle, children }: Props) {
+  const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
   const user = getUser();
   const feed = useAlertFeed();
   const openAlerts = feed.summary?.open ?? 0;
+  const { unread, markRead } = feed;
+
+  useEffect(() => {
+    if (location.pathname.startsWith("/alerts") && unread > 0) markRead();
+  }, [location.pathname, unread, markRead]);
   const [menuOpen, setMenuOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(() => {
     try {
@@ -99,7 +106,8 @@ export default function AppShell({ title, subtitle, children }: Props) {
     navigate("/signin", { replace: true });
   }
 
-  function NavLink({ to, label, icon: Icon, soon, badge }: NavItem) {
+  function NavLink({ to, label: labelKey, icon: Icon, soon, badge }: NavItem) {
+    const label = t(labelKey);
     if (soon) {
       return (
         <span
@@ -109,7 +117,7 @@ export default function AppShell({ title, subtitle, children }: Props) {
         >
           <Icon className="size-[18px] shrink-0" />
           <span className={`flex-1 truncate ${hideOnRail}`}>{label}</span>
-          <span className={`text-[10px] font-semibold tracking-wide uppercase ${hideOnRail}`}>Soon</span>
+          <span className={`text-[10px] font-semibold tracking-wide uppercase ${hideOnRail}`}>{t("nav.soon")}</span>
         </span>
       );
     }
@@ -129,9 +137,9 @@ export default function AppShell({ title, subtitle, children }: Props) {
         <span className={`flex-1 truncate ${hideOnRail}`}>{label}</span>
         {badge ? (
           <span
-            aria-label={`${badge} open`}
+            aria-label={t("nav.openCount", { count: badge })}
             className={`min-w-5 rounded-full px-1.5 text-center text-[11px] font-semibold tabular-nums ${
-              collapsed ? "md:absolute md:top-0.5 md:right-1 md:min-w-4 md:px-1 md:text-[10px]" : ""
+              collapsed ? "md:absolute md:top-0.5 md:end-1 md:min-w-4 md:px-1 md:text-[10px]" : ""
             } ${active ? "bg-primary-foreground text-primary" : "bg-danger text-white"}`}
           >
             {badge}
@@ -146,21 +154,21 @@ export default function AppShell({ title, subtitle, children }: Props) {
       {menuOpen && (
         <button
           type="button"
-          aria-label="Close menu"
+          aria-label={t("nav.closeMenu")}
           onClick={() => setMenuOpen(false)}
           className="fixed inset-0 z-40 bg-black/40 md:hidden"
         />
       )}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col overflow-x-hidden overflow-y-auto bg-sidebar px-4 py-6 transition-[transform,width] duration-200 md:sticky md:top-0 md:h-svh md:translate-x-0 ${
+        className={`fixed inset-y-0 start-0 z-50 flex w-64 shrink-0 flex-col overflow-x-hidden overflow-y-auto bg-sidebar px-4 py-6 transition-[transform,width] duration-200 md:sticky md:top-0 md:h-svh ${
           collapsed ? "md:w-[72px] md:px-3" : "md:w-64"
-        } ${menuOpen ? "translate-x-0" : "-translate-x-full"}`}
+        } ${menuOpen ? "" : "max-md:-translate-x-full max-md:rtl:translate-x-full"}`}
       >
-        <div className={`mb-8 flex items-center justify-between gap-2 pl-4 ${centerOnRail}`}>
+        <div className={`mb-8 flex items-center justify-between gap-2 ps-4 ${centerOnRail}`}>
           <Link
             to="/"
-            aria-label="SITE14 home"
-            title="Back to home"
+            aria-label={t("nav.home")}
+            title={t("nav.backHome")}
             className={`shrink-0 rounded-sm text-foreground transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring ${hideOnRail}`}
           >
             <Wordmark height={26} label="SITE14" className="block text-[#4A4740] dark:text-[#F4F3EF]" />
@@ -168,16 +176,16 @@ export default function AppShell({ title, subtitle, children }: Props) {
           <button
             type="button"
             onClick={() => setCollapsed((v) => !v)}
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            aria-label={collapsed ? t("nav.expand") : t("nav.collapse")}
+            title={collapsed ? t("nav.expand") : t("nav.collapse")}
             className="hidden size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground md:inline-flex"
           >
-            {collapsed ? <PanelLeftOpen className="size-[18px]" /> : <PanelLeftClose className="size-[18px]" />}
+            {collapsed ? <PanelLeftOpen className="size-[18px] rtl:-scale-x-100" /> : <PanelLeftClose className="size-[18px] rtl:-scale-x-100" />}
           </button>
         </div>
 
         <p className={`mb-2 px-4 text-[11px] font-semibold tracking-[0.14em] text-muted-foreground ${hideOnRail}`}>
-          MAIN
+          {t("nav.main")}
         </p>
         <nav className="mb-7 flex flex-col gap-1">
           {MAIN.map((item) => (
@@ -186,7 +194,7 @@ export default function AppShell({ title, subtitle, children }: Props) {
         </nav>
 
         <p className={`mb-2 px-4 text-[11px] font-semibold tracking-[0.14em] text-muted-foreground ${hideOnRail}`}>
-          RECORDS
+          {t("nav.records")}
         </p>
         <nav className="flex flex-col gap-1">
           {RECORDS.map((item) => (
@@ -198,48 +206,48 @@ export default function AppShell({ title, subtitle, children }: Props) {
           {user?.is_platform_admin && (
             <Link
               to="/admin/signin?session=1"
-              title={collapsed ? "Owner portal" : undefined}
+              title={collapsed ? t("nav.ownerPortal") : undefined}
               className={`mb-1 flex h-10 items-center gap-3 rounded-md px-4 text-sm font-medium text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground ${centerOnRail}`}
             >
               <ShieldCheck className="size-[18px] shrink-0" />
-              <span className={hideOnRail}>Owner portal</span>
+              <span className={hideOnRail}>{t("nav.ownerPortal")}</span>
             </Link>
           )}
           <Link
             to="/account"
-            title={collapsed ? (user?.full_name ?? "Account") : undefined}
+            title={collapsed ? (user?.full_name ?? t("nav.account")) : undefined}
             className={`flex h-12 items-center gap-3 rounded-md px-4 transition-colors hover:bg-sidebar-accent ${centerOnRail}`}
           >
             <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground">
               {initials(user?.full_name)}
             </span>
             <span className={`min-w-0 ${hideOnRail}`}>
-              <span className="block truncate text-sm font-medium">{user?.full_name ?? "Account"}</span>
-              <span className="block text-[11px] text-muted-foreground">{roleLabel(user?.role)}</span>
+              <span className="block truncate text-sm font-medium">{user?.full_name ?? t("nav.account")}</span>
+              <span className="block text-[11px] text-muted-foreground">{user?.role ? t(`roles.${user.role}`, { defaultValue: roleLabel(user.role) }) : t("nav.account")}</span>
             </span>
           </Link>
 
           <button
             type="button"
             onClick={logout}
-            title={collapsed ? "Sign out" : undefined}
-            aria-label={collapsed ? "Sign out" : undefined}
-            className={`mt-1 flex h-10 w-full items-center gap-3 rounded-md px-4 text-left text-sm font-medium text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-destructive ${centerOnRail}`}
+            title={collapsed ? t("nav.signOut") : undefined}
+            aria-label={collapsed ? t("nav.signOut") : undefined}
+            className={`mt-1 flex h-10 w-full items-center gap-3 rounded-md px-4 text-start text-sm font-medium text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-destructive ${centerOnRail}`}
           >
             <LogOut className="size-[18px] shrink-0" />
-            <span className={hideOnRail}>Sign out</span>
+            <span className={hideOnRail}>{t("nav.signOut")}</span>
           </button>
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-background md:my-2 md:mr-2 md:rounded-2xl md:border md:border-sidebar-border md:shadow-sm">
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-background md:my-2 md:me-2 md:rounded-2xl md:border md:border-sidebar-border md:shadow-sm">
         <header className="flex h-16 shrink-0 items-center gap-3 border-b px-4 md:h-20 md:gap-6 md:px-8">
           <button
             type="button"
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-label={menuOpen ? t("nav.closeMenu") : t("nav.openMenu")}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((v) => !v)}
-            className="-ml-1 inline-flex size-10 items-center justify-center rounded-md hover:bg-secondary md:hidden"
+            className="-ms-1 inline-flex size-10 items-center justify-center rounded-md hover:bg-secondary md:hidden"
           >
             {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
@@ -252,7 +260,7 @@ export default function AppShell({ title, subtitle, children }: Props) {
 
         <main className="min-w-0 flex-1 overflow-y-auto p-4 md:p-8">{children}</main>
       </div>
-      <Toaster position="top-right" richColors closeButton />
+      <Toaster position={t("dir") === "rtl" ? "top-left" : "top-right"} richColors closeButton />
     </div>
   );
 }

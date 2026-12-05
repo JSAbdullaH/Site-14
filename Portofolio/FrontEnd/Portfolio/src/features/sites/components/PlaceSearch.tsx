@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { Loader2, MapPin, Search, X } from "lucide-react";
 import { newPlaceSession, placeLocation, placesAvailable, suggestPlaces, type LatLngLiteral, type PlaceHit } from "@/shared/lib/googleMaps";
+import { t } from "@/i18n";
 
 type Props = {
   map: google.maps.Map;
@@ -13,7 +14,7 @@ type Props = {
 const MIN_CHARS = 3;
 const DELAY_MS = 300;
 
-export default function PlaceSearch({ map, onPick, className = "top-2 right-2 w-72 max-w-[calc(100%-1rem)]" }: Props) {
+export default function PlaceSearch({ map, onPick, className = "top-2 end-2 w-72 max-w-[calc(100%-1rem)]" }: Props) {
   const [query, setQuery] = useState("");
   const [hits, setHits] = useState<PlaceHit[]>([]);
   const [loading, setLoading] = useState(false);
@@ -71,7 +72,7 @@ export default function PlaceSearch({ map, onPick, className = "top-2 right-2 w-
 
   return (
     <div className={`absolute z-10 ${className}`}>
-      <div className="flex h-9 items-center gap-2 rounded-full border bg-background/95 pr-1.5 pl-3 shadow-md">
+      <div className="flex h-9 items-center gap-2 rounded-full border bg-background/95 pe-1.5 ps-3 shadow-md">
         <Search className="size-4 shrink-0 text-muted-foreground" />
         <input
           value={query}
@@ -82,7 +83,7 @@ export default function PlaceSearch({ map, onPick, className = "top-2 right-2 w-
           onFocus={() => setOpen(true)}
           onBlur={() => setOpen(false)}
           onKeyDown={onKeyDown}
-          placeholder="Search the site address"
+          placeholder={t("sites.searchAddress")}
           className="min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-muted-foreground"
         />
         {loading && <Loader2 className="size-3.5 shrink-0 animate-spin text-muted-foreground" />}
@@ -93,7 +94,7 @@ export default function PlaceSearch({ map, onPick, className = "top-2 right-2 w-
               setQuery("");
               setHits([]);
             }}
-            aria-label="Clear search"
+            aria-label={t("common.clearSearch")}
             className="inline-flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary"
           >
             <X className="size-3.5" />
@@ -110,7 +111,7 @@ export default function PlaceSearch({ map, onPick, className = "top-2 right-2 w-
                 onMouseDown={(e) => e.preventDefault()}
                 onMouseEnter={() => setActive(i)}
                 onClick={() => pick(h)}
-                className={`flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left ${i === active ? "bg-secondary" : ""}`}
+                className={`flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-start ${i === active ? "bg-secondary" : ""}`}
               >
                 <MapPin className="size-4 shrink-0 text-muted-foreground" />
                 <span className="min-w-0 flex-1">

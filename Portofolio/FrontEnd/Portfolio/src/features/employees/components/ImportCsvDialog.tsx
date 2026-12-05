@@ -18,7 +18,8 @@ import {
 import type {
   ImportPreviewResponse,
   ImportCommitResponse,
-} from "../types";
+} from "../types";
+import { t } from "@/i18n";
 
 type Props = {
   open: boolean;
@@ -62,7 +63,7 @@ export default function ImportCsvDialog({ open, onOpenChange, onImported }: Prop
       a.click();
       URL.revokeObjectURL(url);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not download the template.");
+      setError(err instanceof ApiError ? err.message : t("csv.templateError"));
     }
   }
 
@@ -74,11 +75,11 @@ export default function ImportCsvDialog({ open, onOpenChange, onImported }: Prop
     if (!picked) return;
 
     if (!picked.name.toLowerCase().endsWith(".csv")) {
-      setError("Choose a .csv file.");
+      setError(t("csv.chooseCsv"));
       return;
     }
     if (picked.size > MAX_BYTES) {
-      setError("The file is larger than 1 MB.");
+      setError(t("csv.tooLarge"));
       return;
     }
 
@@ -86,7 +87,7 @@ export default function ImportCsvDialog({ open, onOpenChange, onImported }: Prop
     try {
       setPreview(await previewImport(picked));
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not read the file.");
+      setError(err instanceof ApiError ? err.message : t("csv.readError"));
     } finally {
       setBusy(false);
     }
@@ -101,7 +102,7 @@ export default function ImportCsvDialog({ open, onOpenChange, onImported }: Prop
       setResult(res);
       onImported();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "The import failed.");
+      setError(err instanceof ApiError ? err.message : t("csv.failed"));
     } finally {
       setBusy(false);
     }
@@ -113,9 +114,9 @@ export default function ImportCsvDialog({ open, onOpenChange, onImported }: Prop
     <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Import employees from CSV</DialogTitle>
+          <DialogTitle>{t("csv.title")}</DialogTitle>
           <DialogDescription>
-            Up to 1000 rows. Required columns are full_name and job_category.
+            {t("csv.desc")}
           </DialogDescription>
         </DialogHeader>
 
@@ -123,12 +124,12 @@ export default function ImportCsvDialog({ open, onOpenChange, onImported }: Prop
         {result ? (
           <div className="space-y-4 py-2">
             <p className="rounded-md bg-ok-bg px-4 py-3 text-sm font-medium text-ok">
-              {result.created} employee{result.created === 1 ? "" : "s"} added.
+              {t("csv.added", { count: result.created })}
             </p>
 
             {result.skipped.length > 0 && (
               <Summary
-                title={`${result.skipped.length} skipped as duplicates`}
+                title={t("csv.skippedDup", { n: result.skipped.length })}
                 rows={result.skipped.map((d) => `Row ${d.row}: ${d.reason}`)}
               />
             )}
@@ -147,7 +148,7 @@ export default function ImportCsvDialog({ open, onOpenChange, onImported }: Prop
               <div className="flex items-center gap-3">
                 <Button variant="outline" type="button" onClick={handleTemplate}>
                   <Download />
-                  Download template
+                  {t("csv.template")}
                 </Button>
 
                 <Button
@@ -156,7 +157,7 @@ export default function ImportCsvDialog({ open, onOpenChange, onImported }: Prop
                   onClick={() => fileRef.current?.click()}
                 >
                   <Upload />
-                  Choose file
+                  {t("csv.choose")}
                 </Button>
               </div>
 
@@ -176,20 +177,20 @@ export default function ImportCsvDialog({ open, onOpenChange, onImported }: Prop
             </div>
 
             {busy && !preview && (
-              <p className="text-sm text-muted-foreground">Reading the file...</p>
+              <p className="text-sm text-muted-foreground">{t("csv.reading")}</p>
             )}
 
             {/* ---------- step 2: preview ---------- */}
             {preview && (
               <div className="space-y-4">
                 <div className="flex flex-wrap gap-x-6 gap-y-1 rounded-md border px-4 py-3 text-sm">
-                  <span><strong>{preview.total_rows}</strong> rows</span>
-                  <span className="text-ok"><strong>{readyCount}</strong> ready</span>
+                  <span><strong>{preview.total_rows}</strong> {t("csv.rows")}</span>
+                  <span className="text-ok"><strong>{readyCount}</strong> {t("csv.ready")}</span>
                   <span className="text-warn">
-                    <strong>{preview.duplicates.length}</strong> duplicates
+                    <strong>{preview.duplicates.length}</strong> {t("csv.duplicates")}
                   </span>
                   <span className="text-destructive">
-                    <strong>{preview.invalid_rows.length}</strong> rejected
+                    <strong>{preview.invalid_rows.length}</strong> {t("csv.rejected")}
                   </span>
                 </div>
 
@@ -197,12 +198,12 @@ export default function ImportCsvDialog({ open, onOpenChange, onImported }: Prop
                   <div className="max-h-56 overflow-auto rounded-md border">
                     <table className="w-full text-sm">
                       <thead className="sticky top-0 bg-muted">
-                        <tr className="text-left">
-                          <th className="px-3 py-2 font-medium">Row</th>
-                          <th className="px-3 py-2 font-medium">Name</th>
-                          <th className="px-3 py-2 font-medium">Number</th>
-                          <th className="px-3 py-2 font-medium">Job</th>
-                          <th className="px-3 py-2 font-medium">Site</th>
+                        <tr className="text-start">
+                          <th className="px-3 py-2 font-medium">{t("csv.row")}</th>
+                          <th className="px-3 py-2 font-medium">{t("common.name")}</th>
+                          <th className="px-3 py-2 font-medium">{t("csv.number")}</th>
+                          <th className="px-3 py-2 font-medium">{t("worker.job")}</th>
+                          <th className="px-3 py-2 font-medium">{t("map.site")}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -212,7 +213,7 @@ export default function ImportCsvDialog({ open, onOpenChange, onImported }: Prop
                             <td className="px-3 py-2">{r.full_name}</td>
                             <td className="px-3 py-2">{r.employee_number ?? "—"}</td>
                             <td className="px-3 py-2">{r.job_category}</td>
-                            <td className="px-3 py-2">{r.site_name ?? "Unassigned"}</td>
+                            <td className="px-3 py-2">{r.site_name ?? t("emp.unassigned")}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -222,14 +223,14 @@ export default function ImportCsvDialog({ open, onOpenChange, onImported }: Prop
 
                 {preview.invalid_rows.length > 0 && (
                   <Summary
-                    title={`${preview.invalid_rows.length} rows will be rejected`}
+                    title={t("csv.rowsRejected", { n: preview.invalid_rows.length })}
                     rows={preview.invalid_rows.map((e) => `Row ${e.row}: ${e.reason}`)}
                   />
                 )}
 
                 {preview.duplicates.length > 0 && (
                   <Summary
-                    title={`${preview.duplicates.length} rows will be skipped`}
+                    title={t("csv.rowsSkipped", { n: preview.duplicates.length })}
                     rows={preview.duplicates.map((d) => `Row ${d.row}: ${d.reason}`)}
                   />
                 )}
@@ -237,8 +238,7 @@ export default function ImportCsvDialog({ open, onOpenChange, onImported }: Prop
                 {preview.unchecked_rows.length > 0 && (
                   <div role="note" className="rounded-md border border-warn/20 bg-warn-bg px-4 py-3 text-sm text-warn">
                     <p className="font-medium">
-                      {preview.unchecked_rows.length} row{preview.unchecked_rows.length === 1 ? " has" : "s have"} no
-                      worker number and cannot be checked for duplicates.
+                      {t("csv.unchecked", { count: preview.unchecked_rows.length })}
                     </p>
                     {preview.unchecked_rows.some((u) => u.warning) && (
                       <ul className="mt-2 space-y-1">
@@ -246,7 +246,7 @@ export default function ImportCsvDialog({ open, onOpenChange, onImported }: Prop
                           .filter((u) => u.warning)
                           .map((u) => (
                             <li key={u.row}>
-                              Row {u.row}, {u.full_name}: {u.warning}
+                              {t("csv.rowWarn", { row: u.row, name: u.full_name, warning: u.warning })}
                             </li>
                           ))}
                       </ul>
@@ -262,15 +262,15 @@ export default function ImportCsvDialog({ open, onOpenChange, onImported }: Prop
 
         <DialogFooter>
           {result ? (
-            <Button onClick={close}>Done</Button>
+            <Button onClick={close}>{t("common.done")}</Button>
           ) : (
             <>
               <Button variant="outline" type="button" onClick={close}>
-                Cancel
+                {t("common.cancel")}
               </Button>
               <Button onClick={handleImport} disabled={busy || readyCount === 0}>
                 <Upload />
-                {busy ? "Importing..." : `Import ${readyCount} employee${readyCount === 1 ? "" : "s"}`}
+                {busy ? t("csv.importing") : t("csv.importN", { count: readyCount })}
               </Button>
             </>
           )}

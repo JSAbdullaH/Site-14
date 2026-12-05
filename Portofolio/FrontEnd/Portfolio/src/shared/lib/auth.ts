@@ -1,21 +1,22 @@
+import { t } from "@/i18n";
 ﻿const KEY = "site14_access_token";
 const USER_KEY = "site14_user";
 
 export type Role = "company_admin" | "site_manager";
 
 export const ROLE_LABEL: Record<string, string> = {
-  company_admin: "Company admin",
-  site_manager: "Site manager",
-  platform_admin: "Platform admin",
+  company_admin: t("roles.company_admin"),
+  site_manager: t("roles.site_manager"),
+  platform_admin: t("roles.platform_admin"),
 };
 
 export const ROLE_DESCRIPTION: Record<string, string> = {
-  company_admin: "Full access to the company: sites, employees, devices, reports and user accounts.",
-  site_manager: "Runs day-to-day work on the sites: live map, tasks, alerts and records.",
-  platform_admin: "Manages the SITE14 platform.",
+  company_admin: t("roles.company_admin_desc"),
+  site_manager: t("roles.site_manager_desc"),
+  platform_admin: t("roles.platform_admin_desc"),
 };
 
-export const roleLabel = (role?: string | null) => (role ? (ROLE_LABEL[role] ?? role.replace(/_/g, " ")) : "Account");
+export const roleLabel = (role?: string | null) => (role ? (ROLE_LABEL[role] ?? role.replace(/_/g, " ")) : t("nav.account"));
 
 export type SessionUser = {
   id: string;

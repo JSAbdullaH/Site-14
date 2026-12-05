@@ -17,7 +17,7 @@ export default function TypeBars({ counts }: { counts: Record<DeviceType, number
           <span className="h-2.5 rounded-full bg-secondary">
             <span className="block h-full rounded-full bg-primary" style={{ width: `${(n / max) * 100}%` }} />
           </span>
-          <span className="text-right font-medium tabular-nums">{n}</span>
+          <span className="text-end font-medium tabular-nums">{n}</span>
         </li>
       ))}
     </ul>

@@ -13,6 +13,7 @@ import FormField from "@/shared/components/FormField";
 import { updateDevice } from "../api";
 import { displayName } from "../types";
 import type { Device } from "../types";
+import { t } from "@/i18n";
 
 type Props = {
   device: Device | null;
@@ -45,13 +46,13 @@ export default function RenameDeviceDialog({ device, onClose, onRenamed }: Props
     <Dialog open={Boolean(device)} onOpenChange={(next) => !next && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Rename {device ? displayName(device) : "device"}</DialogTitle>
-          <DialogDescription>A name your team recognises, like "Gate 2 tablet". Leave it empty to use the detected name.</DialogDescription>
+          <DialogTitle>{t("devices.renameTitle", { name: device ? displayName(device) : t("devices.theDevice") })}</DialogTitle>
+          <DialogDescription>{t("devices.renameDesc")}</DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} noValidate>
           <FormField
             id="device_name"
-            label="Name"
+            label={t("common.name")}
             value={name}
             maxLength={80}
             error={error}
@@ -59,10 +60,10 @@ export default function RenameDeviceDialog({ device, onClose, onRenamed }: Props
           />
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button type="submit" disabled={busy}>
-              {busy ? "Saving..." : "Save"}
+              {busy ? t("common.savingDots") : t("common.save")}
             </Button>
           </DialogFooter>
         </form>

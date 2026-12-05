@@ -1,4 +1,5 @@
 import type { LatLng } from "@/features/map/types";
+import { t } from "@/i18n";
 
 // Plane geometry for a site perimeter. A site is at most a few kilometres across, so an
 // equirectangular projection around its centre is accurate to well under 1 %.
@@ -117,9 +118,9 @@ export function orderAroundCentre(corners: LatLng[]): LatLng[] {
 export function formatArea(m2: number): string {
   if (m2 >= 1_000_000) return `${(m2 / 1_000_000).toFixed(2)} km²`;
   if (m2 >= 10_000) return `${(m2 / 10_000).toFixed(2)} ha`;
-  return `${Math.round(m2).toLocaleString()} m²`;
+  return t("units.m2", { n: Math.round(m2).toLocaleString("en-US") });
 }
 
 export function formatLength(m: number): string {
-  return m >= 1000 ? `${(m / 1000).toFixed(2)} km` : `${Math.round(m).toLocaleString()} m`;
+  return m >= 1000 ? t("units.km", { n: (m / 1000).toFixed(2) }) : t("units.m", { n: Math.round(m).toLocaleString("en-US") });
 }

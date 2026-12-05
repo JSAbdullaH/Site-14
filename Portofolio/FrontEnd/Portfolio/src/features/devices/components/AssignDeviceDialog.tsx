@@ -12,6 +12,8 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { listActiveEmployees, updateDevice } from "../api";
 import type { Device, EmployeeOption } from "../types";
+import { t } from "@/i18n";
+import AppSelect from "@/shared/components/AppSelect";
 
 type Props = {
   device: Device | null;
@@ -31,7 +33,7 @@ export default function AssignDeviceDialog({ device, onClose, onAssigned }: Prop
       .then((res) => setEmployees(res.data))
       .catch((err: Error) => {
         setEmployees([]);
-        setError(`Could not load employees: ${err.message}`);
+        setError(t("errors.loadEmployees", { msg: err.message }));
       });
   }, [device]);
 
@@ -60,10 +62,9 @@ export default function AssignDeviceDialog({ device, onClose, onAssigned }: Prop
     <Dialog open={Boolean(device)} onOpenChange={(next) => !next && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Assign {device?.serial_number}</DialogTitle>
+          <DialogTitle>{t("devices.assignTitle", { serial: device?.serial_number ?? "" })}</DialogTitle>
           <DialogDescription>
-            Everything this device sends from now on is recorded for the
-            employee you choose.
+            {t("devices.assignDesc")}
           </DialogDescription>
         </DialogHeader>
 
@@ -75,56 +76,45 @@ export default function AssignDeviceDialog({ device, onClose, onAssigned }: Prop
           )}
 
           <div className="mb-4 grid gap-2">
-            <Label htmlFor="assign_employee">Employee</Label>
-            <select
+            <Label htmlFor="assign_employee">{t("tasks.employee")}</Label>
+            <AppSelect
               id="assign_employee"
               value={employeeId}
               disabled={employees === null}
-              onChange={(e) => setEmployeeId(e.target.value)}
-              className="h-9 rounded-md border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-            >
-              <option value="">
-                {employees === null
-                  ? "Loading..."
-                  : free.length
-                    ? "Choose an employee"
-                    : "Every active employee already carries a device"}
-              </option>
-              {free.map((e) => (
-                <option key={e.id} value={e.id}>
-                  {e.full_name}
-                  {e.site_name ? ` · ${e.site_name}` : " · no site"}
-                </option>
-              ))}
-            </select>
+              onValueChange={setEmployeeId}
+              options={[
+                {
+                  value: "",
+                  label: employees === null ? t("common.loading") : free.length ? t("tasks.chooseEmployee") : t("devices.allCarry"),
+                },
+                ...free.map((e) => ({ value: e.id, label: `${e.full_name} · ${e.site_name ?? t("common.noSite")}` })),
+              ]}
+            />
           </div>
 
           {chosen && !chosen.consent_given_at && (
             <p className="mb-4 rounded-md bg-warn-bg px-4 py-3 text-sm text-warn">
-              {chosen.full_name} has not signed the tracking consent form. The
-              device can be assigned, but nothing it sends is stored until they do.
+              {t("devices.noConsentAssign", { name: chosen.full_name })}
             </p>
           )}
           {chosen && chosen.consent_given_at && !chosen.site_name && (
             <p className="mb-4 rounded-md bg-warn-bg px-4 py-3 text-sm text-warn">
-              {chosen.full_name} is not assigned to a site yet. Readings are
-              stored once they are.
+              {t("devices.noSiteYet", { name: chosen.full_name })}
             </p>
           )}
 
           {endsShift && device?.employee && (
             <p role="alert" className="mb-4 rounded-md bg-danger-bg px-4 py-3 text-sm font-medium text-danger">
-              {device.employee.full_name} is at work right now. Giving the device to someone else ends their shift now,
-              at the last position it sent.
+              {t("devices.reassignEnds", { name: device.employee.full_name })}
             </p>
           )}
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button type="submit" variant={endsShift ? "destructive" : "default"} disabled={!employeeId || busy}>
-              {busy ? "Assigning..." : endsShift ? "End shift and assign" : "Assign device"}
+              {busy ? t("devices.assigning") : endsShift ? t("devices.endAssign") : t("emp.assignDevice")}
             </Button>
           </DialogFooter>
         </form>

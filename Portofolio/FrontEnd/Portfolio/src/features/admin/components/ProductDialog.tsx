@@ -17,6 +17,8 @@ import type { DeviceType } from "@/shared/lib/deviceTypes";
 import { toHalalas } from "@/shared/lib/money";
 import { createProduct, updateProduct } from "../api";
 import type { AdminProduct, ProductInput } from "../types";
+import { t } from "@/i18n";
+import AppSelect from "@/shared/components/AppSelect";
 
 type Props = {
   product: AdminProduct | null;
@@ -25,8 +27,6 @@ type Props = {
   onSaved: () => void;
 };
 
-const selectClass =
-  "h-9 rounded-md border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50";
 
 export default function ProductDialog({ product, open, onClose, onSaved }: Props) {
   const editing = Boolean(product);
@@ -61,8 +61,8 @@ export default function ProductDialog({ product, open, onClose, onSaved }: Props
       is_active: active,
     };
     const local: Record<string, string> = {};
-    if (!Number.isFinite(body.price_halalas) || body.price_halalas <= 0) local.price_halalas = "Enter a price above zero";
-    if (!Number.isInteger(body.stock) || body.stock < 0) local.stock = "Enter a whole number";
+    if (!Number.isFinite(body.price_halalas) || body.price_halalas <= 0) local.price_halalas = t("admin.priceErr");
+    if (!Number.isInteger(body.stock) || body.stock < 0) local.stock = t("admin.wholeNumber");
     if (Object.keys(local).length) {
       setErrors(local);
       return;
@@ -76,7 +76,7 @@ export default function ProductDialog({ product, open, onClose, onSaved }: Props
       onClose();
     } catch (err) {
       if (err instanceof ApiError) setErrors({ ...err.fields, form: Object.keys(err.fields).length ? "" : err.message });
-      else setErrors({ form: "Could not save. Try again." });
+      else setErrors({ form: t("admin.saveError") });
     } finally {
       setBusy(false);
     }
@@ -86,66 +86,60 @@ export default function ProductDialog({ product, open, onClose, onSaved }: Props
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{editing ? `Edit ${product?.name}` : "New product"}</DialogTitle>
-          <DialogDescription>Shown to every company in the marketplace while it is active and in stock.</DialogDescription>
+          <DialogTitle>{editing ? `Edit ${product?.name}` : t("admin.newProduct")}</DialogTitle>
+          <DialogDescription>{t("admin.pdDesc")}</DialogDescription>
         </DialogHeader>
 
         <form onSubmit={submit} noValidate>
           {errors.form && <p className="mb-4 rounded-md bg-danger-bg px-4 py-3 text-sm font-medium text-danger">{errors.form}</p>}
 
           <div className="grid gap-x-4 sm:grid-cols-2">
-            <FormField id="p_sku" label="SKU" value={sku} disabled={editing} error={errors.sku} hint={editing ? "Cannot be changed" : undefined} onChange={(e) => setSku(e.target.value)} />
-            <FormField id="p_name" label="Name" value={name} error={errors.name} onChange={(e) => setName(e.target.value)} />
+            <FormField id="p_sku" label="SKU" value={sku} disabled={editing} error={errors.sku} hint={editing ? t("admin.cantChange") : undefined} onChange={(e) => setSku(e.target.value)} />
+            <FormField id="p_name" label={t("common.name")} value={name} error={errors.name} onChange={(e) => setName(e.target.value)} />
             <div className="mb-5 grid gap-2">
-              <Label htmlFor="p_type">Device type</Label>
-              <select id="p_type" value={deviceType} onChange={(e) => setDeviceType(e.target.value as DeviceType)} className={selectClass}>
-                {DEVICE_TYPES.map((t) => (
-                  <option key={t} value={t}>
-                    {DEVICE_TYPE_LABEL[t]}
-                  </option>
-                ))}
-              </select>
+              <Label htmlFor="p_type">{t("devices.type")}</Label>
+              <AppSelect id="p_type" value={deviceType} onValueChange={(v) => setDeviceType(v as DeviceType)} options={DEVICE_TYPES.map((d) => ({ value: d, label: DEVICE_TYPE_LABEL[d] }))} />
             </div>
             <FormField
               id="p_prefix"
-              label="Serial prefix"
+              label={t("admin.prefix")}
               value={prefix}
               maxLength={8}
               error={errors.serial_prefix}
-              hint="Serials become PREFIX-XXXXXXXX"
+              hint={t("admin.prefixHint")}
               onChange={(e) => setPrefix(e.target.value)}
             />
-            <FormField id="p_manufacturer" label="Manufacturer" value={manufacturer} onChange={(e) => setManufacturer(e.target.value)} />
-            <FormField id="p_model" label="Model" value={model} onChange={(e) => setModel(e.target.value)} />
-            <FormField id="p_price" label="Price (SAR, excl. VAT)" type="number" min="0" step="0.01" value={price} error={errors.price_halalas} onChange={(e) => setPrice(e.target.value)} />
-            <FormField id="p_stock" label="Stock" type="number" min="0" step="1" value={stock} error={errors.stock} onChange={(e) => setStock(e.target.value)} />
+            <FormField id="p_manufacturer" label={t("admin.manufacturer")} value={manufacturer} onChange={(e) => setManufacturer(e.target.value)} />
+            <FormField id="p_model" label={t("admin.model")} value={model} onChange={(e) => setModel(e.target.value)} />
+            <FormField id="p_price" label={t("admin.priceSar")} type="number" min="0" step="0.01" value={price} error={errors.price_halalas} onChange={(e) => setPrice(e.target.value)} />
+            <FormField id="p_stock" label={t("admin.stock")} type="number" min="0" step="1" value={stock} error={errors.stock} onChange={(e) => setStock(e.target.value)} />
           </div>
 
           <div className="mb-5 grid gap-2">
-            <Label htmlFor="p_description">Description</Label>
+            <Label htmlFor="p_description">{t("admin.description")}</Label>
             <textarea id="p_description" rows={3} value={description} maxLength={1000} onChange={(e) => setDescription(e.target.value)} className="rounded-md border border-input bg-transparent px-3 py-2 text-sm" />
             {errors.description && <p className="text-sm font-medium text-destructive">{errors.description}</p>}
           </div>
 
           <div className="mb-5 grid gap-2">
-            <Label htmlFor="p_features">Features, one per line</Label>
+            <Label htmlFor="p_features">{t("admin.features")}</Label>
             <textarea id="p_features" rows={4} value={features} onChange={(e) => setFeatures(e.target.value)} className="rounded-md border border-input bg-transparent px-3 py-2 text-sm" />
             {errors.features && <p className="text-sm font-medium text-destructive">{errors.features}</p>}
           </div>
 
-          <FormField id="p_image" label="Image URL (optional)" type="url" value={imageUrl} error={errors.image_url} onChange={(e) => setImageUrl(e.target.value)} />
+          <FormField id="p_image" label={t("admin.image")} type="url" value={imageUrl} error={errors.image_url} onChange={(e) => setImageUrl(e.target.value)} />
 
           <label className="mb-6 flex items-center gap-2 text-sm">
             <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} className="size-4 accent-primary" />
-            Listed in the marketplace
+            {t("admin.listedMarket")}
           </label>
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button type="submit" disabled={busy}>
-              {busy ? "Saving..." : editing ? "Save changes" : "Create product"}
+              {busy ? t("common.savingDots") : editing ? t("common.saveChanges") : t("admin.createProduct")}
             </Button>
           </DialogFooter>
         </form>

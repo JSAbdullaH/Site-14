@@ -16,6 +16,8 @@ import { assignEmployeesToSite, deactivateEmployee, deactivateEmployees, listEmp
 import { listSites } from "@/features/sites/api";
 import type { SiteSummary } from "@/features/sites/types";
 import type { Employee, EmployeeStatus } from "../types";
+import { t } from "@/i18n";
+import AppSelect from "@/shared/components/AppSelect";
 
 export default function EmployeesTab() {
   const [employees, setEmployees] = useState<Employee[]>([]);
@@ -54,7 +56,7 @@ export default function EmployeesTab() {
 
   async function remove(e: Employee) {
     await deactivateEmployee(e.id);
-    toast.success(`${e.full_name} was removed`, { description: "Their hours, alerts and tasks stay in History and reports." });
+    toast.success(t("emp.wasRemoved", { name: e.full_name }), { description: t("emp.removeKeep") });
     await load();
   }
 
@@ -95,8 +97,8 @@ export default function EmployeesTab() {
 
   async function removeSelected() {
     const { removed } = await deactivateEmployees([...selected]);
-    toast.success(`${removed} employee${removed === 1 ? " was" : "s were"} removed`, {
-      description: "Their hours, alerts and tasks stay in History and reports.",
+    toast.success(t("emp.nRemoved", { count: removed }), {
+      description: t("emp.removeKeep"),
     });
     setSelected(new Set());
     await load();
@@ -108,7 +110,7 @@ export default function EmployeesTab() {
       const siteId = target === "none" ? null : target;
       const { moved } = await assignEmployeesToSite([...selected], siteId);
       const name = sites.find((s) => s.id === target)?.name;
-      toast.success(siteId ? `${moved} assigned to ${name}` : `${moved} unassigned`);
+      toast.success(siteId ? t("emp.movedTo", { n: moved, name }) : t("emp.movedNone", { n: moved }));
       setSelected(new Set());
       setTarget("");
       await load();
@@ -131,15 +133,15 @@ export default function EmployeesTab() {
         <label className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-lg border border-input px-3 text-sm focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50 sm:max-w-sm">
           <Search className="size-4 shrink-0 text-muted-foreground" />
           <input
-            placeholder="Search by name, job or number"
+            placeholder={t("emp.search")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground"
-            aria-label="Search employees"
+            aria-label={t("emp.searchLabel")}
           />
         </label>
 
-        <div role="group" aria-label="Show" className="inline-flex rounded-lg bg-secondary p-0.5 text-sm font-medium">
+        <div role="group" aria-label={t("alerts.show")} className="inline-flex rounded-lg bg-secondary p-0.5 text-sm font-medium">
           {(["active", "inactive"] as EmployeeStatus[]).map((s) => (
             <button
               key={s}
@@ -148,21 +150,21 @@ export default function EmployeesTab() {
               onClick={() => setStatus(s)}
               className={`rounded-md px-3 py-1.5 transition-colors ${status === s ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
             >
-              {s === "active" ? "Active" : "Removed"}
+              {s === "active" ? t("common.active") : t("emp.removed")}
             </button>
           ))}
         </div>
 
         {/* Only an admin adds or imports employees; the server refuses anyone else. */}
         {admin && (
-          <div className="ml-auto flex gap-2">
+          <div className="ms-auto flex gap-2">
             <Button variant="outline" onClick={() => setImportOpen(true)}>
               <Upload />
-              Import CSV
+              {t("emp.importCsvShort")}
             </Button>
             <Button onClick={() => setAddOpen(true)}>
               <Plus />
-              Add employee
+              {t("emp.add")}
             </Button>
           </div>
         )}
@@ -170,32 +172,27 @@ export default function EmployeesTab() {
 
       {admin && selected.size > 0 && (
         <div className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border bg-card px-4 py-3">
-          <span className="text-sm font-medium">{selected.size} selected</span>
-          <select
+          <span className="text-sm font-medium">{t("common.nSelected", { n: selected.size })}</span>
+          <AppSelect
             value={target}
-            onChange={(e) => setTarget(e.target.value)}
-            className="h-9 rounded-md border bg-background px-3 text-sm"
-            aria-label="Site to assign"
-          >
-            <option value="" disabled>
-              Choose a site
-            </option>
-            {sites.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-            <option value="none">Unassign from any site</option>
-          </select>
+            onValueChange={setTarget}
+            className="w-56"
+            aria-label={t("emp.siteToAssign")}
+            options={[
+              { value: "", label: t("map.chooseSite"), disabled: true },
+              ...sites.map((s) => ({ value: s.id, label: s.name })),
+              { value: "none", label: t("emp.unassignAll") },
+            ]}
+          />
           <Button size="sm" onClick={assignSelected} disabled={!target || assigning}>
-            {assigning ? "Assigning…" : "Assign"}
+            {assigning ? t("emp.assigning") : t("emp.assign")}
           </Button>
-          <Button size="sm" variant="ghost" className="ml-auto" onClick={() => setSelected(new Set())}>
-            Clear
+          <Button size="sm" variant="ghost" className="ms-auto" onClick={() => setSelected(new Set())}>
+            {t("common.clear")}
           </Button>
           <Button size="sm" variant="destructive" onClick={() => setRemovingMany(true)} disabled={assigning}>
             <UserMinus />
-            Remove
+            {t("common.remove")}
           </Button>
         </div>
       )}
@@ -207,17 +204,17 @@ export default function EmployeesTab() {
         </div>
       ) : filtered.length === 0 ? (
         <EmptyState
-          title={query ? "No matching employees" : status === "inactive" ? "No removed employees" : "No employees yet"}
+          title={query ? t("emp.noMatch") : status === "inactive" ? t("emp.noRemoved") : t("emp.none")}
           description={
             query
-              ? "Try a different name, job or number."
+              ? t("emp.tryOther")
               : status === "inactive"
-                ? "Employees you remove show here, with their history still available."
-                : "Add your first field worker, or import a list from a CSV file."
+                ? t("emp.removedHint")
+                : t("emp.firstHint")
           }
           action={
             !query && status === "active" && admin ? (
-              <Button onClick={() => setAddOpen(true)}>Add employee</Button>
+              <Button onClick={() => setAddOpen(true)}>{t("emp.add")}</Button>
             ) : undefined
           }
         />
@@ -239,36 +236,36 @@ export default function EmployeesTab() {
         onOpenChange={(open) => !open && setRemoving(null)}
         title={
           removing?.on_shift
-            ? `${removing.full_name} is at work. Remove them anyway?`
-            : `Remove ${removing?.full_name ?? "this employee"}?`
+            ? t("emp.atWorkRemove", { name: removing.full_name })
+            : t("emp.removeQ", { name: removing?.full_name ?? t("emp.thisEmployee") })
         }
-        description="They leave the active team and stop being tracked."
+        description={t("emp.removeLeave")}
         details={[
           ...(removing?.on_shift
-            ? [`${removing.full_name} is at work right now. Their shift ends now, at the last position their device sent.`]
+            ? [t("emp.atWorkShiftEnds", { name: removing.full_name })]
             : []),
           removing?.device
-            ? `Their device ${removing.device.serial_number} is freed, ready to give to someone else.`
-            : "They have no device to free.",
-          "A shift still open is closed at the last position their device sent.",
-          "Hours, alerts and tasks they already have stay in History and on reports.",
+            ? t("emp.deviceFreed", { serial: removing.device.serial_number })
+            : t("emp.noDeviceFree"),
+          t("emp.closeShift"),
+          t("emp.keepAll"),
         ]}
-        confirmLabel={removing?.on_shift ? "End shift and remove" : "Remove employee"}
+        confirmLabel={removing?.on_shift ? t("emp.endRemove") : t("emp.remove")}
         onConfirm={() => removing && remove(removing)}
       />
 
       <ConfirmDialog
         open={removingMany}
         onOpenChange={setRemovingMany}
-        title={`Remove ${selected.size} employee${selected.size === 1 ? "" : "s"}?`}
-        description="They leave the active team and stop being tracked."
+        title={t("emp.removeN", { count: selected.size })}
+        description={t("emp.removeLeave")}
         details={[
           ...(workingSelected
-            ? [`${workingSelected} of them ${workingSelected === 1 ? "is" : "are"} at work right now. Their shift ends now.`]
+            ? [t("emp.someAtWork", { count: workingSelected })]
             : []),
-          "Any devices they hold are freed, ready to give to someone else.",
-          "A shift still open is closed at the last position their device sent.",
-          "Hours, alerts and tasks they already have stay in History and on reports.",
+          t("emp.freeDevices"),
+          t("emp.closeShift"),
+          t("emp.keepAll"),
         ]}
         confirmLabel={`Remove ${selected.size}`}
         onConfirm={removeSelected}

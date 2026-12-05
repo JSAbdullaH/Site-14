@@ -8,6 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import AdminShell from "./components/AdminShell";
 import { listPlatformSites, updatePlatformSite } from "./api";
 import type { PlatformSite } from "./types";
+import { t } from "@/i18n";
 
 type Status = "all" | "active" | "inactive";
 
@@ -39,18 +40,18 @@ export default function SitesPage() {
   // The server refuses too; saying it here avoids a dialog that can only fail.
   const blocked = (s: PlatformSite) =>
     s.on_site_count
-      ? `${s.on_site_count} worker${s.on_site_count === 1 ? " is" : "s are"} on this site right now.`
+      ? t("admin.siteWorkersNow", { count: s.on_site_count })
       : s.employee_count
-        ? `${s.employee_count} employee${s.employee_count === 1 ? " is" : "s are"} still assigned to it. The company must move them first.`
+        ? t("admin.siteEmployeesAssigned", { count: s.employee_count })
         : undefined;
 
   return (
-    <AdminShell title="Sites" subtitle={`${total} site${total === 1 ? "" : "s"} across every company`}>
+    <AdminShell title={t("nav.sites")} subtitle={t("admin.sitesAcross", { count: total })}>
       {error && <p className="mb-5 rounded-md bg-danger-bg px-4 py-3 text-sm font-medium text-danger">{error}</p>}
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <Input placeholder="Search site, client or company" value={search} onChange={(e) => setSearch(e.target.value)} className="w-72" />
-        <div className="inline-flex rounded-md border p-0.5" role="group" aria-label="Status">
+        <Input placeholder={t("admin.searchSites")} value={search} onChange={(e) => setSearch(e.target.value)} className="w-72" />
+        <div className="inline-flex rounded-md border p-0.5" role="group" aria-label={t("common.status")}>
           {(["all", "active", "inactive"] as Status[]).map((s) => (
             <button
               key={s}
@@ -59,7 +60,7 @@ export default function SitesPage() {
               onClick={() => setStatus(s)}
               className={`h-8 rounded px-3 text-sm capitalize ${status === s ? "bg-secondary font-medium" : "text-muted-foreground"}`}
             >
-              {s === "inactive" ? "Deactivated" : s}
+              {s === "inactive" ? t("device.health.inactive") : s}
             </button>
           ))}
         </div>
@@ -68,19 +69,19 @@ export default function SitesPage() {
       {sites === null ? (
         <Skeleton className="h-48 w-full" />
       ) : sites.length === 0 ? (
-        <EmptyState title="No sites found" />
+        <EmptyState title={t("admin.noSites")} />
       ) : (
         <div className="overflow-x-auto rounded-lg border">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Site</TableHead>
-                <TableHead>Company</TableHead>
-                <TableHead>Shift</TableHead>
-                <TableHead>Employees</TableHead>
-                <TableHead>On site now</TableHead>
-                <TableHead>Zones</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead>{t("map.site")}</TableHead>
+                <TableHead>{t("admin.company")}</TableHead>
+                <TableHead>{t("worker.shift")}</TableHead>
+                <TableHead>{t("team.employees")}</TableHead>
+                <TableHead>{t("sites.onSiteNow")}</TableHead>
+                <TableHead>{t("search.zones")}</TableHead>
+                <TableHead>{t("common.status")}</TableHead>
                 <TableHead />
               </TableRow>
             </TableHeader>
@@ -98,10 +99,10 @@ export default function SitesPage() {
                   <TableCell className="tabular-nums">{s.employee_count}</TableCell>
                   <TableCell className="tabular-nums">{s.on_site_count}</TableCell>
                   <TableCell className="tabular-nums">{s.zone_count}</TableCell>
-                  <TableCell>{s.is_active ? <span className="text-ok">Active</span> : <span className="text-muted-foreground">Deactivated</span>}</TableCell>
-                  <TableCell className="text-right">
+                  <TableCell>{s.is_active ? <span className="text-ok">{t("common.active")}</span> : <span className="text-muted-foreground">{t("device.health.inactive")}</span>}</TableCell>
+                  <TableCell className="text-end">
                     <Button size="sm" variant="outline" onClick={() => setToggling(s)}>
-                      {s.is_active ? "Deactivate" : "Reactivate"}
+                      {s.is_active ? t("common.deactivate") : t("common.reactivate")}
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -115,13 +116,13 @@ export default function SitesPage() {
         <ConfirmDialog
           open
           onOpenChange={(open) => !open && setToggling(null)}
-          title={`${toggling.is_active ? "Deactivate" : "Reactivate"} ${toggling.name}?`}
+          title={`${toggling.is_active ? t("common.deactivate") : t("common.reactivate")} ${toggling.name}?`}
           description={
             toggling.is_active
-              ? `${toggling.company.name} can no longer assign people to it. Its hours, tasks and reports stay.`
-              : `${toggling.company.name} can assign people to it again.`
+              ? t("admin.siteOffDesc", { company: toggling.company.name })
+              : t("admin.siteOnDesc", { company: toggling.company.name })
           }
-          confirmLabel={toggling.is_active ? "Deactivate site" : "Reactivate site"}
+          confirmLabel={toggling.is_active ? t("sites.deactivate") : t("sites.reactivate")}
           tone={toggling.is_active ? "danger" : "default"}
           blockedReason={toggling.is_active ? blocked(toggling) : undefined}
           onConfirm={async () => {

@@ -1,4 +1,5 @@
 import type { DeviceHealth, DeviceSource, DeviceType } from "@/shared/lib/deviceTypes";
+import { t } from "@/i18n";
 
 export type Paged<T> = { data: T[]; page: number; limit: number; total: number };
 
@@ -119,10 +120,10 @@ export type AdminDevice = {
 };
 
 export const ORDER_STATUS = {
-  placed: { tone: "warn", label: "New" },
-  shipped: { tone: "info", label: "Shipped" },
-  delivered: { tone: "ok", label: "Delivered" },
-  cancelled: { tone: "neutral", label: "Cancelled" },
+  placed: { tone: "warn", label: t("order.new") },
+  shipped: { tone: "info", label: t("order.shipped") },
+  delivered: { tone: "ok", label: t("order.delivered") },
+  cancelled: { tone: "neutral", label: t("order.cancelled") },
 } as const;
 
 export type PlatformUser = {

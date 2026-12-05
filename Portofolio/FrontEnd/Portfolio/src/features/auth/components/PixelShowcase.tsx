@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { t } from "@/i18n";
 
 type Frame = {
   title: string;
@@ -62,18 +63,18 @@ const SITE_MARK = [
 const FRAMES: Frame[] = [
   {
     title: "SITE14",
-    subtitle: "Field operations",
+    subtitle: t("showcase.field"),
     label: "ORIGIN",
-    note: "Riyadh 2026",
+    note: t("showcase.riyadh"),
     tone: SITE_TONES[0].text,
     art: SITE_MARK,
     native: true,
   },
   {
     title: "EVERY 5 SEC",
-    subtitle: "Location on the map",
+    subtitle: t("showcase.location"),
     label: "LIVE",
-    note: "Zones and alerts in real time",
+    note: t("showcase.zones"),
     tone: "#DB4406",
     art: [
       "...#####################....",
@@ -96,9 +97,9 @@ const FRAMES: Frame[] = [
   },
   {
     title: "1 SCAN",
-    subtitle: "To connect a device",
+    subtitle: t("showcase.connect"),
     label: "DEVICES",
-    note: "Download the app and scan",
+    note: t("showcase.download"),
     tone: "#15607A",
     art: [
       ".........##########.........",
@@ -121,9 +122,9 @@ const FRAMES: Frame[] = [
   },
   {
     title: "SHA-256",
-    subtitle: "On every report",
+    subtitle: t("showcase.report"),
     label: "REPORTS",
-    note: "Check any PDF in seconds",
+    note: t("showcase.check"),
     tone: "#3F7A4F",
     art: [
       ".......############.........",

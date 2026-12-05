@@ -4,6 +4,7 @@ import { BatteryLow, ChevronDown, ChevronUp, PanelLeftClose, Search, Users, Wifi
 import type { LiveStatus, LiveWorker } from "../api";
 import { GROUPS, STATUS, STATUS_ORDER, countByStatus } from "./status";
 import { GLASS, ago, initials } from "./format";
+import { t } from "@/i18n";
 
 type Props = {
   workers: LiveWorker[];
@@ -24,14 +25,14 @@ type Props = {
 const DRAG_THRESHOLD = 28;
 
 function detail(w: LiveWorker, now: number) {
-  if (w.status === "out_of_zone" && w.out_of_zone) return `Left ${w.out_of_zone.left_zone ?? "the zone"} ${ago(w.out_of_zone.since, now)}`;
+  if (w.status === "out_of_zone" && w.out_of_zone) return t("roster.leftAgo", { zone: w.out_of_zone.left_zone ?? t("history.theZone"), ago: ago(w.out_of_zone.since, now) });
   if (w.status === "in_zone" && w.zone) return w.zone.name;
-  if (w.status === "offline") return `Last heard ${ago(w.device?.last_seen_at ?? null, now) ?? "never"}`;
-  if (w.status === "no_device") return "Assign or connect a device";
-  if (w.status === "no_consent") return "Tracking starts after consent";
-  if (w.status === "waiting") return w.device?.online ? "Device online, not on site yet" : "Device connected, no signal yet";
+  if (w.status === "offline") return t("roster.lastHeard", { ago: ago(w.device?.last_seen_at ?? null, now) ?? t("roster.never") });
+  if (w.status === "no_device") return t("roster.assignDevice");
+  if (w.status === "no_consent") return t("roster.afterConsent");
+  if (w.status === "waiting") return w.device?.online ? t("roster.onlineNotSite") : t("roster.noSignal");
   if (w.status === "off_site")
-    return w.device?.online ? "Device online, outside the site" : `Device last heard ${ago(w.device?.last_seen_at ?? null, now) ?? "never"}`;
+    return w.device?.online ? t("roster.outside") : t("roster.deviceLastHeard", { ago: ago(w.device?.last_seen_at ?? null, now) ?? t("roster.never") });
   return STATUS[w.status].hint;
 }
 
@@ -109,12 +110,12 @@ export default function RosterSheet({
 
   return (
     <section
-      aria-label="Employees assigned to this site"
+      aria-label={t("roster.assigned")}
       className={`pointer-events-auto flex flex-col overflow-hidden
         absolute inset-x-2 bottom-7 z-[600] rounded-2xl transition-[max-height] duration-300 ease-out ${GLASS} ${open ? "max-h-[70%]" : "max-h-[78px]"}
         ${hiddenOnSmall ? "max-lg:hidden" : ""}
         lg:static lg:z-auto lg:h-full lg:max-h-none lg:shrink-0 lg:rounded-none lg:border-0 lg:border-black/10 lg:bg-card lg:supports-[backdrop-filter]:bg-card lg:shadow-none lg:ring-0 lg:backdrop-blur-none lg:transition-[width] lg:duration-200
-        ${collapsed ? "lg:w-0" : "lg:w-[300px] lg:border-r xl:w-[340px]"}`}
+        ${collapsed ? "lg:w-0" : "lg:w-[300px] lg:border-e xl:w-[340px]"}`}
       // Folded away: nothing inside can be reached with Tab or a screen reader.
       inert={wide && collapsed}
     >
@@ -148,23 +149,23 @@ export default function RosterSheet({
           <span className="relative flex size-9 shrink-0 items-center justify-center rounded-full bg-secondary">
             <Users className="size-4.5" />
             {urgent > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 flex min-w-4.5 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold text-white ring-2 ring-card">
+              <span className="absolute -top-0.5 -end-0.5 flex min-w-4.5 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold text-white ring-2 ring-card">
                 {urgent}
               </span>
             )}
           </span>
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold">
-              Team <span className="font-normal text-muted-foreground">· {workers.length} assigned</span>
+              {t("map.team")} <span className="font-normal text-muted-foreground">· {t("map.nAssigned", { n: workers.length })}</span>
             </p>
             <p className="truncate text-xs text-muted-foreground">
               {workers.length ? (
                 <>
-                  <span className="font-medium text-ok">{live} live on map</span>
-                  {urgent > 0 && <span className="font-medium text-danger"> · {urgent} need attention</span>}
+                  <span className="font-medium text-ok">{t("map.nLive", { n: live })}</span>
+                  {urgent > 0 && <span className="font-medium text-danger"> · {t("map.nUrgent", { n: urgent })}</span>}
                 </>
               ) : (
-                "No employees assigned yet"
+                t("roster.none")
               )}
             </p>
           </div>
@@ -173,9 +174,9 @@ export default function RosterSheet({
             <button
               type="button"
               onClick={onCollapse}
-              aria-label="Hide team list"
-              title="Hide team list"
-              className="-mr-1 inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+              aria-label={t("roster.hide")}
+              title={t("roster.hide")}
+              className="-me-1 inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
             >
               <PanelLeftClose className="size-4.5" />
             </button>
@@ -191,11 +192,11 @@ export default function RosterSheet({
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search name, number or job"
+                placeholder={t("roster.search")}
                 className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground"
               />
               {query && (
-                <button type="button" onClick={() => setQuery("")} aria-label="Clear search" className="text-muted-foreground hover:text-foreground">
+                <button type="button" onClick={() => setQuery("")} aria-label={t("common.clearSearch")} className="text-muted-foreground hover:text-foreground">
                   <X className="size-3.5" />
                 </button>
               )}
@@ -206,11 +207,11 @@ export default function RosterSheet({
                 style={{ color: STATUS[filter].color, background: STATUS[filter].bg }}
               >
                 <span className="truncate">
-                  Showing {STATUS[filter].label.toLowerCase()} only
-                  {filter === "offline" ? " · not drawn on the map" : ""}
+                  {t("map.showingOnly", { label: STATUS[filter].label.toLowerCase() })}
+                  {filter === "offline" ? ` · ${t("map.notDrawn")}` : ""}
                 </span>
                 <button type="button" onClick={onClearFilter} className="shrink-0 font-semibold underline-offset-2 hover:underline">
-                  Show all
+                  {t("common.showAll")}
                 </button>
               </div>
             )}
@@ -235,7 +236,7 @@ export default function RosterSheet({
                           onClick={() => onSelect(w)}
                           onMouseEnter={() => onHover(onMap ? w.employee_id : null)}
                           onMouseLeave={() => onHover(null)}
-                          className={`group flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition-colors hover:bg-secondary ${
+                          className={`group flex w-full items-center gap-3 rounded-xl px-2 py-2 text-start transition-colors hover:bg-secondary ${
                             selectedId === w.employee_id ? "bg-secondary ring-1 ring-black/5" : ""
                           }`}
                         >
@@ -246,9 +247,9 @@ export default function RosterSheet({
                             >
                               {initials(w.full_name)}
                             </span>
-                            {onMap && <span className="absolute -right-0.5 -bottom-0.5 size-3 rounded-full bg-ok ring-2 ring-card" aria-label="Live on the map" />}
+                            {onMap && <span className="absolute -end-0.5 -bottom-0.5 size-3 rounded-full bg-ok ring-2 ring-card" aria-label={t("roster.live")} />}
                             {w.status === "offline" && (
-                              <span className="absolute -right-1 -bottom-1 flex size-4 items-center justify-center rounded-full bg-warn text-white ring-2 ring-card">
+                              <span className="absolute -end-1 -bottom-1 flex size-4 items-center justify-center rounded-full bg-warn text-white ring-2 ring-card">
                                 <WifiOff className="size-2.5" />
                               </span>
                             )}
@@ -277,7 +278,7 @@ export default function RosterSheet({
             ))}
             {shown === 0 && (
               <p className="px-2 py-8 text-center text-sm text-muted-foreground">
-                {workers.length ? "No one matches." : "Assign employees to this site from the Team page."}
+                {workers.length ? t("roster.noMatch") : t("roster.assignHint")}
               </p>
             )}
           </div>

@@ -10,7 +10,7 @@ import "./landing.css";
 
 export default function Landing() {
   return (
-    <div className="landing font-sans text-(--l-fg) bg-(--l-bg) min-h-screen">
+    <div dir="ltr" lang="en" className="landing font-sans text-(--l-fg) bg-(--l-bg) min-h-screen">
       <Hero />
       <Why />
       <How />

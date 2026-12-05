@@ -25,6 +25,7 @@ import { DENIED_STEPS, PHASE_TEXT, detectPlatform, getQuickFix } from "./geoloca
 import type { LocationPhase } from "./geolocation";
 import { REFUSAL_TEXT } from "./types";
 import type { Heartbeat, IngestResult, Reading, RefusalCode } from "./types";
+import { t } from "@/i18n";
 
 const SAMPLE_MS = 5_000;
 const FLUSH_MS = 10_000;
@@ -38,9 +39,9 @@ type WakeLockSentinel = { release: () => Promise<void> };
 type WakeLockNavigator = Navigator & { wakeLock?: { request: (type: "screen") => Promise<WakeLockSentinel> } };
 
 function whereText(r: IngestResult) {
-  if (r.location_status === "off_site") return "Outside your work site. Your position is not recorded.";
+  if (r.location_status === "off_site") return t("tracker.outside");
   if (r.zone) return `In ${r.zone.name}`;
-  return r.out_of_zone ? "Out of your work zone" : "On site";
+  return r.out_of_zone ? t("tracker.outZone") : t("status.onSite");
 }
 
 export default function TrackerPage() {
@@ -72,8 +73,8 @@ export default function TrackerPage() {
 
   const handleError = useCallback((err: unknown) => {
     if (!(err instanceof ApiError)) return;
-    if (err.code === "DEVICE_UNAUTHENTICATED") setFatal("This device was removed by your company. Connect it again to keep tracking.");
-    else if (err.code === "DEVICE_INACTIVE") setFatal("Your company deactivated this device.");
+    if (err.code === "DEVICE_UNAUTHENTICATED") setFatal(t("tracker.removed"));
+    else if (err.code === "DEVICE_INACTIVE") setFatal(t("tracker.deactivated"));
     else if (err.code === "DEVICE_UNASSIGNED" || err.code === "NO_CONSENT" || err.code === "NO_SITE") setRefusal(err.code);
   }, []);
 
@@ -86,7 +87,7 @@ export default function TrackerPage() {
     try {
       const res = await sendHeartbeat(device, level);
       setStatus(res);
-      setSendError((e) => (e.startsWith("Cannot reach") ? "" : e));
+      setSendError((e) => (e.startsWith(t("tracker.cannotReach")) ? "" : e));
       setRefusal(res.reason);
       setFatal("");
     } catch (err) {
@@ -111,10 +112,10 @@ export default function TrackerPage() {
       if (err instanceof ApiError && err.status !== 409) {
         setSendError(
           err.status === 0
-            ? "Cannot reach the server. Your positions are kept and sent as soon as it answers."
+            ? t("tracker.serverDown")
             : err.status === 429
-              ? "Sending too often. The next batch goes out shortly."
-              : `The server refused the positions: ${err.message}`,
+              ? t("tracker.tooOften")
+              : t("tracker.refused", { msg: err.message }),
         );
       }
     } finally {
@@ -278,13 +279,13 @@ export default function TrackerPage() {
       <PairLayout>
         <div className="rounded-xl border bg-background p-6 text-center">
           <Radio className="mx-auto size-10 text-muted-foreground" />
-          <h1 className="mt-3 text-xl font-semibold">Not connected</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Scan the QR code from your company, or enter its pairing code.</p>
+          <h1 className="mt-3 text-xl font-semibold">{t("devices.notConnected")}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{t("tracker.scan")}</p>
           <Link
             to="/pair"
             className="mt-6 inline-flex h-10 w-full items-center justify-center rounded-lg bg-primary text-sm font-medium text-primary-foreground"
           >
-            Enter pairing code
+            {t("tracker.enterCode")}
           </Link>
         </div>
       </PairLayout>
@@ -292,7 +293,7 @@ export default function TrackerPage() {
   }
 
   const disconnect = () => {
-    if (!window.confirm("Disconnect this device? It stops sending its location and is removed from your company.")) return;
+    if (!window.confirm(t("tracker.disconnectConfirm"))) return;
     stop();
     // Best effort: offline, the server still takes it off the map once it stops hearing from it.
     if (device) disconnectDevice(device).catch(() => {});
@@ -323,14 +324,14 @@ export default function TrackerPage() {
             }`}
           >
             {online ? <Wifi className="size-3.5" /> : <WifiOff className="size-3.5" />}
-            {fatal ? "Stopped" : online ? "Connected" : "Offline"}
+            {fatal ? t("tracker.stopped") : online ? t("tracker.connected") : t("device.health.offline")}
           </span>
         </div>
 
         {status?.wearer && (
           <p className="mt-4 flex items-center gap-2 text-sm">
             <ShieldCheck className="size-4 text-ok" />
-            Carried by <span className="font-medium">{status.wearer.full_name}</span>
+            {t("devices.carriedBy")} <span className="font-medium">{status.wearer.full_name}</span>
             {status.site ? ` · ${status.site.name}` : ""}
           </p>
         )}
@@ -351,7 +352,7 @@ export default function TrackerPage() {
               setDevice(null);
             }}
           >
-            Connect again
+            {t("tracker.again")}
           </Button>
         </div>
       )}
@@ -368,25 +369,25 @@ export default function TrackerPage() {
                 {PHASE_TEXT[phase]}
               </p>
               <p className="text-sm text-muted-foreground">
-                {phase === "idle" && "Tap Start when you arrive at work."}
-                {phase === "requesting" && "Tap Allow when the browser asks for your location."}
-                {phase === "searching" && "Go near a window or outside. This can take up to a minute indoors."}
-                {phase === "active" && (approximate ? "Using approximate location. Precise GPS was not available." : "Keep this page open while you work.")}
-                {phase === "unavailable" && "The phone could not find its position. Check that location services are on, then try again."}
-                {phase === "denied" && "The browser is not allowed to read your location yet."}
-                {phase === "insecure" && "Open the https link from your administrator."}
-                {phase === "unsupported" && "Open this page in Safari or Chrome."}
+                {phase === "idle" && t("tracker.tapStart")}
+                {phase === "requesting" && t("tracker.tapAllow")}
+                {phase === "searching" && t("tracker.window")}
+                {phase === "active" && (approximate ? t("tracker.approx") : t("tracker.keepOpen"))}
+                {phase === "unavailable" && t("tracker.noPosition")}
+                {phase === "denied" && t("tracker.notAllowed")}
+                {phase === "insecure" && t("tracker.openHttps")}
+                {phase === "unsupported" && t("tracker.openBrowser")}
               </p>
             </div>
             {tracking ? (
               <Button variant="outline" onClick={stop}>
                 <Pause />
-                Pause
+                {t("common.pause")}
               </Button>
             ) : (
               <Button onClick={start} disabled={phase === "unsupported" || phase === "insecure"}>
                 {phase === "idle" ? <Play /> : <RefreshCw />}
-                {phase === "idle" ? "Start" : "Try again"}
+                {phase === "idle" ? t("tracker.start") : t("common.tryAgain")}
               </Button>
             )}
           </div>
@@ -399,7 +400,7 @@ export default function TrackerPage() {
           )}
 
           {phase === "denied" && (
-            <ol className="mt-4 list-decimal space-y-1.5 rounded-lg bg-warn-bg py-3 pr-3 pl-8 text-sm text-warn">
+            <ol className="mt-4 list-decimal space-y-1.5 rounded-lg bg-warn-bg py-3 pe-3 ps-8 text-sm text-warn">
               {DENIED_STEPS[platform].map((step) => (
                 <li key={step}>{step}</li>
               ))}
@@ -409,34 +410,34 @@ export default function TrackerPage() {
           {!blocked && (
             <dl className="mt-5 grid grid-cols-2 gap-4 text-sm">
               <div className="col-span-2">
-                <dt className="text-xs text-muted-foreground">Where</dt>
+                <dt className="text-xs text-muted-foreground">{t("tracker.where")}</dt>
                 <dd className={`mt-0.5 flex items-start gap-1.5 font-medium ${location?.out_of_zone ? "text-danger" : ""}`}>
                   <MapPin className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-                  {location ? whereText(location) : position ? (refusal ? "Position found, but not recorded yet (see above)" : "Position found, sending…") : "—"}
+                  {location ? whereText(location) : position ? (refusal ? t("tracker.foundNotRecorded") : t("tracker.foundSending")) : "—"}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-muted-foreground">Accuracy</dt>
+                <dt className="text-xs text-muted-foreground">{t("tracker.accuracy")}</dt>
                 <dd className="mt-0.5 font-medium tabular-nums">
                   {position ? `± ${Math.round(position.coords.accuracy)} m` : "—"}
                   {position && position.coords.accuracy > MAX_SEND_ACCURACY_M && (
-                    <span className="block text-xs font-normal text-muted-foreground">Too rough to send. Move outdoors or turn on precise location.</span>
+                    <span className="block text-xs font-normal text-muted-foreground">{t("tracker.rough")}</span>
                   )}
-                  {fixAge !== null && fixAge > 30 && <span className="block text-xs font-normal text-muted-foreground">fix {fixAge} s old</span>}
+                  {fixAge !== null && fixAge > 30 && <span className="block text-xs font-normal text-muted-foreground">{t("tracker.fixAge", { n: fixAge })}</span>}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-muted-foreground">Battery</dt>
+                <dt className="text-xs text-muted-foreground">{t("worker.battery")}</dt>
                 <dd className="mt-0.5 flex items-center gap-1.5 font-medium tabular-nums">
                   <BatteryMedium className="size-4 text-muted-foreground" />
-                  {battery !== null ? `${battery}%` : "Not available"}
+                  {battery !== null ? `${battery}%` : t("common.notAvailable")}
                 </dd>
               </div>
               <div className="col-span-2">
-                <dt className="text-xs text-muted-foreground">Last sent</dt>
+                <dt className="text-xs text-muted-foreground">{t("tracker.lastSent")}</dt>
                 <dd className="mt-0.5 font-medium">
                   {lastSent ? timeAgo(lastSent) : "—"}
-                  {queued > 0 && <span className="ml-2 text-xs font-normal text-muted-foreground">{queued} waiting to send</span>}
+                  {queued > 0 && <span className="ms-2 text-xs font-normal text-muted-foreground">{t("tracker.queued", { n: queued })}</span>}
                 </dd>
               </div>
             </dl>
@@ -445,10 +446,10 @@ export default function TrackerPage() {
       )}
 
       <p className="mt-6 text-center text-xs text-muted-foreground">
-        Your location is recorded only inside your work site, during work. Outside the site, nothing is stored.
+        {t("tracker.privacy")}
       </p>
       <button type="button" onClick={disconnect} className="mt-3 text-center text-sm text-muted-foreground hover:text-destructive">
-        Disconnect this device
+        {t("tracker.disconnect")}
       </button>
     </PairLayout>
   );

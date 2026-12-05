@@ -5,15 +5,16 @@ import DeviceIcon from "@/shared/components/DeviceIcon";
 import { formatSar } from "@/shared/lib/money";
 import { ORDER_STATUS } from "../types";
 import type { Order } from "../types";
+import { t, dateLocale } from "@/i18n";
 
 const STEPS = [
-  { key: "placed", label: "Ordered", icon: Package },
-  { key: "shipped", label: "Shipped", icon: Truck },
-  { key: "delivered", label: "Delivered", icon: PackageCheck },
+  { key: "placed", label: t("market.ordered"), icon: Package },
+  { key: "shipped", label: t("order.shipped"), icon: Truck },
+  { key: "delivered", label: t("order.delivered"), icon: PackageCheck },
 ] as const;
 
 function Progress({ order }: { order: Order }) {
-  if (order.status === "cancelled") return <p className="text-sm text-muted-foreground">This order was cancelled. Its devices were removed.</p>;
+  if (order.status === "cancelled") return <p className="text-sm text-muted-foreground">{t("market.cancelled")}</p>;
   const reached = STEPS.findIndex((s) => s.key === order.status);
   return (
     <ol className="flex items-center gap-2 text-xs">
@@ -48,17 +49,16 @@ export default function OrdersList({ orders }: { orders: Order[] }) {
               type="button"
               aria-expanded={expanded}
               onClick={() => setOpen(expanded ? null : o.id)}
-              className="flex w-full flex-wrap items-center gap-x-6 gap-y-2 px-5 py-4 text-left"
+              className="flex w-full flex-wrap items-center gap-x-6 gap-y-2 px-5 py-4 text-start"
             >
               <div className="min-w-0 flex-1">
                 <p className="font-mono text-sm font-medium">{o.reference_number}</p>
                 <p className="text-xs text-muted-foreground">
-                  {new Date(o.created_at).toLocaleDateString(undefined, { dateStyle: "medium" })} · {o.device_count} device
-                  {o.device_count === 1 ? "" : "s"}
+                  {new Date(o.created_at).toLocaleDateString(dateLocale(), { dateStyle: "medium" })} · {t("market.nDevices", { count: o.device_count })}
                 </p>
               </div>
               <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
-              <span className="w-28 text-right font-semibold tabular-nums">{formatSar(o.total_halalas)}</span>
+              <span className="w-28 text-end font-semibold tabular-nums">{formatSar(o.total_halalas)}</span>
               <ChevronDown className={`size-4 text-muted-foreground transition-transform ${expanded ? "rotate-180" : ""}`} />
             </button>
 
@@ -70,7 +70,7 @@ export default function OrdersList({ orders }: { orders: Order[] }) {
                     <p className="flex items-center gap-2 text-sm font-medium">
                       <DeviceIcon type={item.device_type} className="size-4 text-muted-foreground" />
                       {item.quantity} × {item.product_name}
-                      <span className="ml-auto font-normal tabular-nums text-muted-foreground">
+                      <span className="ms-auto font-normal tabular-nums text-muted-foreground">
                         {formatSar(item.line_total_halalas)}
                       </span>
                     </p>
@@ -79,7 +79,7 @@ export default function OrdersList({ orders }: { orders: Order[] }) {
                         {item.devices.map((d) => (
                           <span
                             key={d.id}
-                            title={d.connected ? "Connected" : "Not connected yet"}
+                            title={d.connected ? t("tracker.connected") : t("market.notConnected")}
                             className={`rounded-md border px-2 py-0.5 font-mono text-[11px] ${d.connected ? "border-ok/40 text-ok" : "text-muted-foreground"}`}
                           >
                             {d.serial_number}
@@ -91,11 +91,11 @@ export default function OrdersList({ orders }: { orders: Order[] }) {
                 ))}
                 <dl className="grid gap-1 border-t pt-3 text-sm sm:grid-cols-2">
                   <div>
-                    <dt className="text-xs text-muted-foreground">Deliver to</dt>
+                    <dt className="text-xs text-muted-foreground">{t("market.deliverTo")}</dt>
                     <dd className="whitespace-pre-line">{o.shipping_address}</dd>
                   </div>
-                  <div className="sm:text-right">
-                    <dt className="text-xs text-muted-foreground">Subtotal · VAT</dt>
+                  <div className="sm:text-end">
+                    <dt className="text-xs text-muted-foreground">{t("order.subtotalVat")}</dt>
                     <dd className="tabular-nums">
                       {formatSar(o.subtotal_halalas)} · {formatSar(o.vat_halalas)}
                     </dd>

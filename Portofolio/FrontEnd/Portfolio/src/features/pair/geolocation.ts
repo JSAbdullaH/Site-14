@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 export type LocationPhase = "idle" | "requesting" | "searching" | "active" | "denied" | "unavailable" | "unsupported" | "insecure";
 
 export type Platform = "ios" | "android" | "other";
@@ -11,32 +12,32 @@ export function detectPlatform(): Platform {
 
 export const DENIED_STEPS: Record<Platform, string[]> = {
   ios: [
-    "Open Settings → Privacy & Security → Location Services and turn it on.",
-    "In the same screen open Safari Websites (or Chrome) and choose While Using the App, with Precise Location on.",
-    "Back in the browser, tap the aA (or ⋯) button next to the address → Website Settings → Location → Allow.",
-    "Reload this page and tap Start again.",
+    t("geo.ios1"),
+    t("geo.ios2"),
+    t("geo.ios3"),
+    t("geo.reloadTap"),
   ],
   android: [
-    "Make sure Location is on in the quick settings.",
-    "Tap the lock icon next to the address → Permissions → Location → Allow.",
-    "Reload this page and tap Start again.",
+    t("geo.android1"),
+    t("geo.android2"),
+    t("geo.reloadTap"),
   ],
   other: [
-    "Click the lock icon next to the address and allow Location for this site.",
-    "Make sure location services are on for your browser in the system settings.",
-    "Reload this page and click Start again.",
+    t("geo.desktop1"),
+    t("geo.desktop2"),
+    t("geo.reloadClick"),
   ],
 };
 
 export const PHASE_TEXT: Record<LocationPhase, string> = {
-  idle: "Location paused",
-  requesting: "Asking for permission…",
-  searching: "Finding your position…",
-  active: "Sharing location",
-  denied: "Location is blocked",
-  unavailable: "No position available",
-  unsupported: "This browser cannot share its location",
-  insecure: "Location needs a secure (https) address",
+  idle: t("geo.paused"),
+  requesting: t("geo.asking"),
+  searching: t("geo.finding"),
+  active: t("geo.sharing"),
+  denied: t("geo.blocked"),
+  unavailable: t("geo.none"),
+  unsupported: t("geo.unsupported"),
+  insecure: t("geo.insecure"),
 };
 
 export function getQuickFix(): Promise<GeolocationPosition> {

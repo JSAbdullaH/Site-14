@@ -225,7 +225,10 @@ async function listNotifications(auth, q) {
       take: q.limit,
       select: EVENT_FIELDS,
     }),
-    auth.db.presenceEvent.count({ where: { createdAt: { gt: readAt } }, take: MAX_UNREAD + 1 }),
+    auth.db.presenceEvent.count({
+      where: { createdAt: { gt: readAt }, ...(q.unread_type && { eventType: { in: q.unread_type } }) },
+      take: MAX_UNREAD + 1,
+    }),
   ]);
 
   return {

@@ -1,22 +1,23 @@
+import { t, dateLocale } from "@/i18n";
 export const DASH = "—";
 
 export function ago(iso: string | null, now = Date.now()) {
   if (!iso) return null;
   const s = Math.max(0, Math.round((now - Date.parse(iso)) / 1000));
-  if (s < 10) return "just now";
-  if (s < 60) return `${s}s ago`;
-  if (s < 3600) return `${Math.round(s / 60)} min ago`;
-  if (s < 86_400) return `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min ago`;
-  return new Date(iso).toLocaleDateString();
+  if (s < 10) return t("time.justNow");
+  if (s < 60) return t("time.sAgo", { n: s });
+  if (s < 3600) return t("time.minAgo", { n: Math.round(s / 60) });
+  if (s < 86_400) return t("time.hMinAgo", { h: Math.floor(s / 3600), m: Math.round((s % 3600) / 60) });
+  return new Date(iso).toLocaleDateString(dateLocale());
 }
 
 export function duration(ms: number) {
   const m = Math.max(0, Math.round(ms / 60_000));
-  if (m < 60) return `${m} min`;
-  return `${Math.floor(m / 60)} h ${m % 60} min`;
+  if (m < 60) return t("time.min", { n: m });
+  return t("time.hMin", { h: Math.floor(m / 60), m: m % 60 });
 }
 
-export const clock = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+export const clock = (iso: string) => new Date(iso).toLocaleTimeString(dateLocale(), { hour: "2-digit", minute: "2-digit" });
 
 export function initials(name: string) {
   const parts = name.trim().split(/\s+/).filter(Boolean);

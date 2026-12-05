@@ -1,11 +1,14 @@
 ﻿import { useEffect, useState } from "react";
 import { ChevronDown, MapPinned } from "lucide-react";
+import { Select as SelectPrimitive } from "@base-ui/react/select";
+import { Select, SelectContent, SelectItem } from "@/components/ui/select";
 import AppShell from "@/shared/components/AppShell";
 import LiveMap from "./components/LiveMap";
 import { GLASS } from "./components/format";
 import { getActiveSiteId, setActiveSiteId } from "@/features/sites/api";
 import { listSites } from "./api";
 import type { SiteOption } from "./types";
+import { t } from "@/i18n";
 
 export default function MapPage() {
   const [sites, setSites] = useState<SiteOption[] | null>(null);
@@ -21,7 +24,7 @@ export default function MapPage() {
       })
       .catch((err: Error) => {
         setSites([]);
-        setError(`Could not load sites: ${err.message}`);
+        setError(t("errors.loadSites", { msg: err.message }));
       });
   }, []);
 
@@ -35,35 +38,34 @@ export default function MapPage() {
   const notice =
     error ??
     (sites === null
-      ? "Loading sites…"
+      ? t("map.loadingSites")
       : !siteId
-        ? "No site yet. Create a site first, or set VITE_DEMO_SITE_ID in .env.local."
+        ? t("map.noSite")
         : null);
 
   const switcher =
     sites && sites.length > 1 ? (
-      <label className={`relative inline-flex h-9 items-center gap-2 rounded-full pr-8 pl-3 text-[13px] font-semibold ${GLASS}`}>
-        <MapPinned className="size-4 text-primary" />
-        <span className="sr-only">Site</span>
-        <select
-          value={siteId ?? ""}
-          onChange={(e) => choose(e.target.value)}
-          className="absolute inset-0 cursor-pointer appearance-none opacity-0"
-          aria-label="Site"
+      <Select value={siteId ?? ""} onValueChange={(v) => v && choose(String(v))}>
+        <SelectPrimitive.Trigger
+          aria-label={t("map.site")}
+          className={`relative inline-flex h-9 cursor-pointer items-center gap-2 rounded-full pe-8 ps-3 text-[13px] font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${GLASS}`}
         >
+          <MapPinned className="size-4 text-primary" />
+          <span className="max-w-[7.5rem] truncate sm:max-w-[12rem]">{site?.name ?? t("map.chooseSite")}</span>
+          <ChevronDown className="pointer-events-none absolute end-2.5 size-4 text-muted-foreground" />
+        </SelectPrimitive.Trigger>
+        <SelectContent alignItemWithTrigger={false} align="start" className="min-w-48">
           {sites.map((s) => (
-            <option key={s.id} value={s.id}>
+            <SelectItem key={s.id} value={s.id}>
               {s.name}
-            </option>
+            </SelectItem>
           ))}
-        </select>
-        <span className="max-w-[7.5rem] truncate sm:max-w-[12rem]">{site?.name ?? "Choose a site"}</span>
-        <ChevronDown className="pointer-events-none absolute right-2.5 size-4 text-muted-foreground" />
-      </label>
+        </SelectContent>
+      </Select>
     ) : null;
 
   return (
-    <AppShell title="Live map" subtitle={site ? site.name : undefined}>
+    <AppShell title={t("map.title")} subtitle={site ? site.name : undefined}>
       <LiveMap key={siteId ?? "none"} siteId={siteId} notice={notice} siteSwitcher={switcher} />
     </AppShell>
   );

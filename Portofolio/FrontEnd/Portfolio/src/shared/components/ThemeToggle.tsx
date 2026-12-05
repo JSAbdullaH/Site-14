@@ -1,11 +1,12 @@
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { cn } from "cn";
+import { t } from "@/i18n";
 
 export default function ThemeToggle({ className = "" }: { className?: string }) {
   const { resolvedTheme, setTheme } = useTheme();
   const dark = resolvedTheme === "dark";
-  const label = dark ? "Switch to light mode" : "Switch to dark mode";
+  const label = dark ? t("theme.toLight") : t("theme.toDark");
 
   return (
     <button

@@ -16,6 +16,7 @@ import { formatSar } from "@/shared/lib/money";
 import { placeOrder } from "../api";
 import { cartTotals } from "../types";
 import type { CartLine, Order } from "../types";
+import { t } from "@/i18n";
 
 type Props = {
   open: boolean;
@@ -37,8 +38,8 @@ export default function CheckoutDialog({ open, lines, vatPercent, onOpenChange, 
 
   function check(): Errors {
     const next: Errors = {};
-    if (address.trim().length < 10) next.shipping_address = "Enter the full delivery address";
-    if (!/^\+?[0-9 ()-]{7,30}$/.test(phone.trim())) next.contact_phone = "Enter a valid phone number";
+    if (address.trim().length < 10) next.shipping_address = t("market.addressErr");
+    if (!/^\+?[0-9 ()-]{7,30}$/.test(phone.trim())) next.contact_phone = t("market.phoneErr");
     return next;
   }
 
@@ -65,10 +66,10 @@ export default function CheckoutDialog({ open, lines, vatPercent, onOpenChange, 
         setErrors({
           shipping_address: err.fields.shipping_address,
           contact_phone: err.fields.contact_phone,
-          form: stock ? `${lines[Number(stock[0].split(".")[1])]?.product.name ?? "A product"}: ${stock[1]}` : err.message,
+          form: stock ? `${lines[Number(stock[0].split(".")[1])]?.product.name ?? t("market.aProduct")}: ${stock[1]}` : err.message,
         });
       } else {
-        setErrors({ form: "Could not place the order. Try again." });
+        setErrors({ form: t("market.placeError") });
       }
     } finally {
       setBusy(false);
@@ -79,10 +80,9 @@ export default function CheckoutDialog({ open, lines, vatPercent, onOpenChange, 
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Place order</DialogTitle>
+          <DialogTitle>{t("market.place")}</DialogTitle>
           <DialogDescription>
-            {totals.count} device{totals.count === 1 ? "" : "s"} for {formatSar(totals.total)} including VAT. They appear in
-            your device inventory right away, and connect on their own when you switch them on.
+            {t("market.checkoutDesc", { count: totals.count, total: formatSar(totals.total) })}
           </DialogDescription>
         </DialogHeader>
 
@@ -92,7 +92,7 @@ export default function CheckoutDialog({ open, lines, vatPercent, onOpenChange, 
           )}
 
           <div className="mb-5 grid gap-2">
-            <Label htmlFor="shipping_address">Delivery address</Label>
+            <Label htmlFor="shipping_address">{t("market.address")}</Label>
             <textarea
               id="shipping_address"
               rows={3}
@@ -100,7 +100,7 @@ export default function CheckoutDialog({ open, lines, vatPercent, onOpenChange, 
               maxLength={500}
               aria-invalid={Boolean(errors.shipping_address)}
               onChange={(e) => setAddress(e.target.value)}
-              placeholder="Building, street, district, city, postal code"
+              placeholder={t("market.addressPh")}
               className="rounded-md border border-input bg-transparent px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive"
             />
             {errors.shipping_address && <p className="text-sm font-medium text-destructive">{errors.shipping_address}</p>}
@@ -108,7 +108,7 @@ export default function CheckoutDialog({ open, lines, vatPercent, onOpenChange, 
 
           <FormField
             id="contact_phone"
-            label="Contact phone"
+            label={t("market.phone")}
             type="tel"
             autoComplete="tel"
             placeholder="+966 5X XXX XXXX"
@@ -119,23 +119,23 @@ export default function CheckoutDialog({ open, lines, vatPercent, onOpenChange, 
 
           <FormField
             id="order_notes"
-            label="Notes (optional)"
+            label={t("market.notes")}
             value={notes}
             maxLength={500}
-            placeholder="Delivery hours, gate number..."
+            placeholder={t("market.notesPh")}
             onChange={(e) => setNotes(e.target.value)}
           />
 
           <p className="mb-5 text-xs text-muted-foreground">
-            An invoice is sent to your company. Payment is due on delivery.
+            {t("market.invoice")}
           </p>
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              Back to cart
+              {t("market.back")}
             </Button>
             <Button type="submit" disabled={busy || lines.length === 0}>
-              {busy ? "Placing order..." : `Place order · ${formatSar(totals.total)}`}
+              {busy ? t("market.placing") : t("market.placeOrder", { total: formatSar(totals.total) })}
             </Button>
           </DialogFooter>
         </form>

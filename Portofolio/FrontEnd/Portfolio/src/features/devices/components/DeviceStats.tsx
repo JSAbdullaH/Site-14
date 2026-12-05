@@ -1,14 +1,15 @@
 import type { DeviceFilter, DeviceSummary } from "../types";
+import { t } from "@/i18n";
 
 type Tile = { filter: DeviceFilter; label: string; hint: string; dot?: string; value: (s: DeviceSummary) => number };
 
 const TILES: Tile[] = [
-  { filter: "active", label: "In fleet", hint: "Active devices", value: (s) => s.active },
-  { filter: "online", label: "Online", hint: "Heard in the last 2 min", dot: "bg-ok", value: (s) => s.online },
-  { filter: "offline", label: "Offline", hint: "Silent for over 2 min", dot: "bg-warn", value: (s) => s.offline },
-  { filter: "never", label: "Not connected", hint: "Waiting for first signal", dot: "bg-muted-foreground", value: (s) => s.never },
-  { filter: "unassigned", label: "Unassigned", hint: "Not carried by anyone", dot: "bg-info", value: (s) => s.unassigned },
-  { filter: "inactive", label: "Deactivated", hint: "Refused by the server", dot: "bg-danger", value: (s) => s.inactive },
+  { filter: "active", label: t("devices.inFleet"), hint: t("devices.active"), value: (s) => s.active },
+  { filter: "online", label: t("device.health.online"), hint: t("devices.heard2"), dot: "bg-ok", value: (s) => s.online },
+  { filter: "offline", label: t("device.health.offline"), hint: t("devices.silent2"), dot: "bg-warn", value: (s) => s.offline },
+  { filter: "never", label: t("devices.notConnected"), hint: t("devices.waitingFirst"), dot: "bg-muted-foreground", value: (s) => s.never },
+  { filter: "unassigned", label: t("emp.unassigned"), hint: t("devices.notCarried"), dot: "bg-info", value: (s) => s.unassigned },
+  { filter: "inactive", label: t("device.health.inactive"), hint: t("devices.refused"), dot: "bg-danger", value: (s) => s.inactive },
 ];
 
 type Props = {
@@ -28,7 +29,7 @@ export default function DeviceStats({ summary, filter, onFilter }: Props) {
             type="button"
             aria-pressed={selected}
             onClick={() => onFilter(t.filter)}
-            className={`rounded-lg border px-4 py-3 text-left transition-colors ${
+            className={`rounded-lg border px-4 py-3 text-start transition-colors ${
               selected ? "border-primary bg-secondary" : "hover:bg-secondary/60"
             }`}
           >
