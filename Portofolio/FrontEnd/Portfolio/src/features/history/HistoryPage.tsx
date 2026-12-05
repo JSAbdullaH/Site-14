@@ -107,8 +107,8 @@ export default function HistoryPage() {
               ...(employeeId && !chosen && record ? [{ value: employeeId, label: record.employee.full_name }] : []),
             ]}
             groups={[
-              { label: t("common.active"), options: active.map((e) => ({ value: e.id, label: `${e.full_name}${e.employee_number ? ` · ${e.employee_number}` : ""}` })) },
-              { label: t("emp.removed"), options: removed.map((e) => ({ value: e.id, label: `${e.full_name}${e.employee_number ? ` · ${e.employee_number}` : ""}` })) },
+              { label: t("common.active"), options: active.map((e) => ({ value: e.id, label: `${e.full_name} (${e.display_id})` })) },
+              { label: t("emp.removed"), options: removed.map((e) => ({ value: e.id, label: `${e.full_name} (${e.display_id})` })) },
             ]}
           />
         </div>
@@ -189,7 +189,7 @@ export default function HistoryPage() {
                 {chosen && chosen.status !== "active" && <StatusBadge tone="neutral">{t("emp.removed")}</StatusBadge>}
               </h2>
               <p className="mt-0.5 text-sm text-muted-foreground">
-                {record.employee.job_category}
+                <span className="font-mono text-xs">{record.employee.display_id}</span> · {record.employee.job_category}
                 {record.employee.employee_number ? ` · #${record.employee.employee_number}` : ""} · {longDate(record.date)}
               </p>
             </div>

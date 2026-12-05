@@ -36,13 +36,14 @@ export type RecordAlert = {
 
 export type RecordTask = {
   id: string;
+  display_id: string;
   title: string;
   status: "todo" | "in_progress" | "done";
   completed_at: string | null;
 };
 
 export type DailyRecord = {
-  employee: { id: string; full_name: string; employee_number: string | null; job_category: string };
+  employee: { id: string; display_id: string; full_name: string; employee_number: string | null; job_category: string };
   date: string;
   status: "present" | "absent";
   is_provisional: boolean;

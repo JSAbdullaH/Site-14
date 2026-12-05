@@ -104,7 +104,8 @@
     "actionsFor": "Actions for {{name}}",
     "nSelected": "{{n}} selected",
     "showingOf": "Showing {{n}} of {{total}}.",
-    "noSite": "no site"
+    "noSite": "no site",
+    "id": "ID"
   },
   "signedIn": {
     "title": "You're already signed in",
@@ -481,7 +482,7 @@
     "removed": "Removed",
     "importCsvShort": "Import CSV",
     "unassignAll": "Unassign from any site",
-    "search": "Search by name, job or number",
+    "search": "Search by name, job, number or ID",
     "searchLabel": "Search employees",
     "siteToAssign": "Site to assign",
     "removeLeave": "They leave the active team and stop being tracked.",
@@ -526,7 +527,7 @@
   },
   "csv": {
     "title": "Import employees from CSV",
-    "desc": "Up to 1000 rows. Required columns are full_name and job_category.",
+    "desc": "Up to 1000 rows. Required columns are full_name and job_category. Each new worker gets an ID from the system.",
     "template": "Download template",
     "choose": "Choose file",
     "reading": "Reading the file...",
@@ -547,11 +548,24 @@
     "ready": "ready",
     "duplicates": "duplicates",
     "rejected": "rejected",
-    "unchecked_one": "{{count}} row has no worker number and cannot be checked for duplicates.",
-    "unchecked_other": "{{count}} rows have no worker number and cannot be checked for duplicates.",
+    "unchecked_one": "{{count}} row has no company number and no worker ID, so it cannot be checked for duplicates.",
+    "unchecked_other": "{{count}} rows have no company number and no worker ID, so they cannot be checked for duplicates.",
     "rowWarn": "Row {{row}}, {{name}}: {{warning}}",
     "importN_one": "Import {{count}} employee",
-    "importN_other": "Import {{count}} employees"
+    "importN_other": "Import {{count}} employees",
+    "workerId": "Worker ID",
+    "workerIdHint": "The ID each worker will get. Final after the import.",
+    "willNotImport": "Will not be imported: {{reason}}",
+    "editRow": "Edit row {{n}}",
+    "removeRow": "Remove row {{n}}",
+    "saveRow": "Save row",
+    "cancelEdit": "Cancel editing",
+    "needName": "Enter the full name",
+    "needJob": "Enter a job category",
+    "numberTooLong": "Use at most 30 characters for the number",
+    "recheckFailed": "Could not check the changes.",
+    "checking": "Checking...",
+    "allRemoved": "Every row was removed. Choose the file again to start over."
   },
   "sites": {
     "all": "All sites",

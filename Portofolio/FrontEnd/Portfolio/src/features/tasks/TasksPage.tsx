@@ -140,7 +140,7 @@ export default function TasksPage() {
             value={siteId}
             onValueChange={setSiteId}
             className="w-48"
-            options={sites.length === 0 ? [{ value: "", label: t("tasks.noSites") }] : sites.map((s) => ({ value: s.id, label: s.name }))}
+            options={sites.length === 0 ? [{ value: "", label: t("tasks.noSites") }] : sites.map((s) => ({ value: s.id, label: `${s.name}${s.display_id ? ` (${s.display_id})` : ""}` }))}
           />
         </div>
 
@@ -226,6 +226,7 @@ export default function TasksPage() {
           <Table>
             <TableHeader>
               <TableRow>
+                <TableHead>{t("common.id")}</TableHead>
                 <TableHead>{t("tasks.task")}</TableHead>
                 <TableHead>{t("tasks.employee")}</TableHead>
                 <TableHead>{t("tasks.day")}</TableHead>
@@ -240,6 +241,9 @@ export default function TasksPage() {
             <TableBody>
               {tasks.map((task) => (
                 <TableRow key={task.id}>
+                  <TableCell className="font-mono text-xs whitespace-nowrap text-muted-foreground">
+                    {task.display_id}
+                  </TableCell>
                   <TableCell className="font-medium">{task.title}</TableCell>
                   <TableCell>
                     <button

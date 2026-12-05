@@ -58,6 +58,7 @@ export default function EmployeeTable({
                 />
               </TableHead>
             )}
+            <TableHead className="text-start">{t("common.id")}</TableHead>
             <TableHead className="text-start">{t("common.name")}</TableHead>
             <TableHead>{t("worker.job")}</TableHead>
             <TableHead>{t("map.site")}</TableHead>
@@ -85,6 +86,10 @@ export default function EmployeeTable({
                   )}
                 </TableCell>
               )}
+              <TableCell className="text-start font-mono text-xs whitespace-nowrap text-muted-foreground">
+                {e.display_id}
+              </TableCell>
+
               <TableCell className="text-start font-medium">
                 {/* name -> History page */}
                 <Link to={`/history?employee=${e.id}`} className="hover:text-signal hover:underline">

@@ -260,7 +260,7 @@ export default function SiteEditPage() {
   return (
     <AppShell
       title={editing ? site?.name ?? t("map.site") : t("sites.new")}
-      subtitle={editing ? site?.client ?? undefined : t("sites.newDesc")}
+      subtitle={editing ? [site?.display_id, site?.client].filter(Boolean).join(" · ") || undefined : t("sites.newDesc")}
     >
       {back}
 

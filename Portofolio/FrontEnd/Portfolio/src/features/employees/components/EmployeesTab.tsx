@@ -65,6 +65,7 @@ export default function EmployeesTab() {
     if (!q) return employees;
     return employees.filter(
       (e) =>
+        e.display_id.toLowerCase().includes(q) ||
         e.full_name.toLowerCase().includes(q) ||
         e.job_category.toLowerCase().includes(q) ||
         (e.employee_number ?? "").toLowerCase().includes(q),
@@ -180,7 +181,7 @@ export default function EmployeesTab() {
             aria-label={t("emp.siteToAssign")}
             options={[
               { value: "", label: t("map.chooseSite"), disabled: true },
-              ...sites.map((s) => ({ value: s.id, label: s.name })),
+              ...sites.map((s) => ({ value: s.id, label: `${s.name}${s.display_id ? ` (${s.display_id})` : ""}` })),
               { value: "none", label: t("emp.unassignAll") },
             ]}
           />

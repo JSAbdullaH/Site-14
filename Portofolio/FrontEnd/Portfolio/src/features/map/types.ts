@@ -27,6 +27,8 @@ export type LiveStatus =
 
 export type LiveWorker = {
   employee_id: string;
+  // The ID this system gives, like AI-E-100012.
+  display_id: string;
   full_name: string;
   job_category: string;
   employee_number: string | null;
@@ -63,4 +65,4 @@ export const isPositioned = (w: LiveWorker): w is PositionedWorker =>
 export const isOnMap = (w: LiveWorker): w is PositionedWorker =>
   isPositioned(w) && w.status !== "offline" && Boolean(w.device?.online);
 
-export type SiteOption = { id: string; name: string };
+export type SiteOption = { id: string; name: string; display_id?: string };

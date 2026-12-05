@@ -12,7 +12,7 @@ import type { IssuedReport, ReportType, ReportVerification } from "./types";
 import { t, dateLocale } from "@/i18n";
 import AppSelect from "@/shared/components/AppSelect";
 
-type SiteOption = { id: string; name: string };
+type SiteOption = { id: string; name: string; display_id?: string };
 
 const REFERENCE = /SITE14-R-\d{8}-[0-9A-F]{8}/i;
 
@@ -93,7 +93,7 @@ export default function ReportsPage() {
   useEffect(() => {
     listSites(true)
       .then((res) => {
-        setSites(res.data.map((s) => ({ id: s.id, name: s.name })));
+        setSites(res.data.map((s) => ({ id: s.id, name: s.name, display_id: s.display_id })));
         if (res.data.length) setSiteId(res.data[0].id);
       })
       .catch((err) => setSitesError(err instanceof ApiError ? err.message : t("reports.loadSitesError")));
@@ -166,7 +166,7 @@ export default function ReportsPage() {
                   value={siteId}
                   onValueChange={setSiteId}
                   className="h-10"
-                  options={sites.length === 0 ? [{ value: "", label: t("tasks.noSites") }] : sites.map((s) => ({ value: s.id, label: s.name }))}
+                  options={sites.length === 0 ? [{ value: "", label: t("tasks.noSites") }] : sites.map((s) => ({ value: s.id, label: `${s.name}${s.display_id ? ` (${s.display_id})` : ""}` }))}
                 />
               </div>
 

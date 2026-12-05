@@ -20,7 +20,7 @@ import type { Employee, UpdateEmployeeInput } from "../types";
 import { t } from "@/i18n";
 import AppSelect from "@/shared/components/AppSelect";
 
-type SiteOption = { id: string; name: string };
+type SiteOption = { id: string; name: string; display_id?: string };
 
 type Props = {
   // The tab mounts a fresh dialog per employee (key), so the fields start from it.
@@ -101,7 +101,7 @@ export default function EditEmployeeDialog({ employee, onClose, onSaved }: Props
         <DialogHeader>
           <DialogTitle>{t("emp.editTitle", { name: employee.full_name })}</DialogTitle>
           <DialogDescription>
-            {t("emp.moveHint")}
+            <span className="font-mono">{employee.display_id}</span> · {t("emp.moveHint")}
           </DialogDescription>
         </DialogHeader>
 
@@ -156,7 +156,7 @@ export default function EditEmployeeDialog({ employee, onClose, onSaved }: Props
               id="edit_site"
               value={siteId}
               onValueChange={setSiteId}
-              options={[{ value: "", label: t("emp.notAssigned") }, ...siteOptions.map((s) => ({ value: s.id, label: s.name }))]}
+              options={[{ value: "", label: t("emp.notAssigned") }, ...siteOptions.map((s) => ({ value: s.id, label: `${s.name}${s.display_id ? ` (${s.display_id})` : ""}` }))]}
             />
           </div>
 

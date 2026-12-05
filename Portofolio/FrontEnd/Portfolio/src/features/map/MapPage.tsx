@@ -57,7 +57,7 @@ export default function MapPage() {
         <SelectContent alignItemWithTrigger={false} align="start" className="min-w-48">
           {sites.map((s) => (
             <SelectItem key={s.id} value={s.id}>
-              {s.name}
+              {s.display_id ? `${s.name} (${s.display_id})` : s.name}
             </SelectItem>
           ))}
         </SelectContent>

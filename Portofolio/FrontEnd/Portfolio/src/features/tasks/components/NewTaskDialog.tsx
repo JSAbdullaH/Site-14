@@ -19,7 +19,7 @@ import { todayInRiyadh } from "../types";
 import { t } from "@/i18n";
 import AppSelect from "@/shared/components/AppSelect";
 
-type SiteOption = { id: string; name: string };
+type SiteOption = { id: string; name: string; display_id?: string };
 
 type Props = {
   open: boolean;
@@ -147,7 +147,7 @@ export default function NewTaskDialog({
                 setSiteId(v);
                 setEmployeeId("");
               }}
-              options={[{ value: "", label: t("map.chooseSite") }, ...sites.map((s) => ({ value: s.id, label: s.name }))]}
+              options={[{ value: "", label: t("map.chooseSite") }, ...sites.map((s) => ({ value: s.id, label: `${s.name}${s.display_id ? ` (${s.display_id})` : ""}` }))]}
             />
             {errors.site_id && <p className="text-sm font-medium text-destructive">{errors.site_id}</p>}
           </div>

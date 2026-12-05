@@ -152,7 +152,10 @@ export default function DailyRecordView({ record, onCorrect }: Props) {
             <ul className="divide-y">
               {record.tasks.map((task) => (
                 <li key={task.id} className="flex items-center justify-between gap-4 py-2 text-sm first:pt-0 last:pb-0">
-                  <span className={task.status === "done" ? "" : "text-muted-foreground"}>{task.title}</span>
+                  <span className={task.status === "done" ? "" : "text-muted-foreground"}>
+                    <span className="me-2 font-mono text-xs text-muted-foreground">{task.display_id}</span>
+                    {task.title}
+                  </span>
                   {task.status === "done" ? (
                     <StatusBadge tone="ok">{t("tasks.status.done")} {task.completed_at ? clock(task.completed_at) : ""}</StatusBadge>
                   ) : (

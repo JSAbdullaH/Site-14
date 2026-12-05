@@ -14,11 +14,12 @@ import FormField from "@/shared/components/FormField";
 import { employeeSchema } from "@/shared/lib/validation";
 import { useFormValidation } from "@/shared/lib/useFormValidation";
 import { listSites } from "@/features/sites/api";
-import { createEmployee } from "../api";
+import { createEmployee } from "../api";
+
 import { t } from "@/i18n";
 import AppSelect from "@/shared/components/AppSelect";
 
-type SiteOption = { id: string; name: string };
+type SiteOption = { id: string; name: string; display_id?: string };
 
 type Props = {
   open: boolean;
@@ -151,7 +152,7 @@ export default function AddEmployeeDialog({
               id="emp_site"
               value={siteId}
               onValueChange={setSiteId}
-              options={[{ value: "", label: t("emp.notAssignedYet") }, ...sites.map((s) => ({ value: s.id, label: s.name }))]}
+              options={[{ value: "", label: t("emp.notAssignedYet") }, ...sites.map((s) => ({ value: s.id, label: `${s.name}${s.display_id ? ` (${s.display_id})` : ""}` }))]}
             />
           </div>
 
