@@ -5,6 +5,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         // Also runs when iOS relaunches the app in the background for a location event:
         // creating the model resumes sharing if the wearer had it on.
+        GoogleMapsSetup.start()
         _ = AppModel.shared
         return true
     }
@@ -42,7 +43,21 @@ struct RootView: View {
         if model.device == nil {
             PairView()
         } else {
+            MainTabView()
+        }
+    }
+}
+
+/// The bottom bar once the iPhone is connected.
+struct MainTabView: View {
+    var body: some View {
+        TabView {
             TrackerView()
+                .tabItem { Label("Home", systemImage: "location.fill") }
+            TasksView()
+                .tabItem { Label("Tasks", systemImage: "checklist") }
+            MyWorkView()
+                .tabItem { Label("My work", systemImage: "clock.fill") }
         }
     }
 }

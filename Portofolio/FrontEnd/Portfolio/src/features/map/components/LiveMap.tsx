@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import "./map.css";
 import { toast } from "sonner";
@@ -147,7 +147,7 @@ const readPath = (poly: google.maps.Polygon): LatLng[] =>
     .getArray()
     .map((p) => ({ lat: p.lat(), lng: p.lng() }));
 
-type Props = { siteId: string | null; notice?: string | null; siteSwitcher?: ReactNode };
+type Props = { siteId: string | null; notice?: ReactNode; siteSwitcher?: ReactNode };
 
 export default function LiveMap({ siteId, notice, siteSwitcher }: Props) {
   const { api, error: mapsError } = useGoogleMaps();
@@ -991,7 +991,11 @@ export default function LiveMap({ siteId, notice, siteSwitcher }: Props) {
 
         {message && (
           <div className="absolute top-1/2 left-1/2 w-max max-w-[90%] -translate-x-1/2 -translate-y-1/2">
-            <div className={`max-w-md rounded-2xl px-5 py-4 text-center text-sm font-semibold ${GLASS}`}>{message}</div>
+            {typeof message === "string" ? (
+              <div className={`max-w-md rounded-2xl px-5 py-4 text-center text-sm font-semibold ${GLASS}`}>{message}</div>
+            ) : (
+              <div className="pointer-events-auto">{message}</div>
+            )}
           </div>
         )}
 

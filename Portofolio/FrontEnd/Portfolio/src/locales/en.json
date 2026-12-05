@@ -164,7 +164,11 @@
     "nUrgent": "{{n}} need attention",
     "showingOnly": "Showing {{label}} only",
     "notDrawn": "not drawn on the map",
-    "insideNow": "Inside now"
+    "insideNow": "Inside now",
+    "noZone": "No zone available",
+    "noZoneAdmin": "Create a site to see your team live on the map and draw its zones.",
+    "noZoneAsk": "Ask your administrator to set up a site.",
+    "createSite": "Create a site"
   },
   "theme": {
     "toLight": "Switch to light mode",

@@ -1,7 +1,11 @@
-﻿import { useEffect, useState } from "react";
-import { ChevronDown, MapPinned } from "lucide-react";
+import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
+import { useNavigate } from "react-router-dom";
+import { ChevronDown, MapPinned, Plus } from "lucide-react";
 import { Select as SelectPrimitive } from "@base-ui/react/select";
 import { Select, SelectContent, SelectItem } from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
+import { isAdmin } from "@/shared/lib/auth";
 import AppShell from "@/shared/components/AppShell";
 import LiveMap from "./components/LiveMap";
 import { GLASS } from "./components/format";
@@ -35,13 +39,8 @@ export default function MapPage() {
 
   const site = sites?.find((s) => s.id === siteId);
 
-  const notice =
-    error ??
-    (sites === null
-      ? t("map.loadingSites")
-      : !siteId
-        ? t("map.noSite")
-        : null);
+  const notice: ReactNode =
+    error ?? (sites === null ? t("map.loadingSites") : !siteId ? <NoZoneCard /> : null);
 
   const switcher =
     sites && sites.length > 1 ? (
@@ -68,5 +67,31 @@ export default function MapPage() {
     <AppShell title={t("map.title")} subtitle={site ? site.name : undefined}>
       <LiveMap key={siteId ?? "none"} siteId={siteId} notice={notice} siteSwitcher={switcher} />
     </AppShell>
+  );
+}
+
+function NoZoneCard() {
+  const navigate = useNavigate();
+  const admin = isAdmin();
+  return (
+    <div className={`flex w-[22rem] max-w-full flex-col items-center gap-3 rounded-2xl px-6 py-7 text-center ${GLASS} animate-in fade-in zoom-in-95`}>
+      <span className="flex size-12 items-center justify-center rounded-full bg-accent text-accent-foreground">
+        <MapPinned className="size-6" />
+      </span>
+      <div className="space-y-1">
+        <p className="text-base font-semibold">{t("map.noZone")}</p>
+        <p className="text-sm text-muted-foreground">
+          {admin
+            ? t("map.noZoneAdmin")
+            : t("map.noZoneAsk")}
+        </p>
+      </div>
+      {admin && (
+        <Button className="mt-1" onClick={() => navigate("/sites/new")}>
+          <Plus className="size-4" />
+          {t("map.createSite")}
+        </Button>
+      )}
+    </div>
   );
 }

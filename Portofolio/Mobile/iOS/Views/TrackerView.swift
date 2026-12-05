@@ -112,7 +112,7 @@ struct TrackerView: View {
     private var siteSection: some View {
         Section {
             if let site = streamer.site {
-                SiteMapView(site: site)
+                SiteMapCard(site: site)
                     .frame(height: 280)
                     .listRowInsets(EdgeInsets())
                 let position = streamer.position
@@ -234,38 +234,5 @@ struct StatusDot: View {
             withAnimation(.easeOut(duration: 1.4).repeatForever(autoreverses: false)) { animate = true }
         }
         .accessibilityHidden(true)
-    }
-}
-
-struct SiteMapView: View {
-    let site: Site
-    @State private var camera: MapCameraPosition = .automatic
-
-    var body: some View {
-        Map(position: $camera) {
-            MapPolygon(coordinates: site.boundary.outline)
-                .foregroundStyle(Color.accentColor.opacity(0.12))
-                .stroke(Color.accentColor, lineWidth: 2)
-            ForEach(site.zones) { zone in
-                MapPolygon(coordinates: zone.boundary.outline)
-                    .foregroundStyle((zone.isOutdoor ? Color.yellow : Color.blue).opacity(0.22))
-                    .stroke(zone.isOutdoor ? Color.yellow : Color.blue, lineWidth: 1)
-                if let center = SiteGeometry.center(of: zone.boundary) {
-                    Annotation(zone.name, coordinate: center, anchor: .center) {
-                        EmptyView()
-                    }
-                }
-            }
-            if let center = SiteGeometry.center(of: site.boundary) {
-                Marker(site.name, systemImage: "building.2.fill", coordinate: center)
-                    .tint(Color.accentColor)
-            }
-            UserAnnotation()
-        }
-        .mapControls {
-            MapUserLocationButton()
-            MapCompass()
-        }
-        .onChange(of: site.id) { _, _ in camera = .automatic }
     }
 }

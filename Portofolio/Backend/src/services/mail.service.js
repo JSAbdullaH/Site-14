@@ -12,9 +12,26 @@ const transport = config.SMTP_HOST
     })
   : null;
 
+// Resend's HTTPS API (port 443). Preferred over SMTP: many hosts block outgoing SMTP
+// ports, and the API answers with the exact reason when it refuses an email.
+async function sendWithResend(message) {
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${config.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from: message.from, to: [message.to], subject: message.subject, text: message.text }),
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(`Resend refused the email to ${message.to} (${res.status}): ${body.message || res.statusText}`);
+  }
+}
+
 async function send({ to, subject, text }) {
   const message = { from: config.MAIL_FROM, to, subject, text };
-  if (transport) {
+  if (config.RESEND_API_KEY && config.NODE_ENV !== 'test') {
+    await sendWithResend(message);
+  } else if (transport) {
     await transport.sendMail(message);
   } else if (config.NODE_ENV === 'test') {
     outbox.push(message);

@@ -1,9 +1,10 @@
-﻿import { useState } from "react";
+﻿import { useRef, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import FormField from "@/shared/components/FormField";
+import CodeInput from "@/shared/components/CodeInput";
 import { ApiError, apiFetch } from "@/shared/lib/api";
 import { saveToken, saveUser, isLoggedIn } from "@/shared/lib/auth";
 import type { SessionUser } from "@/shared/lib/auth";
@@ -22,12 +23,6 @@ type Session = { access_token: string; user: SessionUser };
 type CheckEmail = { exists: boolean; invitation_pending: boolean };
 type Registered = Partial<Session> & { verification_required: boolean };
 
-// email      -> the only field until we know whether the account exists
-// password   -> existing account
-// register   -> new email: the rest of the sign-up fields
-// login-code -> the sign-in code emailed after the password
-// verify     -> the confirmation code emailed after registering
-// invited    -> invited user who has not set a password yet
 type Step = "email" | "password" | "register" | "login-code" | "verify" | "invited";
 
 const TITLES: Record<Step, [string, string]> = {
@@ -53,11 +48,11 @@ export default function Signin() {
   const [cr, setCr] = useState("");
   const [fullName, setFullName] = useState("");
   const [code, setCode] = useState("");
+  const codeFormRef = useRef<HTMLFormElement>(null);
   const [formError, setFormError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
 
-  // A session already in this browser must be ended first, or it would carry on past this form.
   const [signedIn, setSignedIn] = useState(isLoggedIn);
 
   const emailForm = useFormValidation(emailOnlySchema);
@@ -110,7 +105,6 @@ export default function Signin() {
   const post = <T,>(path: string, body: unknown) =>
     apiFetch<T>(path, { method: "POST", body: JSON.stringify(body) });
 
-  // ---------- Step 1: email ----------
   function checkEmail(e: FormEvent) {
     e.preventDefault();
     const result = emailForm.validateAll({ email });
@@ -124,18 +118,15 @@ export default function Signin() {
     });
   }
 
-  // ---------- Step 2a: existing account ----------
   async function requestLoginCode() {
     try {
       const res = await post<Partial<Session>>("/auth/login", { email, password });
-      // Test accounts are signed in with the password alone.
       if (res.access_token && res.user) {
         finish({ access_token: res.access_token, user: res.user }, from);
         return;
       }
       goTo("login-code");
     } catch (err) {
-      // Registered but never confirmed: send a fresh confirmation code instead.
       if (err instanceof ApiError && err.code === "EMAIL_NOT_VERIFIED") {
         await post("/auth/verify-email/resend", { email });
         goTo("verify");
@@ -163,7 +154,6 @@ export default function Signin() {
     });
   }
 
-  // ---------- Step 2b: new account ----------
   function register(e: FormEvent) {
     e.preventDefault();
     const result = registerForm.validateAll(registerValues);
@@ -176,7 +166,6 @@ export default function Signin() {
       } else if (res.verification_required) {
         goTo("verify");
       } else {
-        // The email was taken in the meantime.
         goTo("password");
         setNotice(t("auth.exists"));
       }
@@ -367,20 +356,23 @@ export default function Signin() {
               )}
 
               {isCodeStep && (
-                <form onSubmit={step === "verify" ? confirmEmail : sendLoginCode} noValidate>
-                  <FormField
+                <form ref={codeFormRef} onSubmit={step === "verify" ? confirmEmail : sendLoginCode} noValidate>
+                  <p className="mb-4 text-sm text-muted-foreground">
+                    Enter the 6-digit code we sent to <span className="font-medium text-foreground">{email}</span>.
+                  </p>
+                  <CodeInput
+                    key={step}
                     id="code"
                     label={step === "verify" ? t("auth.confirmCode") : t("auth.signInCode")}
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
                     autoFocus
+                    disabled={busy}
                     value={code}
                     error={codeForm.errors.code}
-                    onChange={(e) => {
-                      setCode(e.target.value);
-                      codeForm.handleChange({ email, code: e.target.value });
+                    onChange={(next) => {
+                      setCode(next);
+                      codeForm.handleChange({ email, code: next });
                     }}
-                    onBlur={() => codeForm.handleBlur("code", { email, code })}
+                    onComplete={() => window.setTimeout(() => codeFormRef.current?.requestSubmit(), 0)}
                   />
 
                   <Button type="submit" className="w-full" disabled={busy}>

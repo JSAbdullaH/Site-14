@@ -11,8 +11,10 @@
 		0B602037FE44EE2D21DC327A /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 573A4D714AB27E01D32D727B /* Models.swift */; };
 		209FBDD49741160EF2DAC456 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55EA8C8A585A4ACB6686D54B /* AppModel.swift */; };
 		38253A44FCF9DEC1E035CB2A /* SITE14Watch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 0C32385FEB5256D2935912E0 /* SITE14Watch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		3D6E9659F5CB313F09E299BA /* SiteMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1756F3A753E11C3A5E5E1B2 /* SiteMap.swift */; };
 		40B6E5306D75E8BDA0A6AF0F /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C4E55EC4C1FB739D3880868 /* APIClient.swift */; };
 		40FA7B701D69487F277DC87D /* TrackerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A6589AF885B692781096D92 /* TrackerView.swift */; };
+		4C00BF970F7C3688325EE973 /* TasksView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9E187E5C88A8A9C3343C87E /* TasksView.swift */; };
 		5512A7348E7F672DF325A58F /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = D39B7A60E1DE917DAE371CA5 /* PrivacyInfo.xcprivacy */; };
 		56C127511BA428D52FE12A87 /* PairingCode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87481BCC0165A4CF39C77995 /* PairingCode.swift */; };
 		5E64754D5A92849E740A5153 /* JSON.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE64AC7172A49D43317B464F /* JSON.swift */; };
@@ -23,6 +25,7 @@
 		70CE152EB696C5F6C1E0741C /* PairView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34DA48E3A84CF7CB89CEBFE1 /* PairView.swift */; };
 		729E55652DC9E11AF76D4531 /* CredentialStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FBB9C115376D4A9429ADD97 /* CredentialStore.swift */; };
 		799723F1AE0E0B17793468AF /* DeviceInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = C34B8147D2F50A71433037C5 /* DeviceInfo.swift */; };
+		8048FF8625FDBBFF02E22DE5 /* GoogleMaps in Frameworks */ = {isa = PBXBuildFile; productRef = 9024425030041B964449CAD6 /* GoogleMaps */; };
 		9533EED3BB753F2A73DA46F8 /* WatchLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A16AB1FB123EC4996BEA64 /* WatchLink.swift */; };
 		A7C9BA13F5C13A772F6A4302 /* JSON.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE64AC7172A49D43317B464F /* JSON.swift */; };
 		B65D27105E340FCD4A6DB9FD /* WatchStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DC870D868B918AD83475A59 /* WatchStatusView.swift */; };
@@ -37,6 +40,7 @@
 		D978FEC9B9811B77231C3774 /* WatchSiteMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D981464E69C78E3CCE85E0A7 /* WatchSiteMapView.swift */; };
 		DF333628EACF12E0F1FD7BD3 /* SiteGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 264976BEFA0DC87D61D4E9C9 /* SiteGeometry.swift */; };
 		E75C86F4AE6D0DEF7A6533E1 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B2B3F61E6C7528A389C9A895 /* Assets.xcassets */; };
+		E95A1DB6D744DA684D402862 /* MyWorkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5313363AA2EFCCA3F07D8CBD /* MyWorkView.swift */; };
 		ED3E60EE78D99836E22AE6FA /* ReadingBuffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A53B133F8A1DDE2F14ECB84 /* ReadingBuffer.swift */; };
 		F4853065FE41BD07A06AC66B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = CD35514F6E3FAF5CEDEB3965 /* Assets.xcassets */; };
 		FE143D842273830D1F4C81C9 /* LocationStreamer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72EB9F3621799EBFC2BDF6C9 /* LocationStreamer.swift */; };
@@ -76,6 +80,7 @@
 		3C4E55EC4C1FB739D3880868 /* APIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClient.swift; sourceTree = "<group>"; };
 		3DC870D868B918AD83475A59 /* WatchStatusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchStatusView.swift; sourceTree = "<group>"; };
 		3FBB9C115376D4A9429ADD97 /* CredentialStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CredentialStore.swift; sourceTree = "<group>"; };
+		5313363AA2EFCCA3F07D8CBD /* MyWorkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyWorkView.swift; sourceTree = "<group>"; };
 		55EA8C8A585A4ACB6686D54B /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		573A4D714AB27E01D32D727B /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		65D6C7DF4B3D9B0012849219 /* ScannerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScannerSheet.swift; sourceTree = "<group>"; };
@@ -85,10 +90,12 @@
 		87481BCC0165A4CF39C77995 /* PairingCode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PairingCode.swift; sourceTree = "<group>"; };
 		8A6589AF885B692781096D92 /* TrackerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackerView.swift; sourceTree = "<group>"; };
 		AE64AC7172A49D43317B464F /* JSON.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JSON.swift; sourceTree = "<group>"; };
+		B1756F3A753E11C3A5E5E1B2 /* SiteMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SiteMap.swift; sourceTree = "<group>"; };
 		B2B3F61E6C7528A389C9A895 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		B68AD887381DD4B08B6175BC /* WatchModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchModel.swift; sourceTree = "<group>"; };
 		C34B8147D2F50A71433037C5 /* DeviceInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceInfo.swift; sourceTree = "<group>"; };
 		C45587743A77DE11F34345DC /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		C9E187E5C88A8A9C3343C87E /* TasksView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TasksView.swift; sourceTree = "<group>"; };
 		CD35514F6E3FAF5CEDEB3965 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		CDD1E49FD207DD8564050003 /* SITE14WatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SITE14WatchApp.swift; sourceTree = "<group>"; };
 		D39B7A60E1DE917DAE371CA5 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
@@ -109,6 +116,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				8048FF8625FDBBFF02E22DE5 /* GoogleMaps in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -118,8 +126,11 @@
 		180A40E7C7436AED95AAC2B1 /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				5313363AA2EFCCA3F07D8CBD /* MyWorkView.swift */,
 				34DA48E3A84CF7CB89CEBFE1 /* PairView.swift */,
 				65D6C7DF4B3D9B0012849219 /* ScannerSheet.swift */,
+				B1756F3A753E11C3A5E5E1B2 /* SiteMap.swift */,
+				C9E187E5C88A8A9C3343C87E /* TasksView.swift */,
 				8A6589AF885B692781096D92 /* TrackerView.swift */,
 			);
 			path = Views;
@@ -212,6 +223,8 @@
 			dependencies = (
 			);
 			name = "SITE14 Watch";
+			packageProductDependencies = (
+			);
 			productName = "SITE14 Watch";
 			productReference = 0C32385FEB5256D2935912E0 /* SITE14Watch.app */;
 			productType = "com.apple.product-type.application";
@@ -231,6 +244,9 @@
 				3493932CC98F8D6902520DE2 /* PBXTargetDependency */,
 			);
 			name = SITE14;
+			packageProductDependencies = (
+				9024425030041B964449CAD6 /* GoogleMaps */,
+			);
 			productName = SITE14;
 			productReference = E314DF78F87502B983B3E5FF /* SITE14.app */;
 			productType = "com.apple.product-type.application";
@@ -262,6 +278,9 @@
 				Base,
 			);
 			mainGroup = FAD58DE7366495DB4650CFEF;
+			packageReferences = (
+				88C982BF74FCDE7C60127DAA /* XCRemoteSwiftPackageReference "ios-maps-sdk" */,
+			);
 			productRefGroup = 86024CAD1E83101D97359D73 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -310,8 +329,11 @@
 				9533EED3BB753F2A73DA46F8 /* WatchLink.swift in Sources */,
 				209FBDD49741160EF2DAC456 /* AppModel.swift in Sources */,
 				D86B9ED6014C4916B8AC03BC /* SITE14App.swift in Sources */,
+				E95A1DB6D744DA684D402862 /* MyWorkView.swift in Sources */,
 				70CE152EB696C5F6C1E0741C /* PairView.swift in Sources */,
 				BC76837C6D86028C42276308 /* ScannerSheet.swift in Sources */,
+				3D6E9659F5CB313F09E299BA /* SiteMap.swift in Sources */,
+				4C00BF970F7C3688325EE973 /* TasksView.swift in Sources */,
 				40FA7B701D69487F277DC87D /* TrackerView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -397,7 +419,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = 8S8L4T25KA;
+				DEVELOPMENT_TEAM = "";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -409,6 +431,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
+				GOOGLE_MAPS_API_KEY = AIzaSyDkNnQajqPOfl6WqLHL6NKRu0vGQ10GY14;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MARKETING_VERSION = 1.0;
@@ -429,25 +452,18 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_IDENTITY = "Apple Development";
-				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = 8S8L4T25KA;
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = iOS/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Site 14";
-				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.business";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "$(SITE14_IOS_BUNDLE_ID)";
 				PRODUCT_NAME = SITE14;
-				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
-				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
-				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
@@ -457,6 +473,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				DEVELOPMENT_TEAM = 8S8L4T25KA;
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = Watch/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -477,25 +494,17 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_IDENTITY = "Apple Development";
-				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = 8S8L4T25KA;
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = iOS/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Site 14";
-				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.business";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "$(SITE14_IOS_BUNDLE_ID)";
 				PRODUCT_NAME = SITE14;
-				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
-				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
-				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
@@ -529,7 +538,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = dwarf;
-				DEVELOPMENT_TEAM = 8S8L4T25KA;
+				DEVELOPMENT_TEAM = "";
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -546,6 +555,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
+				GOOGLE_MAPS_API_KEY = AIzaSyDkNnQajqPOfl6WqLHL6NKRu0vGQ10GY14;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MARKETING_VERSION = 1.0;
@@ -593,6 +603,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		88C982BF74FCDE7C60127DAA /* XCRemoteSwiftPackageReference "ios-maps-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/googlemaps/ios-maps-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 9.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		9024425030041B964449CAD6 /* GoogleMaps */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 88C982BF74FCDE7C60127DAA /* XCRemoteSwiftPackageReference "ios-maps-sdk" */;
+			productName = GoogleMaps;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
 }
