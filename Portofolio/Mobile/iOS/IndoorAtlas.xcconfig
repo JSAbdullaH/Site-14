@@ -4,7 +4,7 @@
 //
 // '//' starts a comment in .xcconfig files, so a secret containing '/' must spell it as
 // $(IA_SLASH), with `IA_SLASH = /` defined in the local file.
-SITE14_IA_API_KEY =
-SITE14_IA_API_SECRET =
+SITE14_IA_API_KEY =4c368d16-f052-4fcb-a500-0bd2c998f60c
+SITE14_IA_API_SECRET =QZRXOR8N7XZuxEEEVzobK7f06SVG9R6X52H4EatYPkx6F77ZohhfGrcIxTJ5oSjuqAuA65+ZonhGX746frfbzwaR5hRIT1WfY//mbPAh2QKAAU2TbgrF4COWs/WpIw==
 
 #include? "IndoorAtlas.local.xcconfig"

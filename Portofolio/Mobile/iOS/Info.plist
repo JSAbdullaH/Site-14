@@ -43,6 +43,11 @@
 	<string>SITE14 uses the camera only to scan the pairing QR code your manager shows you.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>Your company records your time on site from your location. Choose Always so it keeps working when SITE14 is closed. Your position is kept only while you are on your site.</string>
+	<key>NSLocationTemporaryUsageDescriptionDictionary</key>
+	<dict>
+		<key>SiteDetection</key>
+		<string>SITE14 needs your precise location to tell whether you are on your site. Without it, your time on site cannot be recorded.</string>
+	</dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Your company records your time on site from your location, and SITE14 shows you where your site is.</string>
 	<key>NSMotionUsageDescription</key>

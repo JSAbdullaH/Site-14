@@ -102,8 +102,9 @@ struct TrackerView: View {
         }
         if streamer.isSharing, !streamer.preciseLocation {
             Section {
-                Label("Precise Location is off, so the site may not be detected. Turn it on in Settings.", systemImage: "scope")
+                Label("Precise Location is off, so the site may not be detected. Turn it on to share your position.", systemImage: "scope")
                     .foregroundStyle(.orange)
+                Button("Turn On Precise Location") { streamer.requestPreciseLocation() }
                 Button("Open Settings") { openSettings() }
             }
         }

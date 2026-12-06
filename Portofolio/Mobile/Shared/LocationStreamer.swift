@@ -32,6 +32,10 @@ final class LocationStreamer: NSObject, ObservableObject {
     static let worstAccuracy: CLLocationAccuracy = 150
     /// Farther than this from the site, a coarse position is enough and saves battery.
     static let farFromSite: CLLocationDistance = 2000
+    /// Fixes older than this when they arrive are cached ones, not where the wearer is now.
+    static let freshFix: TimeInterval = 10
+    /// The key in NSLocationTemporaryUsageDescriptionDictionary that explains why Precise Location is needed.
+    static let precisePurposeKey = "SiteDetection"
     /// While IndoorAtlas fixes keep coming this often, the GPS fixes are not sent: indoors they are worse.
     static let indoorHold: TimeInterval = 15
 
@@ -87,7 +91,7 @@ final class LocationStreamer: NSObject, ObservableObject {
         authorization = manager.authorizationStatus
         super.init()
         manager.delegate = self
-        manager.desiredAccuracy = kCLLocationAccuracyBest
+        manager.desiredAccuracy = kCLLocationAccuracyBestForNavigation
         manager.distanceFilter = kCLDistanceFilterNone
         manager.activityType = .otherNavigation
         #if os(iOS)
@@ -201,6 +205,7 @@ final class LocationStreamer: NSObject, ObservableObject {
         if activity == nil { activity = CLBackgroundActivitySession() }
         applyAccuracy()
         manager.startUpdatingLocation()
+        requestPreciseLocation()
         if phase != .handedOff {
             phase = .streaming
             startIndoor()
@@ -246,7 +251,8 @@ final class LocationStreamer: NSObject, ObservableObject {
         let wantCoarse = far || phase == .handedOff
         guard wantCoarse != coarse else { return }
         coarse = wantCoarse
-        manager.desiredAccuracy = wantCoarse ? kCLLocationAccuracyHundredMeters : kCLLocationAccuracyBest
+        // BestForNavigation adds the motion sensors to GPS: steadier fixes, at some battery cost.
+        manager.desiredAccuracy = wantCoarse ? kCLLocationAccuracyHundredMeters : kCLLocationAccuracyBestForNavigation
         manager.distanceFilter = wantCoarse ? 50 : kCLDistanceFilterNone
     }
 
@@ -265,7 +271,7 @@ final class LocationStreamer: NSObject, ObservableObject {
 
         for loc in locations where loc.horizontalAccuracy >= 0 && loc.horizontalAccuracy <= Self.worstAccuracy {
             // A cached fix from before sharing started is not where the wearer is now.
-            guard Date().timeIntervalSince(loc.timestamp) < 60 else { continue }
+            guard Date().timeIntervalSince(loc.timestamp) < Self.freshFix else { continue }
             guard loc.timestamp.timeIntervalSince(lastSampleAt) >= Self.sampleInterval else { continue }
             lastSampleAt = loc.timestamp
             buffer.append(Reading(
@@ -402,6 +408,19 @@ final class LocationStreamer: NSObject, ObservableObject {
     }
 
     // MARK: - Permission
+
+    /// With Precise Location off, iOS gives positions kilometres wide, which the server refuses.
+    /// Asks iOS to show its prompt to turn it on until the app is next closed. Works only in the foreground.
+    func requestPreciseLocation() {
+        guard manager.accuracyAuthorization == .reducedAccuracy,
+              manager.authorizationStatus != .notDetermined else { return }
+        manager.requestTemporaryFullAccuracyAuthorization(withPurposeKey: Self.precisePurposeKey) { [weak self] _ in
+            Task { @MainActor in
+                guard let self else { return }
+                self.preciseLocation = self.manager.accuracyAuthorization == .fullAccuracy
+            }
+        }
+    }
 
     private func authorizationChanged() {
         authorization = manager.authorizationStatus
