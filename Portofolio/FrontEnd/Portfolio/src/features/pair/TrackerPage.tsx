@@ -26,7 +26,7 @@ import type { LocationPhase } from "./geolocation";
 import { REFUSAL_TEXT } from "./types";
 import type { Heartbeat, IngestResult, Reading, RefusalCode } from "./types";
 
-const SAMPLE_MS = 5_000;
+const SAMPLE_MS = 2_000;
 const FLUSH_MS = 10_000;
 const HEARTBEAT_MS = 30_000;
 const MAX_BUFFER = 120;
@@ -184,7 +184,7 @@ export default function TrackerPage() {
             }
             fail(err);
           },
-          { enableHighAccuracy: highAccuracy, maximumAge: highAccuracy ? 5_000 : 30_000, timeout: highAccuracy ? 20_000 : 30_000 },
+          { enableHighAccuracy: highAccuracy, maximumAge: highAccuracy ? 2_000 : 30_000, timeout: highAccuracy ? 20_000 : 30_000 },
         );
       };
       begin(precise);

@@ -10,8 +10,7 @@ const SECOND = 1000;
 
 const MAX_CLOCK_AHEAD_SECONDS = 120;
 const MAX_READING_AGE_HOURS = 24;
-const MIN_READING_INTERVAL_SECONDS = 3;
-// Rougher than this, a position cannot tell on site from off site. Matches the iOS app.
+const MIN_READING_INTERVAL_SECONDS = 1.5;
 const MAX_ACCURACY_M = 150;
 
 const unauthenticated = () => new AppError(401, 'DEVICE_UNAUTHENTICATED', 'Unknown device or wrong key');

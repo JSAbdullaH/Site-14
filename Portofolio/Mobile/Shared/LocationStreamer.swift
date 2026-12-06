@@ -6,7 +6,7 @@ import IndoorAtlas
 
 /// Reads the position and sends it to SITE14, in the foreground and in the background.
 ///
-/// Follows Backend/DEVICES.md: a reading every 5 s, sent in batches every 10 s, a heartbeat every 30 s,
+/// Follows Backend/DEVICES.md: a reading every 2 s, sent in batches every 10 s, a heartbeat every 30 s,
 /// a buffer kept on disk while offline, and no retry of readings the server refuses by design.
 @MainActor
 final class LocationStreamer: NSObject, ObservableObject {
@@ -24,7 +24,7 @@ final class LocationStreamer: NSObject, ObservableObject {
         case revoked(String)
     }
 
-    static let sampleInterval: TimeInterval = 5
+    static let sampleInterval: TimeInterval = 2
     static let flushInterval: TimeInterval = 10
     static let heartbeatInterval: TimeInterval = 30
     static let siteRefreshInterval: TimeInterval = 30 * 60

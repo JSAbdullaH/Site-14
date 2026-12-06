@@ -231,7 +231,7 @@ describe('repeated and excessive readings', () => {
     const start = ago(10).getTime();
     const burst = Array.from({ length: 20 }, (_, i) => reading(new Date(start + i * 500), JUST_INSIDE));
     const res = await send(a, { readings: burst }).expect(200);
-    expect(res.body).toMatchObject({ accepted: 4, throttled: 16 });
+    expect(res.body).toMatchObject({ accepted: 7, throttled: 13 });
 
     const exit = await send(a, { readings: [reading(new Date(start + 10_100), JUST_OUTSIDE)] }).expect(200);
     expect(exit.body).toMatchObject({ accepted: 1, throttled: 0, location_status: 'off_site' });

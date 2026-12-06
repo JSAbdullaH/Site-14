@@ -21,7 +21,7 @@ const { values: opt } = parseArgs({
   options: {
     site: { type: 'string' },
     workers: { type: 'string', default: '0' },
-    interval: { type: 'string', default: '5' },
+    interval: { type: 'string', default: '2' },
     speed: { type: 'string', default: '1' },
     shift: { type: 'string', default: '15' },
     keys: { type: 'string' },
@@ -36,7 +36,7 @@ if (opt.help) {
   console.log(`Options:
   --site <name or id>   only workers of this site (part of the name is enough)
   --workers <n>         at most n workers (default: all tracked workers)
-  --interval <seconds>  seconds between readings (default 5, at least ${MIN_INTERVAL_S})
+  --interval <seconds>  seconds between readings (default 2, at least ${MIN_INTERVAL_S})
   --speed <x>           walk x times faster and shorten waits (default 1)
   --shift <minutes>     minutes on site before a worker leaves (default 15)
   --keys <file.csv>     serial_number,api_key file (the Devices page download)
@@ -47,8 +47,8 @@ if (opt.help) {
 }
 
 // The server drops readings less than 3 s apart; leave a margin for timer jitter.
-const MIN_INTERVAL_S = 4;
-const INTERVAL_S = Math.max(MIN_INTERVAL_S, Number(opt.interval) || 5);
+const MIN_INTERVAL_S = 2;
+const INTERVAL_S = Math.max(MIN_INTERVAL_S, Number(opt.interval) || 2);
 const SPEED = Math.max(0.1, Number(opt.speed) || 1);
 const SHIFT_TICKS = Math.round(((Number(opt.shift) || 15) * 60) / INTERVAL_S / SPEED);
 const FAULTS = !opt['no-faults'];

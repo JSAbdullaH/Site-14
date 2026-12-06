@@ -8,7 +8,7 @@ if (!['localhost', '127.0.0.1', '::1'].includes(host) && process.env.ALLOW_REMOT
   throw new Error(`Refusing to move workers on ${host}: run this on your local demo database only.`);
 }
 
-const INTERVAL_MS = Number(process.env.SIMULATE_INTERVAL_MS) || 5000;
+const INTERVAL_MS = Number(process.env.SIMULATE_INTERVAL_MS) || 2000;
 const STEP = 0.00008;
 const pool = new Pool({ connectionString: url });
 

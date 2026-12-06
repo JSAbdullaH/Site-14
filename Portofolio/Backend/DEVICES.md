@@ -16,7 +16,7 @@ A device that has never sent anything shows as **Not connected**. Only devices t
 ### Phones and laptops as trackers
 
 - Browsers share location only on **https**. For a real phone in development, serve the frontend over https (a tunnel such as `cloudflared` or `ngrok`, or Vite with a certificate) and set `VITE_PUBLIC_APP_URL` to that address so the QR code points there.
-- The tracker page sends a heartbeat every 30 s (`POST /api/v1/ingest/heartbeat`) and a reading every 5 s in batches of 10 s, buffers while offline, and keeps the screen awake while sharing.
+- The tracker page sends a heartbeat every 30 s (`POST /api/v1/ingest/heartbeat`) and a reading every 2 s in batches of 10 s, buffers while offline, and keeps the screen awake while sharing.
 
 ### Owner console (website owners, not companies)
 
@@ -57,7 +57,7 @@ Content-Type: application/json
 - `recorded_at` is the **device clock** at the moment of the reading. Times need a zone (`Z` or `+03:00`).
 - `sent_at` (optional, recommended) is the device clock when the batch is sent. The server uses it to measure clock drift.
 - `accuracy_m` (optional, strongly recommended) is the horizontal accuracy in metres, as iOS (`horizontalAccuracy`) and browsers (`coords.accuracy`) report it. Positions rougher than 150 m are refused. With it, the server ignores jitter at a site or zone edge: a reading changes on site, off site or the zone only when it is past the edge by its accuracy, at most 10 m to enter and 25 m to leave. Without it, the edge is exact.
-- Up to 120 readings per call. A reading every 5 s is plenty: readings less than 3 s apart are dropped.
+- Up to 120 readings per call. A reading every 2 s is plenty: readings less than 1.5 s apart are dropped.
 - Buffer while offline and send the buffer when back. Order inside a batch does not matter.
 - At most 30 calls per minute per device (`429`).
 

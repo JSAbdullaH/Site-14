@@ -15,7 +15,7 @@ It is a client of the device API in [../Backend/DEVICES.md](../Backend/DEVICES.m
 2. On the iPhone, the QR code (or the link) opens the SITE14 app. If the app is not installed, the `/pair` page says to get it. The app can also scan the code itself.
 3. The app claims the code (`POST /pairing/:code/claim`). The server sees `SITE14/1.0 (iPhone; iOS 17.5; …)` and records the device as a phone, model from the app, browser "SITE14 app 1.0".
 4. The key goes to the Keychain and, through WatchConnectivity, to the watch. Both send as **one device**: the server allows one device per employee.
-5. Readings: one every 5 s, sent every 10 s (`POST /ingest/readings`), heartbeat every 30 s, `GET /ingest/site` for the boundary and zones whenever the heartbeat's `site.id` changes.
+5. Readings: one every 2 s, sent every 10 s (`POST /ingest/readings`), heartbeat every 30 s, `GET /ingest/site` for the boundary and zones whenever the heartbeat's `site.id` changes.
 
 Only one of the two sends at a time. While the watch shares, it tells the iPhone every 30 s and the iPhone holds back (it keeps a coarse fix, sends nothing). If the iPhone hears nothing for 150 s it takes over, before the server would mark the wearer offline (3 min).
 

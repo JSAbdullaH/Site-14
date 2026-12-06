@@ -3,8 +3,8 @@ import Foundation
 /// Readings not yet accepted by the server, kept on disk so nothing is lost offline or when the app is closed.
 @MainActor
 final class ReadingBuffer {
-    /// Six hours at one reading every five seconds.
-    static let maxCount = 4320
+    /// Six hours at one reading every two seconds.
+    static let maxCount = 10800
     /// The server rejects readings older than this (MAX_READING_AGE_HOURS).
     static let maxAge: TimeInterval = 23 * 3600
 
