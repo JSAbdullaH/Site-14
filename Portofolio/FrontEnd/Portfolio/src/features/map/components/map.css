@@ -257,12 +257,12 @@
 }
 
 .s14-tag {
-  padding: 2px 8px;
-  border: 2px solid #bdbab4;
+  padding: 1px 6px;
+  border: 1.5px solid #bdbab4;
   border-radius: 999px;
   background: #fff;
   color: #1a1a1a;
-  font: 600 11px/1.2 "Geist Variable", system-ui, sans-serif;
+  font: 600 9px/1.2 "Geist Variable", system-ui, sans-serif;
   white-space: nowrap;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
 }

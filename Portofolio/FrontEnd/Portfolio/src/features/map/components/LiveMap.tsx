@@ -48,7 +48,7 @@ import {
   type PlaceHit,
 } from "@/shared/lib/googleMaps";
 
-const POLL_MS = 7000;
+const POLL_MS = 2000;
 // IndoorAtlas image links are refreshed now and then, in case they expire.
 const INDOOR_REFRESH_MS = 10 * 60_000;
 const DEFAULT_OFFLINE_MS = 3 * 60_000;
@@ -103,7 +103,7 @@ function workerHtml(w: PositionedWorker, selected: boolean) {
     (w.avatar
       ? `<span class="s14-avatar"><span class="s14-tag" style="border-color:${w.team ? TEAMS[w.team].color : "#BDBAB4"}">${escapeHtml(firstName(w.full_name))}</span>` +
         avatarSvg({ avatar: w.avatar, glasses: w.glasses, team: w.team }, 2) +
-        `</span><span class="s14-label"><em>${s.label}</em></span>`
+        `</span>`
       : `<span class="s14-dot">${escapeHtml(initials(w.full_name))}</span>` +
         `<span class="s14-label">${escapeHtml(firstName(w.full_name))}<em>${s.label}</em></span>`) +
     `</div>`
