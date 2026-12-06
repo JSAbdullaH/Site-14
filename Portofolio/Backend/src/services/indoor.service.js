@@ -3,7 +3,8 @@ const AppError = require('../utils/AppError');
 const siteModel = require('../models/site.model');
 
 const VENUE_URL = 'https://positioning-api.indooratlas.com/v1/venues/';
-const CACHE_MS = 10 * 60 * 1000;
+// IndoorAtlas image links expire and change between requests, so they are kept only briefly.
+const CACHE_MS = 60 * 1000;
 const TIMEOUT_MS = 8000;
 
 const cache = new Map();

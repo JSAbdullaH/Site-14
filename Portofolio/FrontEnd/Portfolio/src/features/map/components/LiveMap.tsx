@@ -178,6 +178,10 @@ export default function LiveMap({ siteId, notice, siteSwitcher }: Props) {
   const [floors, setFloors] = useState<IndoorFloor[]>([]);
   // The floor plan shown, or null when the floor plans are hidden.
   const [floorId, setFloorId] = useState<string | null>(null);
+  // Fetches the floor plans again, for a fresh image link; set by the floor plan effect.
+  const reloadFloorsRef = useRef<(() => void) | null>(null);
+  // An image that fails to load is fetched again once before the failure is reported.
+  const floorRetriedRef = useRef(false);
   const [selectedWorker, setSelectedWorker] = useState<string | null>(null);
   const [selectedZone, setSelectedZone] = useState<string | null>(null);
   const [filter, setFilter] = useState<LiveStatus | null>(null);
@@ -542,7 +546,8 @@ export default function LiveMap({ siteId, notice, siteSwitcher }: Props) {
     const id = siteId;
     let stopped = false;
     let first = true;
-    async function load() {
+    async function load(fromTimer = false) {
+      if (fromTimer) floorRetriedRef.current = false;
       try {
         const res = await getIndoorMap(id);
         if (stopped) return;
@@ -559,9 +564,11 @@ export default function LiveMap({ siteId, notice, siteSwitcher }: Props) {
       }
     }
     load();
-    const timer = window.setInterval(load, INDOOR_REFRESH_MS);
+    reloadFloorsRef.current = () => void load();
+    const timer = window.setInterval(() => load(true), INDOOR_REFRESH_MS);
     return () => {
       stopped = true;
+      reloadFloorsRef.current = null;
       window.clearInterval(timer);
     };
   }, [siteId]);
@@ -571,9 +578,28 @@ export default function LiveMap({ siteId, notice, siteSwitcher }: Props) {
   useEffect(() => {
     const map = mapRef.current;
     if (!api || !ready || !map || !floor) return;
-    const overlay = floorPlanOverlay(api, map, floor);
+    const overlay = floorPlanOverlay(api, map, floor, () => {
+      if (!floorRetriedRef.current && reloadFloorsRef.current) {
+        floorRetriedRef.current = true;
+        reloadFloorsRef.current();
+        return;
+      }
+      toast.error(`Could not load the image for ${floorLabel(floor)}. Check the floor plan in IndoorAtlas.`);
+    });
     return () => overlay.remove();
   }, [api, ready, floor]);
+
+  // Showing a floor plan brings it into view: it may lie outside what the map shows.
+  const showFloor = useCallback(
+    (id: string | null) => {
+      setFloorId(id);
+      floorRetriedRef.current = false;
+      const next = id ? floors.find((f) => f.id === id) : null;
+      const map = mapRef.current;
+      if (api && map && next) fitPoints(api, map, floorCorners(next), 56, 20);
+    },
+    [api, floors],
+  );
 
   // ---------------------------------------------------------------- site boundary
 
@@ -966,7 +992,7 @@ export default function LiveMap({ siteId, notice, siteSwitcher }: Props) {
             )}
             {siteSwitcher && <div className="pointer-events-auto">{siteSwitcher}</div>}
             <LivePill loading={loading} pollError={pollError} stale={stale} lastSync={lastSync} now={now} />
-            {floors.length > 0 && <FloorPicker floors={floors} value={floorId} onChange={setFloorId} />}
+            {floors.length > 0 && <FloorPicker floors={floors} value={floorId} onChange={showFloor} />}
             {viewing && (
               <MapSearch
                 workers={workers}

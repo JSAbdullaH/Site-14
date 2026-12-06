@@ -10,7 +10,12 @@ export const floorLabel = (f: IndoorFloor) => f.name || (f.floor_number === null
  * so it keeps the rotation and scale it was given in the IndoorAtlas console.
  * It sits in the lowest pane: zones, the site outline and workers stay on top of it.
  */
-export function floorPlanOverlay(api: Maps, map: google.maps.Map, floor: IndoorFloor): FloorPlanOverlay {
+export function floorPlanOverlay(
+  api: Maps,
+  map: google.maps.Map,
+  floor: IndoorFloor,
+  onError?: () => void,
+): FloorPlanOverlay {
   class FloorPlan extends api.OverlayView {
     private readonly img = document.createElement("img");
 
@@ -31,6 +36,8 @@ export function floorPlanOverlay(api: Maps, map: google.maps.Map, floor: IndoorF
         transition: "opacity 200ms",
       });
       img.onload = () => this.draw();
+      // IndoorAtlas image links expire: say so instead of failing silently.
+      img.onerror = () => onError?.();
       img.src = floor.image_url;
       this.getPanes()?.mapPane.appendChild(img);
     }
