@@ -45,6 +45,8 @@
 	<string>Your company records your time on site from your location. Choose Always so it keeps working when SITE14 is closed. Your position is kept only while you are on your site.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Your company records your time on site from your location, and SITE14 shows you where your site is.</string>
+	<key>NSMotionUsageDescription</key>
+	<string>The SITE14 map uses your device's motion sensors to show which way you are facing. SITE14 does not record or share your motion or activity data.</string>
 	<key>GMSApiKey</key>
 	<string>$(GOOGLE_MAPS_API_KEY)</string>
 	<key>SITE14APIBaseURL</key>
