@@ -26,6 +26,7 @@ import { GLASS, ago, escapeHtml, firstName, initials } from "./format";
 import { TEAMS, avatarSvg } from "@/shared/components/avatar";
 import MapControls, { type BaseLayer } from "./MapControls";
 import RosterSheet from "./RosterSheet";
+import FloorView from "./FloorView";
 import WorkerPanel from "./WorkerPanel";
 import ZoneCard from "./ZoneCard";
 import ZonePanel from "./ZonePanel";
@@ -183,6 +184,7 @@ export default function LiveMap({ siteId, notice, siteSwitcher }: Props) {
   const [floors, setFloors] = useState<IndoorFloor[]>([]);
   // The floor plan shown, or null when the floor plans are hidden.
   const [floorId, setFloorId] = useState<string | null>(null);
+  const [floorView, setFloorView] = useState(false);
   // Fetches the floor plans again, for a fresh image link; set by the floor plan effect.
   const reloadFloorsRef = useRef<(() => void) | null>(null);
   // An image that fails to load is fetched again once before the failure is reported.
@@ -925,6 +927,15 @@ export default function LiveMap({ siteId, notice, siteSwitcher }: Props) {
 
       <div className="relative h-full min-w-0 flex-1">
       <div ref={containerRef} className="absolute inset-0 z-0" />
+      {floorView && floor && (
+        <FloorView
+          floor={floor}
+          workers={shown}
+          zones={zones}
+          selectedId={selectedWorker}
+          onSelect={setSelectedWorker}
+        />
+      )}
 
       {/* Everything floating over the map. The layer itself lets the map be dragged between panels. */}
       <div className="pointer-events-none absolute inset-0 z-[500]">
@@ -998,6 +1009,15 @@ export default function LiveMap({ siteId, notice, siteSwitcher }: Props) {
             {siteSwitcher && <div className="pointer-events-auto">{siteSwitcher}</div>}
             <LivePill loading={loading} pollError={pollError} stale={stale} lastSync={lastSync} now={now} />
             {floors.length > 0 && <FloorPicker floors={floors} value={floorId} onChange={showFloor} />}
+            {floor && (
+              <button
+                type="button"
+                onClick={() => setFloorView((v) => !v)}
+                className={`pointer-events-auto rounded-full px-4 py-2 text-[13px] font-semibold ${GLASS}`}
+              >
+                {floorView ? "Map view" : "Floor view"}
+              </button>
+            )}
             {viewing && (
               <MapSearch
                 workers={workers}
