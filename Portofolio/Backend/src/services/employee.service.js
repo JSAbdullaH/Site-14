@@ -13,6 +13,9 @@ const LIST_FIELDS = {
   jobCategory: true,
   status: true,
   consentGivenAt: true,
+  avatar: true,
+  glasses: true,
+  team: true,
   createdAt: true,
   site: { select: { id: true, name: true } },
   device: { select: { id: true, serialNumber: true } },
@@ -42,6 +45,9 @@ function toPublic(e) {
     job_category: e.jobCategory,
     status: e.status,
     consent_given_at: e.consentGivenAt ? e.consentGivenAt.toISOString() : null,
+    avatar: e.avatar,
+    glasses: e.glasses,
+    team: e.team,
     site: e.site,
     site_id: e.site ? e.site.id : null,
     site_name: e.site ? e.site.name : null,
@@ -133,6 +139,9 @@ function toData(input, current) {
   if (input.site_id !== undefined) data.siteId = input.site_id;
   if (input.consent === true && !(current && current.consentGivenAt)) data.consentGivenAt = new Date();
   if (input.consent === false) data.consentGivenAt = null;
+  if (input.avatar !== undefined) data.avatar = input.avatar;
+  if (input.glasses !== undefined) data.glasses = input.glasses;
+  if (input.team !== undefined) data.team = input.team;
   return data;
 }
 

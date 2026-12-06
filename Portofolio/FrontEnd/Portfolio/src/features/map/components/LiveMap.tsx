@@ -23,6 +23,7 @@ import {
 } from "../api";
 import { FILTER_STATUSES, STATUS, countByStatus } from "./status";
 import { GLASS, ago, escapeHtml, firstName, initials } from "./format";
+import { TEAMS, avatarSvg } from "@/shared/components/avatar";
 import MapControls, { type BaseLayer } from "./MapControls";
 import RosterSheet from "./RosterSheet";
 import WorkerPanel from "./WorkerPanel";
@@ -99,8 +100,12 @@ function workerHtml(w: PositionedWorker, selected: boolean) {
   return (
     `<div class="s14-worker${selected ? " is-selected" : ""}" style="--c:${s.color}">` +
     (alert ? '<span class="s14-pulse"></span>' : "") +
-    `<span class="s14-dot">${escapeHtml(initials(w.full_name))}</span>` +
-    `<span class="s14-label">${escapeHtml(firstName(w.full_name))}<em>${s.label}</em></span>` +
+    (w.avatar
+      ? `<span class="s14-avatar"><span class="s14-tag" style="border-color:${w.team ? TEAMS[w.team].color : "#BDBAB4"}">${escapeHtml(firstName(w.full_name))}</span>` +
+        avatarSvg({ avatar: w.avatar, glasses: w.glasses, team: w.team }, 2) +
+        `</span><span class="s14-label"><em>${s.label}</em></span>`
+      : `<span class="s14-dot">${escapeHtml(initials(w.full_name))}</span>` +
+        `<span class="s14-label">${escapeHtml(firstName(w.full_name))}<em>${s.label}</em></span>`) +
     `</div>`
   );
 }

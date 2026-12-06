@@ -1,0 +1,3 @@
+ALTER TABLE "employees" ADD COLUMN "avatar" VARCHAR(20),
+ADD COLUMN "glasses" BOOLEAN NOT NULL DEFAULT false,
+ADD COLUMN "team" VARCHAR(20);

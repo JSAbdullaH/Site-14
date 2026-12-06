@@ -10,6 +10,9 @@ function rosterBySite(companyId, siteId) {
       jobCategory: true,
       employeeNumber: true,
       consentGivenAt: true,
+      avatar: true,
+      glasses: true,
+      team: true,
       device: {
         select: { id: true, serialNumber: true, name: true, deviceType: true, lastSeenAt: true, isActive: true, lastBatteryPercent: true },
       },

@@ -1,3 +1,4 @@
+import type { AvatarId, TeamId } from "@/shared/components/avatar";
 export type LngLat = [number, number];
 
 export type LatLng = { lat: number; lng: number };
@@ -28,6 +29,9 @@ export type LiveStatus =
 export type LiveWorker = {
   employee_id: string;
   full_name: string;
+  avatar?: AvatarId | null;
+  glasses?: boolean;
+  team?: TeamId | null;
   job_category: string;
   employee_number: string | null;
   status: LiveStatus;

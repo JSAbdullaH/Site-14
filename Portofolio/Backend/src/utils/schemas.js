@@ -89,6 +89,9 @@ const employeeFields = {
   job_category: jobCategory,
   site_id: z.string().uuid('Invalid site').nullable().optional(),
   consent: z.boolean().optional(),
+  avatar: z.enum(["misar", "beard", "long", "shemagh", "ghutra", "curly", "vest", "niqab", "hijab", "tarha", "beige", "black"]).nullable().optional(),
+  glasses: z.boolean().optional(),
+  team: z.enum(["site", "mentor", "raccoon", "club", "kaboom"]).nullable().optional(),
 };
 
 const createEmployeeSchema = z.object(employeeFields).strict();

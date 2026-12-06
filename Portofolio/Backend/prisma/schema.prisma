@@ -274,6 +274,9 @@ model Employee {
   // Charter item 7: no work session can open while this is NULL (trigger).
   consentGivenAt DateTime?      @map("consent_given_at") @db.Timestamptz(6)
   status         EmployeeStatus @default(active)
+  avatar         String?        @db.VarChar(20)
+  glasses        Boolean        @default(false)
+  team           String?        @db.VarChar(20)
   createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
 
   company           Company               @relation(fields: [companyId], references: [id], onDelete: Restrict)
