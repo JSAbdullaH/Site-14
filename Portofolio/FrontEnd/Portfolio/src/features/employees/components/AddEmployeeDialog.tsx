@@ -15,6 +15,10 @@ import { employeeSchema } from "@/shared/lib/validation";
 import { useFormValidation } from "@/shared/lib/useFormValidation";
 import { listSites } from "@/features/sites/api";
 import { createEmployee } from "../api";
+import { AvatarPicker } from "@/shared/components/avatar";
+import type { AvatarChoice } from "@/shared/components/avatar";
+
+const NO_LOOK: AvatarChoice = { avatar: null, glasses: false, team: null };
 
 type SiteOption = { id: string; name: string };
 
@@ -36,6 +40,7 @@ export default function AddEmployeeDialog({
   const [employeeNumber, setEmployeeNumber] = useState("");
   const [siteId, setSiteId] = useState("");
   const [consent, setConsent] = useState(false);
+  const [look, setLook] = useState<AvatarChoice>(NO_LOOK);
 
   const [sites, setSites] = useState<SiteOption[]>([]);
   const [formError, setFormError] = useState("");
@@ -64,6 +69,7 @@ export default function AddEmployeeDialog({
     setEmployeeNumber("");
     setSiteId("");
     setConsent(false);
+    setLook(NO_LOOK);
     setFormError("");
     form.reset();
   }
@@ -77,7 +83,7 @@ export default function AddEmployeeDialog({
 
     setBusy(true);
     try {
-      await createEmployee(result.data);
+      await createEmployee({ ...result.data, ...look });
       reset();
       onOpenChange(false);
       onCreated();
@@ -159,6 +165,8 @@ export default function AddEmployeeDialog({
               ))}
             </select>
           </div>
+
+          <AvatarPicker value={look} onChange={setLook} />
 
           <label className="mb-6 flex items-start gap-3 rounded-md border bg-secondary/40 p-4 text-sm">
             <input

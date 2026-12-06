@@ -1,4 +1,6 @@
-﻿export type EmployeeStatus = "active" | "inactive";
+﻿import type { AvatarId, TeamId } from "@/shared/components/avatar";
+
+export type EmployeeStatus = "active" | "inactive";
 
 export type Employee = {
   id: string;
@@ -10,6 +12,9 @@ export type Employee = {
   site_name?: string | null;
   device?: { id: string; serial_number: string } | null;
   consent_given_at?: string | null;
+  avatar?: AvatarId | null;
+  glasses?: boolean;
+  team?: TeamId | null;
   /** At work right now: removing them or their device ends this shift. */
   on_shift?: boolean;
 };
@@ -27,6 +32,9 @@ export type CreateEmployeeInput = {
   employee_number?: string | null;
   site_id?: string | null;
   consent?: boolean;
+  avatar?: AvatarId | null;
+  glasses?: boolean;
+  team?: TeamId | null;
 };
 
 // Only the fields that change are sent. null clears the number or the site.
@@ -36,6 +44,9 @@ export type UpdateEmployeeInput = {
   employee_number?: string | null;
   site_id?: string | null;
   consent?: boolean;
+  avatar?: AvatarId | null;
+  glasses?: boolean;
+  team?: TeamId | null;
 };
 
 export type DeviceOption = { id: string; serial_number: string };

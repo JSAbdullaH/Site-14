@@ -17,6 +17,8 @@ import { useFormValidation } from "@/shared/lib/useFormValidation";
 import { listSites } from "@/features/sites/api";
 import { updateEmployee } from "../api";
 import type { Employee, UpdateEmployeeInput } from "../types";
+import { AvatarPicker } from "@/shared/components/avatar";
+import type { AvatarChoice } from "@/shared/components/avatar";
 
 type SiteOption = { id: string; name: string };
 
@@ -33,6 +35,11 @@ export default function EditEmployeeDialog({ employee, onClose, onSaved }: Props
   const [employeeNumber, setEmployeeNumber] = useState(employee.employee_number ?? "");
   const [siteId, setSiteId] = useState(employee.site_id ?? "");
   const [consent, setConsent] = useState(Boolean(employee.consent_given_at));
+  const [look, setLook] = useState<AvatarChoice>({
+    avatar: employee.avatar ?? null,
+    glasses: Boolean(employee.glasses),
+    team: employee.team ?? null,
+  });
 
   const [sites, setSites] = useState<SiteOption[]>([]);
   const [formError, setFormError] = useState("");
@@ -74,6 +81,9 @@ export default function EditEmployeeDialog({ employee, onClose, onSaved }: Props
     if ((v.employee_number ?? null) !== (employee.employee_number ?? null)) changes.employee_number = v.employee_number ?? null;
     if ((v.site_id ?? null) !== (employee.site_id ?? null)) changes.site_id = v.site_id ?? null;
     if (consent !== Boolean(employee.consent_given_at)) changes.consent = consent;
+    if (look.avatar !== (employee.avatar ?? null)) changes.avatar = look.avatar;
+    if (look.glasses !== Boolean(employee.glasses)) changes.glasses = look.glasses;
+    if (look.team !== (employee.team ?? null)) changes.team = look.team;
 
     if (Object.keys(changes).length === 0) {
       onClose();
@@ -164,6 +174,8 @@ export default function EditEmployeeDialog({ employee, onClose, onSaved }: Props
               ))}
             </select>
           </div>
+
+          <AvatarPicker value={look} onChange={setLook} />
 
           <label className="mb-6 flex items-start gap-3 rounded-md border bg-secondary/40 p-4 text-sm">
             <input
