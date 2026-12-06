@@ -18,6 +18,8 @@ router.post('/verify-email', authLimiter, validateBody(s.verifyEmailSchema), aut
 router.post('/verify-email/resend', authLimiter, validateBody(s.emailSchema), authController.resendVerification);
 router.post('/login', authLimiter, validateBody(s.loginSchema), authController.login);
 router.post('/login/verify', authLimiter, validateBody(s.loginVerifySchema), authController.verifyLogin);
+// The marketing QR code: email in, read-only session out (role "viewer").
+router.post('/visitor', authLimiter, validateBody(s.visitorSchema), authController.visitor);
 router.post('/refresh', sessionLimiter, validateBody(s.refreshSchema), authController.refresh);
 router.post('/logout', sessionLimiter, authenticate, validateBody(s.refreshSchema), authController.logout);
 router.post('/forgot-password', authLimiter, validateBody(s.emailSchema), authController.forgotPassword);

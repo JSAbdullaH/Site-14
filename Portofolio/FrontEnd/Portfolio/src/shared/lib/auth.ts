@@ -1,17 +1,19 @@
 ﻿const KEY = "site14_access_token";
 const USER_KEY = "site14_user";
 
-export type Role = "company_admin" | "site_manager";
+export type Role = "company_admin" | "site_manager" | "viewer";
 
 export const ROLE_LABEL: Record<string, string> = {
   company_admin: "Company admin",
   site_manager: "Site manager",
+  viewer: "Visitor (view only)",
   platform_admin: "Platform admin",
 };
 
 export const ROLE_DESCRIPTION: Record<string, string> = {
   company_admin: "Full access to the company: sites, employees, devices, reports and user accounts.",
   site_manager: "Runs day-to-day work on the sites: live map, tasks, alerts and records.",
+  viewer: "Opened the dashboard from the QR code. Can look at everything a site manager sees, change nothing.",
   platform_admin: "Manages the SITE14 platform.",
 };
 
@@ -74,3 +76,6 @@ function tokenRole(): string | null {
 
 // Only decides what to show; the API checks the role again on every request.
 export const isAdmin = () => (getUser()?.role ?? tokenRole()) === "company_admin";
+
+// A visitor from the marketing QR code: the dashboard is read-only for them.
+export const isViewer = () => (getUser()?.role ?? tokenRole()) === "viewer";

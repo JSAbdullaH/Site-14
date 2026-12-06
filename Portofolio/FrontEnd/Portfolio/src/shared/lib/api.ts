@@ -1,5 +1,5 @@
 import { API_BASE } from "@/shared/lib/config";
-import { clearToken, getToken, saveToken, saveUser } from "./auth";
+import { clearToken, getToken, isViewer, saveToken, saveUser } from "./auth";
 
 const BASE = API_BASE;
 
@@ -22,10 +22,17 @@ export class ApiError extends Error {
   }
 }
 
-const NO_REFRESH = ["/auth/login", "/auth/refresh", "/auth/register", "/auth/check-email", "/auth/verify-email"];
+const NO_REFRESH = ["/auth/login", "/auth/refresh", "/auth/register", "/auth/check-email", "/auth/verify-email", "/auth/visitor"];
 
-const PUBLIC_AUTH_PAGES = ["/signin", "/signup", "/forgot-password", "/reset-password", "/invite"];
+const PUBLIC_AUTH_PAGES = ["/signin", "/signup", "/forgot-password", "/reset-password", "/invite", "/visit"];
 const onPublicAuthPage = () => PUBLIC_AUTH_PAGES.some((p) => window.location.pathname.startsWith(p));
+
+// The session is over: visitors from the QR code go back to the visit page, everyone else to sign in.
+function endSession() {
+  const target = isViewer() ? "/visit" : "/signin";
+  clearToken();
+  if (!onPublicAuthPage()) window.location.href = target;
+}
 
 let refreshing: Promise<string | null> | null = null;
 
@@ -84,10 +91,7 @@ export async function apiFetch<T>(
     if (fresh) {
       res = await send(path, options, fresh);
     } else {
-      clearToken();
-      if (!onPublicAuthPage()) {
-        window.location.href = "/signin";
-      }
+      endSession();
       throw new ApiError(401, "Your session has ended. Sign in again.", "UNAUTHENTICATED");
     }
   }
@@ -117,10 +121,7 @@ export async function apiRaw(
   if (res.status === 401) {
     const fresh = await refreshOnce();
     if (!fresh) {
-      clearToken();
-      if (!onPublicAuthPage()) {
-        window.location.href = "/signin";
-      }
+      endSession();
       throw new ApiError(401, "Your session has ended. Sign in again.", "UNAUTHENTICATED");
     }
     res = await send(path, options, fresh);

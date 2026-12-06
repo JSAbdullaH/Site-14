@@ -25,6 +25,8 @@ datasource db {
 enum UserRole {
   company_admin
   site_manager
+  // Read-only visitor from the marketing QR code (see DEMO_COMPANY_ID).
+  viewer
 
   @@map("user_role")
 }

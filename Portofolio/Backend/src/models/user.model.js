@@ -34,7 +34,8 @@ async function findById(id, db = prisma) {
 
 async function list(db, { isActive } = {}) {
   return db.user.findMany({
-    where: isActive === undefined ? {} : { isActive },
+    // Visitors from the QR code are not part of the team.
+    where: { role: { not: 'viewer' }, ...(isActive === undefined ? {} : { isActive }) },
     orderBy: { createdAt: 'asc' },
     select: AUTH_FIELDS,
   });
@@ -76,7 +77,8 @@ async function deletePendingInvitation(tx, id) {
 }
 
 // A user who has not accepted their invitation yet has no password.
-const isPendingInvitation = (user) => user.passwordHash === null;
+// A viewer has no password either: they come in through /auth/visitor.
+const isPendingInvitation = (user) => user.passwordHash === null && user.role !== 'viewer';
 
 // The API shape (snake_case) of a user. Never includes the password hash.
 function toPublic(user) {

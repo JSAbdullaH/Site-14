@@ -16,6 +16,8 @@ import HistoryPage from "@/features/history/HistoryPage";
 import DevicesPage from "@/features/devices/DevicesPage";
 import MarketplacePage from "@/features/marketplace/MarketplacePage";
 import AlertsPage from "@/features/alerts/AlertsPage";
+import VisitPage from "@/features/visit/VisitPage";
+import VisitQrPage from "@/features/visit/VisitQrPage";
 import PairPage from "@/features/pair/PairPage";
 import TrackerPage from "@/features/pair/TrackerPage";
 import { flags } from "@/shared/lib/flags";
@@ -38,6 +40,8 @@ export default function App() {
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/invite/:token" element={<AcceptInvite />} />
+      <Route path="/visit" element={<VisitPage />} />
+      <Route path="/visit/qr" element={<VisitQrPage />} />
       <Route path="/pair" element={<PairPage />} />
       <Route path="/pair/:code" element={<PairPage />} />
       <Route path="/tracker" element={<TrackerPage />} />

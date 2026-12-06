@@ -41,8 +41,11 @@ const invalidSession = () =>
 const isUniqueViolation = (err) =>
     err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002';
 
+// A viewer has no password and keeps their session by refresh token alone. They cannot
+// use the password, code or reset flows, which all need a password hash.
 const canSignIn = (user) =>
-    user && user.isActive && user.passwordHash && (!config.REQUIRE_EMAIL_VERIFICATION || user.isEmailVerified);
+    user && user.isActive && (user.role === 'viewer' ||
+        (user.passwordHash && (!config.REQUIRE_EMAIL_VERIFICATION || user.isEmailVerified)));
 
 const isOtpExempt = (email) => config.OTP_EXEMPT_EMAILS.includes(String(email).trim().toLowerCase());
 
@@ -319,6 +322,39 @@ async function verifyLogin({
     return issueSession(user);
 }
 
+// The marketing QR code: a visitor enters their email and opens the demo company's
+// dashboard read-only. The email is not verified, so it must never reach a real account.
+async function startVisit({ email, full_name }) {
+    const companyId = config.DEMO_COMPANY_ID;
+    if (!companyId) throw new AppError(404, 'VISITOR_ACCESS_OFF', 'Visitor access is not available right now');
+
+    const accountExists = () => new AppError(409, 'ACCOUNT_EXISTS', 'This email already has a SITE14 account. Sign in instead.');
+    const isVisitor = (user) => user.role === 'viewer' && user.companyId === companyId;
+
+    let user = await userModel.findByEmail(email);
+    if (user && !isVisitor(user)) throw accountExists();
+    if (!user) {
+        try {
+            user = await userModel.create(prisma, {
+                companyId,
+                fullName: full_name || email.split('@')[0],
+                email,
+                passwordHash: null,
+                role: 'viewer',
+            });
+        } catch (err) {
+            if (!isUniqueViolation(err)) throw err;
+            // The same email sent twice at once: use the row the other request made.
+            user = await userModel.findByEmail(email);
+            if (!user || !isVisitor(user)) throw accountExists();
+        }
+    } else if (full_name && full_name !== user.fullName) {
+        user = await userModel.update(prisma, user.id, { fullName: full_name });
+    }
+    if (!user.isActive) throw new AppError(403, 'VISITOR_DISABLED', 'Visitor access for this email has been turned off');
+    return issueSession(user);
+}
+
 async function forgotPassword({
     email
 }) {
@@ -375,4 +411,5 @@ module.exports = {
     forgotPassword,
     resetPassword,
     issueSession,
+    startVisit,
 };

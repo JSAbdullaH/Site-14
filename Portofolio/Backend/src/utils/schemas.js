@@ -55,6 +55,11 @@ const verifyEmailSchema = z.object({ email, code: sixDigitCode });
 
 const emailSchema = z.object({ email });
 
+const visitorSchema = z.object({
+  email,
+  full_name: z.string().trim().min(2, 'Name needs at least 2 characters').max(120).optional(),
+});
+
 const resetPasswordSchema = z.object({ token: linkToken, password: newPassword });
 
 const refreshSchema = z.object({ refresh_token: z.string().min(1).max(200).optional() });
@@ -572,6 +577,7 @@ module.exports = {
   loginVerifySchema,
   verifyEmailSchema,
   emailSchema,
+  visitorSchema,
   resetPasswordSchema,
   refreshSchema,
   inviteUserSchema,

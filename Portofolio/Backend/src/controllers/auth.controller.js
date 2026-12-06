@@ -68,6 +68,10 @@ async function logout(req, res) {
   res.status(204).end();
 }
 
+async function visitor(req, res) {
+  sendSession(res, await authService.startVisit(req.body));
+}
+
 async function forgotPassword(req, res) {
   await authService.forgotPassword(req.body);
   res.status(204).end();
@@ -88,6 +92,7 @@ module.exports = {
   logout,
   forgotPassword,
   resetPassword,
+  visitor,
   sendSession,
   REFRESH_COOKIE,
 };

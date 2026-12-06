@@ -3,7 +3,7 @@ const config = require('../config');
 const AppError = require('./AppError');
 
 const ISSUER = 'worksite-api';
-const ROLES = ['company_admin', 'site_manager'];
+const ROLES = ['company_admin', 'site_manager', 'viewer'];
 
 function signAccessToken(ctx) {
   const expiresIn = config.JWT_ACCESS_TTL_SECONDS;

@@ -64,6 +64,9 @@ const schema = z.object({
   DEVICE_OFFLINE_MINUTES: z.coerce.number().int().min(1).max(120).default(3),
   CHROME_PATH: z.string().trim().optional().transform((v) => v || undefined),
   // IndoorAtlas API key with the Positioning API scope: reads a site's floor plans for the live map.
+  // The company a visitor sees after entering their email on /visit (the marketing QR code).
+  // Visitors get the read-only "viewer" role. Leave empty to turn visitor access off.
+  DEMO_COMPANY_ID: z.string().trim().optional().transform((v) => v || undefined).pipe(z.string().uuid().optional()),
   INDOORATLAS_API_KEY: z.string().trim().optional().transform((v) => v || undefined),
 });
 

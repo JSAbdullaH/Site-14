@@ -17,6 +17,7 @@ import {
   Users,
   X,
   ShieldCheck,
+  Eye,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -67,6 +68,7 @@ export default function AppShell({ title, subtitle, children }: Props) {
   const location = useLocation();
   const navigate = useNavigate();
   const user = getUser();
+  const viewer = user?.role === "viewer";
   const feed = useAlertFeed();
   const openAlerts = feed.summary?.open ?? 0;
   const [menuOpen, setMenuOpen] = useState(false);
@@ -96,7 +98,7 @@ export default function AppShell({ title, subtitle, children }: Props) {
   async function logout() {
     await apiFetch("/auth/logout", { method: "POST", body: JSON.stringify({}) }).catch(() => undefined);
     clearToken();
-    navigate("/signin", { replace: true });
+    navigate(viewer ? "/visit" : "/signin", { replace: true });
   }
 
   function NavLink({ to, label, icon: Icon, soon, badge }: NavItem) {
@@ -250,6 +252,14 @@ export default function AppShell({ title, subtitle, children }: Props) {
           <NotificationBell events={feed.events} unread={feed.unread} capped={feed.capped} onOpen={feed.markRead} />
         </header>
 
+        {viewer && (
+          <div role="status" className="flex shrink-0 items-center gap-2 border-b bg-secondary px-4 py-2 text-[13px] text-muted-foreground md:px-8">
+            <Eye className="size-4 shrink-0" />
+            <span>
+              <span className="font-medium text-foreground">View only.</span> You are visiting a demo company. Changes are not saved.
+            </span>
+          </div>
+        )}
         <main className="min-w-0 flex-1 overflow-y-auto p-4 md:p-8">{children}</main>
       </div>
       <Toaster position="top-right" richColors closeButton />
