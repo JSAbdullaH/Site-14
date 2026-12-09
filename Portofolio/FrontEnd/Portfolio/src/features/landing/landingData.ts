@@ -105,10 +105,10 @@ export const features = [
 ];
 
 export const team = [
-  { first: 'LAILA', name: 'Laila Khalid', role: t("landing.team.r1"), color: '#B93A07' },
-  { first: 'ABDULLAH', name: 'Abdullah Alzara', role: t("landing.team.r2"), color: '#15607A' },
-  { first: 'SAAD', name: 'Saad Alatar', role: t("landing.team.r3"), color: '#2F7D4F' },
-  { first: 'FAISAL', name: 'Faisal Alshahrani', role: t("landing.team.r4"), color: '#252525' }
+  { id: 'laila', first: 'LAILA', name: 'Laila Khalid', role: t("landing.team.r1"), color: '#B93A07', github: 'https://github.com/laila-khalid', linkedin: 'https://www.linkedin.com/in/laila-khalid-digital/' },
+  { id: 'abdullah', first: 'ABDULLAH', name: 'Abdullah Alzara', role: t("landing.team.r2"), color: '#15607A', github: 'https://github.com/JSAbdullaH', linkedin: 'https://www.linkedin.com/in/abdullah-alzara/' },
+  { id: 'saad', first: 'SAAD', name: 'Saad Alatar', role: t("landing.team.r3"), color: '#2F7D4F', github: 'https://github.com/SaadTAr', linkedin: '' },
+  { id: 'faisal', first: 'FAISAL', name: 'Faisal Alshahrani', role: t("landing.team.r4"), color: '#252525', github: 'https://github.com/call-me-prof', linkedin: 'https://www.linkedin.com/in/faisal-alshahranii/' }
 ];
 
 export const faq = [
